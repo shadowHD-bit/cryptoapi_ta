@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд анализа ЦА - Криптопроцессинг</title>
+  <title>Анализ ЦА криптопроцессинга</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -104,13 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 480px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -170,9 +172,9 @@
     }
 
     .metric-value {
-      font-size: 32px;
+      font-size: 24px;
       font-weight: 750;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.03em;
       margin-bottom: 6px;
     }
 
@@ -210,6 +212,7 @@
 
     .plot.tall { height: 470px; }
     .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
 
     .note {
       border: 1px solid #d8e8ff;
@@ -218,6 +221,40 @@
       border-radius: 18px;
       padding: 16px 18px;
       font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
     }
 
     .segment-card {
@@ -260,6 +297,7 @@
     .badge.medium { background: #eff4ff; color: #3538cd; }
     .badge.check { background: #fffaeb; color: #b54708; }
     .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
     .kv {
       display: grid;
@@ -272,32 +310,27 @@
     .kv .k { color: var(--muted); }
     .kv .v { color: #344054; }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      font-size: 13px;
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    th, td {
-      text-align: left;
-      vertical-align: top;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      font-size: 12px;
+      border: 1px solid var(--border);
       color: #344054;
-      font-weight: 700;
+      font-size: 12px;
     }
 
-    tr:last-child td { border-bottom: none; }
-    td { color: #344054; }
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .footer {
       margin-top: 24px;
@@ -310,7 +343,7 @@
       .topbar { flex-direction: column; }
       .nav { justify-content: flex-start; max-width: none; }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .plot, .plot.tall { height: 360px; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
   </style>
@@ -320,69 +353,82 @@
     <header class="topbar">
       <div>
         <h1>Анализ ЦА криптопроцессинга</h1>
-        <p class="subtitle"></p>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории инфраструктурного решения для приема, учета, распределения и вывода криптовалютных средств</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - ядро приема, учета и вывода средств</span>
-          <span class="pill">B2B</span>
-          <span class="pill">White-label</span>
-          <span class="pill">Self-hosted</span>
-          <span class="pill green">4 основных сегмента</span>
-          <span class="pill amber">Ниши для проверки</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">Криптопроцессинг</span>
+          <span class="pill">API и учет</span>
+          <span class="pill green">ICP</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Ограничения</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Обзор</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
-        <a href="#product-boundaries">Границы</a>
-        <a href="#sources">Источники</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#gateway">Процессинг vs шлюз</a>
         <a href="#pains">Боли</a>
-        <a href="#formats">Форматы</a>
+        <a href="#rare">Редкие</a>
         <a href="#geo">География</a>
-        <a href="#rare">Ниши</a>
+        <a href="#markets">Рынки</a>
       </nav>
     </header>
 
-    <section class="section" id="summary">
+    <div class="warn standalone-warn">Числовые параметры на диаграммах являются условными весами для визуализации результатов исследования. Они не являются точными рыночными расчетами и не должны трактоваться как статистика</div>
+
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Краткий результат</h2>
-          <p>Спрос разделен на ядро процессинга, платежный шлюз, выплаты, проверки и данные</p>
+          <h2>Продукт и границы исследования</h2>
+          <p>Текущий продукт - B2B-ядро для приема, учета, распределения и вывода криптовалютных средств через адреса, аккаунты, субаккаунты, сервисные кошельки, обратные уведомления и историю операций</p>
         </div>
       </div>
 
-      <div class="grid grid-4">
-        <div class="metric-card">
-          <div class="metric-title">Основной коммерческий фокус</div>
-          <div class="metric-value">4</div>
-          <p class="metric-caption">платежные шлюзы, выплаты, платформы, брокеры</p>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Состав текущего продукта</h3>
+          <p class="chart-desc">Ядро процессинга, операции, контроль, отчеты и модели поставки</p>
+          <div id="productComposition" class="plot tall"></div>
         </div>
-        <div class="metric-card">
-          <div class="metric-title">Кейсы конкурентов</div>
-          <div class="metric-value">80+</div>
-          <p class="metric-caption">платежи, выплаты, продавцы, брокеры, iGaming</p>
+        <div class="chart-card">
+          <h3 class="chart-title">Границы исследования</h3>
+          <p class="chart-desc">Что относится к ядру, а что требует отдельного слоя</p>
+          <div id="researchBoundary" class="plot tall"></div>
         </div>
-        <div class="metric-card">
-          <div class="metric-title">Открытые источники</div>
-          <div class="metric-value">73</div>
-          <p class="metric-caption">сигналы рынка, документы, отчеты, регуляторика</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">B2B-боли</div>
-          <div class="metric-value">72</div>
-          <p class="metric-caption">операционка, статусы, учет, выплаты, безопасность</p>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Роль продуктовых слоев</h3>
+          <p class="chart-desc">Что является базовой ценностью, а что усиливает предложение для отдельных сегментов</p>
+          <div id="productLayers" class="plot"></div>
         </div>
       </div>
+    </section>
 
-      <div class="grid grid-2" style="margin-top:16px">
+    <section class="section" id="value">
+      <div class="section-header">
+        <div>
+          <h2>Результаты ценности для клиента</h2>
+          <p>Ключевая ценность - не факт приема крипты, а управление полным циклом движения средств: адресация, обнаружение, учет, сбор, вывод, сверка и отчетность</p>
+        </div>
+      </div>
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="metric-card"><div class="metric-title">География</div><div class="metric-value">132</div><p class="metric-caption">цитаты / фрагмента в географической базе</p></div>
+        <div class="metric-card"><div class="metric-title">Конкуренты</div><div class="metric-value">80</div><p class="metric-caption">наблюдаемых кейсов и рыночных сигналов</p></div>
+        <div class="metric-card"><div class="metric-title">Источники рынка</div><div class="metric-value">73</div><p class="metric-caption">открытых рыночных сигналов</p></div>
+        <div class="metric-card"><div class="metric-title">Боли</div><div class="metric-value">71</div><p class="metric-caption">зафиксированное наблюдение по барьерам и требованиям</p></div>
+      </div>
+      <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Распределение найденного спроса</h3>
-          <p class="chart-desc">Часть спроса относится к ядру, часть - к надстройкам и другим продуктам</p>
-          <div id="demandSplit" class="plot short"></div>
+          <h3 class="chart-title">Карта ценности</h3>
+          <p class="chart-desc">Какие блоки усиливают предложение</p>
+          <div id="valueTreemap" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Оценка связи с ядром процессинга и коммерческой привлекательности</p>
-          <div id="priorityBubble" class="plot short"></div>
+          <h3 class="chart-title">Ценность по типу клиента</h3>
+          <p class="chart-desc">Разные клиенты покупают разные части контура</p>
+          <div id="valueRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -391,97 +437,72 @@
       <div class="section-header">
         <div>
           <h2>Итоговая модель сегментов</h2>
-          <p>Сегменты сгруппированы по роли криптопроцессинга в бизнесе клиента</p>
+          <p>Сегменты сгруппированы по роли процессинга в бизнес-модели клиента</p>
         </div>
       </div>
-
       <div class="grid grid-2" style="margin-bottom:16px">
         <div class="chart-card">
-          <h3 class="chart-title">Сила сегментов по типу</h3>
-          <p class="chart-desc">Иерархия основных, смежных, стратегических и нишевых сегментов</p>
-          <div id="segmentTypeStrength" class="plot"></div>
+          <h3 class="chart-title">Итоговая структура сегментов</h3>
+          <p class="chart-desc">Основной, средний, стратегический и проверяемый фокус</p>
+          <div id="segmentSunburst" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Роль процессинга в сегменте</h3>
-          <p class="chart-desc">Какую задачу закрывает продукт для разных клиентов</p>
-          <div id="processingRoleBars" class="plot"></div>
+          <h3 class="chart-title">Что подтвердили кейсы конкурентов</h3>
+          <p class="chart-desc">Распределение наблюдаемых кейсов по группам ЦА</p>
+          <div id="competitorClusterBars" class="plot tall"></div>
         </div>
       </div>
-
       <div class="grid grid-3">
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Платежные сервисы и шлюзы</div><div class="segment-meta">Ядро приема и расчетов</div></div><span class="badge primary">ICP-1</span></div>
-          <p>Провайдеры, которым нужно добавить криптоплатежи и стейблкоин-расчеты в свой платежный контур</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">прием, учет, расчеты</div><div class="k">Функции</div><div class="v">субаккаунты, адреса, сбор средств, статусы, выводы</div><div class="k">Роли</div><div class="v">платежи, продукт, CTO, риск</div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">ICP-1. Платежные сервисы и платежные шлюзы</div><div class="segment-meta">Главный коммерческий фокус</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Нужно встроить криптоплатежи, адреса, статусы, движение средств и отчеты в действующий платежный контур</p><div class="mini-list"><span>Адреса</span><span>Сбор средств</span><span>Статусы</span><span>Отчеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">ICP-2. Сервисы выплат и переводов</div><div class="segment-meta">Исходящий контур</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Нужны массовые выплаты подрядчикам, партнерам, авторам и получателям переводов</p><div class="mini-list"><span>Выводы</span><span>Лимиты</span><span>Роли</span><span>Пакеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">ICP-3. Маркетплейсы и платформы</div><div class="segment-meta">Несколько получателей</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Нужно распределять средства по продавцам, партнерам, авторам или бизнес-единицам</p><div class="mini-list"><span>Субаккаунты</span><span>Балансы</span><span>Внутренние переводы</span><span>Сверка</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">ICP-4. Брокеры и торговые платформы</div><div class="segment-meta">Депозиты и выводы</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Нужны USDT-депозиты, выводы, быстрые статусы, история и надежная сверка</p><div class="mini-list"><span>Депозиты</span><span>Выводы</span><span>USDT</span><span>Мониторинг</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Криптоплатформы с депозитами</div><div class="segment-meta">Средний / высокий фокус</div></div><span class="badge medium">Смежный</span></div><p class="compact-copy">Подходит для базового депозитно-выводного контура, но часто нужны дополнительные сети и пользовательский слой</p><div class="mini-list"><span>Аккаунты</span><span>История</span><span>Сети</span><span>API</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Цифровые сервисы и продавцы</div><div class="segment-meta">Только технически зрелые</div></div><span class="badge medium">Смежный</span></div><p class="compact-copy">Большинству продавцов нужен готовый платежный шлюз, но крупные сервисы могут покупать ядро</p><div class="mini-list"><span>Форма</span><span>Счета</span><span>Возвраты</span><span>Фиат</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">iGaming и сложные вертикали</div><div class="segment-meta">Высокий потенциал и риск</div></div><span class="badge check">Осторожно</span></div><p class="compact-copy">Частые депозиты и выводы, но нужны юридическая проверка, риск-правила и поддержка 24/7</p><div class="mini-list"><span>AML</span><span>Риск</span><span>Доступность</span><span>Сверка</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Банки и регулируемые финтехи</div><div class="segment-meta">Стратегический сегмент</div></div><span class="badge purple">Высокий чек</span></div><p class="compact-copy">Покупают проверяемую инфраструктуру, размещение у клиента, роли, аудит, отчеты и соответствие требованиям</p><div class="mini-list"><span>Аудит</span><span>Роли</span><span>Исходники</span><span>Размещение</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Нишевые и малые сценарии</div><div class="segment-meta">Проверяемый нижний слой</div></div><span class="badge api">Проверка</span></div><p class="compact-copy">Локальные USDT-кассы, малые API-заказы, партнерские выплаты и пожертвования</p><div class="mini-list"><span>Легкий учет</span><span>USDT TRC-20</span><span>Минимальный API</span><span>Пилот</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="hypothesis">
+      <div class="section-header">
+        <div>
+          <h2>Результаты гипотезной сегментации</h2>
+          <p>Функции ядра дают разную ценность разным сегментам</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Выплаты и переводы</div><div class="segment-meta">Исходящий контур</div></div><span class="badge primary">ICP-2</span></div>
-          <p>Платформы выплат, зарплатные сервисы и переводы, где важны массовые операции и отчетность</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">выплаты подрядчикам, партнерам, получателям</div><div class="k">Функции</div><div class="v">сервисные кошельки, выводы, лимиты, отчеты</div><div class="k">Роли</div><div class="v">платежи, операции, финансы</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Связь функций и сегментов</h3>
+          <p class="chart-desc">Sankey показывает, какие функции усиливают ценность сегментов</p>
+          <div id="hypothesisSankey" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Маркетплейсы и платформы</div><div class="segment-meta">Учет по получателям</div></div><span class="badge primary">ICP-3</span></div>
-          <p>Платформы, которым нужно разделять средства между продавцами, партнерами, авторами или субаккаунтами</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">прием и распределение средств</div><div class="k">Функции</div><div class="v">субаккаунты, балансы, внутренние переводы</div><div class="k">Роли</div><div class="v">платежи, платформа, финансы</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Брокеры и торговые платформы</div><div class="segment-meta">Депозиты и выводы</div></div><span class="badge primary">ICP-4</span></div>
-          <p>Торговые продукты, которым нужны USDT-пополнения, выводы, сверка, статусы и устойчивость операций</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">пополнение торгового счета</div><div class="k">Функции</div><div class="v">адреса, уведомления, выводы, история</div><div class="k">Роли</div><div class="v">платежи, риск, операции</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Криптоплатформы</div><div class="segment-meta">Депозитно-выводной слой</div></div><span class="badge medium">Средний</span></div>
-          <p>Криптосервисы и Web3-платформы с пополнениями, выводами, сервисными кошельками и историей</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">депозиты и выводы</div><div class="k">Функции</div><div class="v">адреса, сбор средств, ключи, мониторинг</div><div class="k">Роли</div><div class="v">CTO, продукт, безопасность</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Регулируемые финтехи</div><div class="segment-meta">Стратегический сегмент</div></div><span class="badge medium">Strategic</span></div>
-          <p>Банки и финтехи, которым нужен контролируемый слой с аудитом, отчетами и размещением у клиента</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">контролируемые стейблкоин-операции</div><div class="k">Функции</div><div class="v">размещение, аудит, роли, отчеты</div><div class="k">Роли</div><div class="v">CISO, комплаенс, закупки</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Функциональные слои</h3>
+          <p class="chart-desc">Ядро формирует ICP, а модули уточняют предложение</p>
+          <div id="functionLayers" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="product-boundaries">
+    <section class="section" id="gateway">
       <div class="section-header">
         <div>
-          <h2>Границы продукта</h2>
-          <p>Что остается в криптопроцессинге, а что уходит в платежный шлюз, Crypto API или другие продукты</p>
+          <h2>Что остается процессингом, а что не относится к ядру</h2>
+          <p>Критерий - нужен ли клиенту учетный и операционный контур: адреса, аккаунты, движение средств, выводы, статусы, история и сверка</p>
         </div>
       </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Матрица ядро vs готовый продукт</h3>
-          <p class="chart-desc">Сценарии разделены между ядром, шлюзом и смежными продуктами</p>
-          <div id="coreGatewayMatrix" class="plot"></div>
+          <h3 class="chart-title">Процессинг и смежные продукты</h3>
+          <p class="chart-desc">Если нет учета и движения средств, это скорее отдельный модуль</p>
+          <div id="processingGatewayMatrix" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Распределение по продуктовым контурам</h3>
-          <p class="chart-desc">Условное распределение найденных сигналов</p>
-          <div id="productContours" class="plot"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="sources">
-      <div class="section-header">
-        <div>
-          <h2>Сигналы открытых источников</h2>
-          <p>Источники подтверждают рост стейблкоин-платежей, выплат и требований к операционному контуру</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Источники по группе сигнала</h3>
-          <p class="chart-desc">Структура 73 источников из блока рыночных сигналов</p>
-          <div id="sourceSignals" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Источники по типу</h3>
-          <p class="chart-desc">Документация и страницы провайдеров особенно полезны для требований к продукту</p>
-          <div id="sourceTypes" class="plot tall"></div>
+          <h3 class="chart-title">Критерии попадания в ядро</h3>
+          <p class="chart-desc">По каким признакам сценарий остается в текущем продукте</p>
+          <div id="processingFitBars" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -489,81 +510,20 @@
     <section class="section" id="pains">
       <div class="section-header">
         <div>
-          <h2>Карта B2B-болей</h2>
-          <p>Ключевые барьеры покупки, внедрения и эксплуатации</p>
+          <h2>Боли клиентов</h2>
+          <p>Главная боль - связать движение средств в блокчейне с внутренним учетом бизнеса</p>
         </div>
       </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Оценка выраженности болей по основным сегментам</p>
+          <h3 class="chart-title">Карта болей по сегментам</h3>
+          <p class="chart-desc">Условная сила болей без вывода точных значений</p>
           <div id="painHeatmap" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Причины сложности покупки</h3>
-          <p class="chart-desc">Операционные проблемы оказались самой частой группой болей</p>
-          <div id="painReasons" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="formats">
-      <div class="section-header">
-        <div>
-          <h2>Форматы решения</h2>
-          <p>Разные сегменты требуют разной глубины поставки и обвязки вокруг ядра</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Связь сегментов и форматов решения</h3>
-          <p class="chart-desc">Какой формат поставки подходит каждому сегменту</p>
-          <div id="formatSankey" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Запросы функционала</h3>
-          <p class="chart-desc">Какие функции сильнее проявились в анализе</p>
-          <div id="featureBars" class="plot tall"></div>
-        </div>
-      </div>
-
-      <table style="margin-top:16px">
-        <thead><tr><th>Формат решения</th><th>Для кого</th><th>Суть</th></tr></thead>
-        <tbody>
-          <tr><td>Ядро процессинга</td><td>Платежные провайдеры</td><td>Адреса, кошельки, субаккаунты, сбор средств, выводы и история</td></tr>
-          <tr><td>Модуль выплат</td><td>Зарплатные сервисы и переводы</td><td>Исходящие операции, массовые выплаты, лимиты, отчеты и статусы</td></tr>
-          <tr><td>Платформенный учет</td><td>Маркетплейсы и платформы</td><td>Субаккаунты, балансы, внутренние переводы и сверка</td></tr>
-          <tr><td>USDT-пополнения</td><td>Брокеры и торговые платформы</td><td>Временные адреса, TRON / USDT, уведомления, сбор средств</td></tr>
-          <tr><td>Платежный шлюз поверх ядра</td><td>Крупные продавцы</td><td>Платежная форма, счета, возвраты и расчеты</td></tr>
-          <tr><td>Размещение у клиента</td><td>Банки и регулируемые финтехи</td><td>Контроль инфраструктуры, исходники, аудит и безопасность</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="section" id="geo">
-      <div class="section-header">
-        <div>
-          <h2>География спроса</h2>
-          <p>Карта показывает только направление открытых сигналов</p>
-        </div>
-      </div>
-
-      <div class="note" style="margin-bottom:14px">
-        Важно - карта не отражает реальные объемы спроса. Она построена по открытым кейсам и источникам, которые не покрывают весь рынок
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Региональная релевантность</h3>
-          <p class="chart-desc">Качественная оценка регионов по числу релевантных сигналов</p>
-          <div id="geoMap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сценарии по регионам</h3>
-          <p class="chart-desc">Какие сегменты сильнее проявляются в разных географиях</p>
-          <div id="geoBars" class="plot tall"></div>
+          <h3 class="chart-title">Причины сложности внедрения</h3>
+          <p class="chart-desc">Главные барьеры покупки и эксплуатации</p>
+          <div id="painRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -571,224 +531,150 @@
     <section class="section" id="rare">
       <div class="section-header">
         <div>
-          <h2>Нишевые и будущие направления</h2>
-          <p>Направления для пилотов, отдельных предложений и дорожной карты</p>
+          <h2>Нишевые и редкие сегменты</h2>
+          <p>Это наблюдаемые прикладные сценарии и будущие направления, которые не расширяют основной фокус продаж</p>
         </div>
       </div>
-
-      <div class="note" style="margin-bottom:14px">
-        Коэффициенты на графиках подобраны для визуализации и не являются точными рыночными метриками
-      </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Ниши по зрелости и связи с процессингом</h3>
-          <p class="chart-desc">Чем выше точка - тем сильнее связь с процессингом, чем правее - тем понятнее спрос</p>
-          <div id="nicheQuadrant" class="plot"></div>
+          <h3 class="chart-title">Реалистичные ниши</h3>
+          <p class="chart-desc">Чем выше и правее - тем ближе к прикладному сценарию</p>
+          <div id="rareQuadrant" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Редкие сценарии применения</h3>
-          <p class="chart-desc">Нестандартные направления, которые не стоит ставить в первый фокус</p>
-          <div id="rareTreemap" class="plot"></div>
+          <h3 class="chart-title">Редкие и будущие направления</h3>
+          <p class="chart-desc">Ниши отслеживаются, но не выносятся в первый коммерческий фокус</p>
+          <div id="rareTreemap" class="plot tall"></div>
         </div>
       </div>
+    </section>
 
-      <table style="margin-top:16px">
-        <thead><tr><th>Ниша</th><th>Как трактовать</th><th>Действие</th></tr></thead>
-        <tbody>
-          <tr><td>USDT-пополнения для брокеров</td><td>Очень близко к ядру: адреса, уведомления, сбор средств</td><td>Отдельное предложение</td></tr>
-          <tr><td>Автоматический сбор USDT</td><td>Подходит для клиентов с большим числом адресов</td><td>Упаковать как точечный модуль</td></tr>
-          <tr><td>Партнерские выплаты</td><td>Сильный сценарий внутри выплат</td><td>Добавить пакетные выплаты и отчеты</td></tr>
-          <tr><td>Локальные USDT-кассы</td><td>Есть нижний спрос, но нужен легкий кассовый продукт</td><td>Не смешивать с ядром</td></tr>
-          <tr><td>Платежи ИИ-агентов</td><td>Ранний сигнал, ближе к программируемым платежам</td><td>Отслеживать для будущего API</td></tr>
-        </tbody>
-      </table>
+    <section class="section" id="geo">
+      <div class="section-header">
+        <div>
+          <h2>География</h2>
+          <p>Географию нужно читать через пять карт: спрос, B2B-продажи, стейблкоины, ограничения и конкурентные решения</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">География платежного спроса</h3><p class="chart-desc">Криптоактивность, переводы, депозитные сценарии</p><div id="adoptionMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Приоритет B2B-продаж</h3><p class="chart-desc">Платежеспособность, зрелость клиентов, хабы</p><div id="b2bMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Стейблкоины и переводы</h3><p class="chart-desc">USDT / USDC, цифровой доллар, выплаты и международные расчеты</p><div id="stableMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Регуляторные ограничения</h3><p class="chart-desc">Чем темнее, тем выше барьеры прямого выхода</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;"><h3 class="chart-title">География конкурентных решений</h3><p class="chart-desc">Точки показывают страны и регионы, где обнаружены конкурентные кейсы и рыночные сигналы</p><div id="competitorCaseMap" class="plot map"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="markets">
+      <div class="section-header">
+        <div>
+          <h2>Рыночные направления</h2>
+          <p>Рынки не повторяют ICP. Они показывают, в каких продуктово-рыночных направлениях может быть упакован текущий продукт</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Карта рыночных направлений</h3><p class="chart-desc">Прямые, близкие, смежные и наблюдаемые рынки</p><div id="marketTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Рынок → спрос → продукт</h3><p class="chart-desc">Как направления превращаются в продуктовые форматы</p><div id="marketSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Близость рынка к продукту</h3><p class="chart-desc">Ось без точных значений, только качественная карта</p><div id="marketQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Что усиливает спрос</h3><p class="chart-desc">Повторяющиеся драйверы в исследовании</p><div id="marketDrivers" class="plot tall"></div></div>
+      </div>
     </section>
   </main>
 
 <script>
+const DATA = {"competitorPoints": [{"client": "Worldpay", "provider": "Fireblocks", "weight": "Высокий", "type": "Платежные провайдеры / расчеты в стейблкоинах", "scenario": "Расчеты в стейблкоинах для продавцов", "geo": "США, Великобритания, глобально; 146 стран", "loc": "США", "lat": 39.461, "lon": -98.358}, {"client": "Triple-A", "provider": "Fireblocks", "weight": "Высокий", "type": "Криптоплатежные провайдеры / платежные шлюзы", "scenario": "Масштабирование крипто- и стейблкоин-платежей", "geo": "США, Европа, Сингапур; глобальные продавцы", "loc": "США", "lat": 40.178, "lon": -98.879}, {"client": "Banxa", "provider": "Fireblocks", "weight": "Высокий", "type": "Ввод / вывод фиата и крипты / платежный процессинг", "scenario": "Операции ввода и вывода фиата и крипты в разных сетях", "geo": "Глобально; 200 стран", "loc": "Глобально", "lat": 0.413, "lon": -1.442}, {"client": "ALT 5 Sigma", "provider": "Fireblocks", "weight": "Высокий", "type": "Криптоплатежи / обработка платежей продавцов", "scenario": "Масштабирование B2B-криптоплатежей", "geo": "Северная Америка / глобально", "loc": "Северная Америка", "lat": 45.335, "lon": -100.059}, {"client": "Orbital", "provider": "Fireblocks", "weight": "Высокий", "type": "Международные платежи / стейблкоин-платежи", "scenario": "Международные платежные потоки на стейблкоинах", "geo": "Лондон, Таллин, Гибралтар, глобально", "loc": "Лондон", "lat": 49.655, "lon": 0.259}, {"client": "Bridge", "provider": "Fireblocks", "weight": "Высокий", "type": "Управление стейблкоин-платежами / выплаты", "scenario": "Глобальные стейблкоин-платежи и массовые выплаты", "geo": "США / глобально", "loc": "США", "lat": 38.946, "lon": -98.709}, {"client": "Bloxcross", "provider": "Fireblocks", "weight": "Высокий", "type": "Международные расчеты", "scenario": "Транзакции в реальном времени между странами", "geo": "Глобально", "loc": "Глобально", "lat": 0.14, "lon": -0.01}, {"client": "Reap", "provider": "Fireblocks", "weight": "Высокий", "type": "Международные платежи / цифровые активы", "scenario": "Операции с цифровыми активами и международные платежи", "geo": "Гонконг, Азия, глобально", "loc": "Гонконг", "lat": 20.98, "lon": 114.403}, {"client": "Yolo Group", "provider": "Fireblocks", "weight": "Высокий", "type": "Управление криптосредствами в iGaming", "scenario": "Автоматизация операций с криптосредствами компании", "geo": "Глобально; несколько юрисдикций", "loc": "ЕС", "lat": 50.0, "lon": 11.22}, {"client": "goLance", "provider": "Fireblocks", "weight": "Высокий", "type": "Зарплатные и подрядные выплаты", "scenario": "Стейблкоин-выплаты фрилансерам и подрядчикам", "geo": "Глобально", "loc": "Глобально", "lat": -0.022, "lon": -0.62}, {"client": "BiLira", "provider": "Fireblocks", "weight": "Высокий", "type": "Стейблкоин / биржа / платежная инфраструктура", "scenario": "Стейблкоин, биржа и продукты ввода / вывода фиата", "geo": "Турция", "loc": "Турция", "lat": 39.806, "lon": 34.422}, {"client": "GSR", "provider": "Fireblocks", "weight": "Низкий", "type": "Автоматизация торговых расчетов", "scenario": "Автоматизированные транзакции и расчетные потоки", "geo": "Глобально", "loc": "Глобально", "lat": 0.643, "lon": -0.148}, {"client": "Banking Circle", "provider": "Fireblocks", "weight": "Высокий", "type": "Регулируемая инфраструктура стейблкоинов", "scenario": "Регулируемый по MiCA стейблкоин EURI", "geo": "Европа", "loc": "Европа", "lat": 51.712, "lon": 9.444}, {"client": "Deel", "provider": "BVNK", "weight": "Высокий", "type": "Зарплатные и подрядные выплаты", "scenario": "Стейблкоин-выплаты подрядчикам", "geo": "100+ стран", "loc": "Глобально", "lat": 0.869, "lon": -0.138}, {"client": "Coinflow", "provider": "BVNK", "weight": "Высокий", "type": "Расчеты с продавцами / стейблкоин-выплаты", "scenario": "Мгновенные расчеты в стейблкоинах на масштабе", "geo": "США / глобально", "loc": "США", "lat": 39.156, "lon": -98.591}, {"client": "Utoppia", "provider": "BVNK", "weight": "Высокий", "type": "Региональный финтех / цифровой долларовый кошелек", "scenario": "Цифровые доллары с расчетами за секунды", "geo": "США и развивающиеся рынки", "loc": "США", "lat": 40.417, "lon": -98.992}, {"client": "Xapo Bank", "provider": "BVNK", "weight": "Высокий", "type": "Банк / стейблкоин-депозиты", "scenario": "Глобальные депозиты в стейблкоинах", "geo": "Гибралтар / глобально", "loc": "Гибралтар", "lat": 35.951, "lon": -4.139}, {"client": "Blueberry", "provider": "BVNK", "weight": "Высокий", "type": "Брокер / торговые платежи", "scenario": "Размещенная платежная страница для стейблкоин-депозитов", "geo": "Глобально", "loc": "Глобально", "lat": 1.326, "lon": -0.999}, {"client": "Deriv", "provider": "BVNK", "weight": "Высокий", "type": "Брокер / расчеты", "scenario": "Бесшовные расчеты в Юго-Восточной Азии", "geo": "Глобально; сценарий в Юго-Восточной Азии", "loc": "Глобально", "lat": 0.103, "lon": 0.194}, {"client": "Trade Nation", "provider": "BVNK", "weight": "Высокий", "type": "Торговая платформа / депозиты", "scenario": "Крипто- и стейблкоин-депозиты для открытия нового бизнеса", "geo": "Глобально", "loc": "Глобально", "lat": 1.019, "lon": -0.292}, {"client": "Noda", "provider": "BVNK", "weight": "Высокий", "type": "Платежный провайдер / стейблкоин-расчеты", "scenario": "Спрос клиентов на расчеты в стейблкоинах", "geo": "Европа / глобально", "loc": "Европа", "lat": 49.309, "lon": 8.447}, {"client": "Titan FX", "provider": "BVNK", "weight": "Высокий", "type": "Брокер / криптоплатежи", "scenario": "Стейблкоин-платежи поставщикам и платежный шлюз для клиентов", "geo": "Глобально", "loc": "Глобально", "lat": 0.697, "lon": 1.073}, {"client": "BVNK", "provider": "Talos", "weight": "Высокий", "type": "Операции с ликвидностью в стейблкоинах", "scenario": "Ликвидность стейблкоинов и подключение партнеров", "geo": "Лондон / глобально", "loc": "Лондон", "lat": 50.874, "lon": -0.366}, {"client": "Meow", "provider": "Bridge", "weight": "Высокий", "type": "Бизнес-банкинг / USDC-платежи", "scenario": "USDC-платежи внутри платформы бизнес-банкинга", "geo": "США", "loc": "США", "lat": 39.989, "lon": -98.732}, {"client": "Dakota", "provider": "Bridge", "weight": "Высокий", "type": "Стейблкоин-счет / выпуск актива", "scenario": "Выпуск стейблкоина и переводы", "geo": "Глобально", "loc": "Глобально", "lat": 0.299, "lon": 0.115}, {"client": "Airtm", "provider": "Bridge", "weight": "Высокий", "type": "Международные выплаты / платформы для гиг-работы и помощи", "scenario": "Более быстрые выплаты на базе стейблкоинов", "geo": "США, Европа, Латинская Америка, Индия, Бангладеш, Нигерия", "loc": "США", "lat": 40.01, "lon": -98.251}, {"client": "Bitso", "provider": "Bridge", "weight": "Высокий", "type": "B2B-международные платежи", "scenario": "Стейблкоин-платежная инфраструктура между Латинской Америкой и США", "geo": "Коридор Латинская Америка - США", "loc": "США", "lat": 39.126, "lon": -97.989}, {"client": "DolarApp", "provider": "Bridge", "weight": "Средний", "type": "Региональный финтех / доступ к цифровому доллару", "scenario": "Хранение и траты в USD / EUR", "geo": "Латинская Америка", "loc": "Латинская Америка", "lat": -15.418, "lon": -59.18}, {"client": "Chipper Cash", "provider": "Bridge", "weight": "Высокий", "type": "Доступ к доллару", "scenario": "Доступ к цифровому доллару", "geo": "Африка", "loc": "Африка", "lat": 2.305, "lon": 19.53}, {"client": "Remitly", "provider": "Bridge", "weight": "Высокий", "type": "Международные платежи", "scenario": "Международные платежи с поддержкой стейблкоинов", "geo": "Глобально", "loc": "Глобально", "lat": 1.608, "lon": 0.716}, {"client": "Slash", "provider": "Bridge", "weight": "Высокий", "type": "Стейблкоин-банкинг", "scenario": "Масштабирование стейблкоин-банкинга", "geo": "Глобально", "loc": "Глобально", "lat": 0.02, "lon": -1.12}, {"client": "Shopify / Stripe", "provider": "Bridge", "weight": "Высокий", "type": "Стейблкоин-платежи продавцов", "scenario": "USDC-платежи на Shopify", "geo": "Глобально", "loc": "Глобально", "lat": -0.367, "lon": 0.524}, {"client": "Félix Pago", "provider": "Bridge", "weight": "Высокий", "type": "Денежные переводы / стейблкоин-расчеты", "scenario": "Международные денежные переводы", "geo": "США - Латинская Америка", "loc": "США", "lat": 41.083, "lon": -99.022}, {"client": "Phantom", "provider": "Bridge", "weight": "Высокий", "type": "Стейблкоин-кошелек / потребительское финансовое приложение", "scenario": "Стейблкоин-продукт Phantom Cash", "geo": "Глобально", "loc": "Глобально", "lat": -0.99, "lon": 1.1}, {"client": "Chainstack", "provider": "NOWPayments", "weight": "Высокий", "type": "B2B SaaS / криптонативные платежи", "scenario": "Криптоплатежи для глобальной клиентской базы", "geo": "Глобально", "loc": "Глобально", "lat": 0.71, "lon": -0.942}, {"client": "Solartrip", "provider": "NOWPayments", "weight": "Высокий", "type": "Travel / криптоплатежи", "scenario": "Криптоплатежи, автоматические возвраты и выплаты", "geo": "Глобально", "loc": "Глобально", "lat": -0.792, "lon": 0.336}, {"client": "Cardstorm", "provider": "NOWPayments", "weight": "Высокий", "type": "Маркетплейс / платежи за цифровые товары", "scenario": "Криптоплатежный шлюз для покупок на маркетплейсе", "geo": "Глобально", "loc": "Глобально", "lat": -0.146, "lon": -1.674}, {"client": "Admitad", "provider": "NOWPayments", "weight": "Высокий", "type": "Партнерские выплаты / массовые выплаты", "scenario": "Дополнительный провайдер криптовалютных выплат", "geo": "Глобально", "loc": "Глобально", "lat": -0.806, "lon": 0.834}, {"client": "BCRAFT", "provider": "NOWPayments", "weight": "Высокий", "type": "iGaming / платежи казино", "scenario": "Криптоплатежи для операторов казино", "geo": "Глобально", "loc": "Глобально", "lat": 1.274, "lon": -0.414}, {"client": "Qubetics", "provider": "NOWPayments", "weight": "Высокий", "type": "Web3 / платежи при продаже токенов", "scenario": "Криптоплатежный программный интерфейс рядом с картами", "geo": "Глобально", "loc": "Глобально", "lat": -1.4, "lon": -1.4}, {"client": "Jetton", "provider": "NOWPayments", "weight": "Высокий", "type": "TON-платежи / криптопроцессинг", "scenario": "Замена уязвимой собственной системы TON-платежей", "geo": "Экосистема TON", "loc": "Глобально", "lat": 0.506, "lon": 0.424}, {"client": "Adwa", "provider": "NOWPayments", "weight": "Высокий", "type": "iGaming-депозиты и выводы", "scenario": "Криптодепозиты и выводы", "geo": "Глобально", "loc": "Глобально", "lat": -0.102, "lon": -1.937}, {"client": "Chipstars", "provider": "NOWPayments", "weight": "Высокий", "type": "iGaming-платежи", "scenario": "Провайдер криптоплатежей с момента запуска", "geo": "Глобально", "loc": "Глобально", "lat": -1.182, "lon": -0.923}, {"client": "TON Poker", "provider": "NOWPayments", "weight": "Высокий", "type": "iGaming / криптодепозиты и выводы", "scenario": "Криптодепозиты и выводы", "geo": "Глобально", "loc": "Глобально", "lat": 0.114, "lon": -1.636}, {"client": "ProxyScrape", "provider": "CoinGate", "weight": "Высокий", "type": "Цифровые сервисы / proxy-платежи", "scenario": "Прием криптоплатежей и фиатная конвертация", "geo": "Глобально", "loc": "Глобально", "lat": -0.337, "lon": 0.041}, {"client": "MVPS.net", "provider": "CoinGate", "weight": "Высокий", "type": "Хостинг / платежи за цифровые сервисы", "scenario": "Криптоплатежи для решения проблемы отклоненных карточных платежей", "geo": "Европа; клиенты из Африки и Ближнего Востока", "loc": "Европа", "lat": 51.234, "lon": 10.742}, {"client": "MoreMins", "provider": "CoinGate", "weight": "Высокий", "type": "Телеком / платежи с фокусом на приватность", "scenario": "Интеграция криптоплатежей", "geo": "Великобритания / глобально", "loc": "Великобритания", "lat": 54.392, "lon": -2.882}, {"client": "Squaretalk", "provider": "CoinGate", "weight": "Высокий", "type": "B2B SaaS / платежи с комплаенс-требованиями", "scenario": "Криптоплатежи как комплаенс-ориентированная инновация", "geo": "Глобально", "loc": "Глобально", "lat": -0.987, "lon": 1.409}, {"client": "Coinzilla", "provider": "CoinGate", "weight": "Высокий", "type": "Рекламная сеть / платежи и выплаты", "scenario": "Автоматизация криптоплатежей на масштабе", "geo": "160+ стран; 1 млрд+ показов в месяц", "loc": "ЕС", "lat": 50.315, "lon": 8.636}, {"client": "Bacloud", "provider": "CoinGate", "weight": "Высокий", "type": "Хостинг / инфраструктурные платежи", "scenario": "Прием криптоплатежей", "geo": "Глобально", "loc": "Глобально", "lat": 0.175, "lon": -0.315}, {"client": "NordVPN", "provider": "CoinGate", "weight": "Высокий", "type": "Цифровые сервисы / платежи с фокусом на приватность", "scenario": "Криптоплатежи для труднодоступных клиентов", "geo": "176 стран", "loc": "Глобально", "lat": -1.128, "lon": 0.345}, {"client": "FARFETCH", "provider": "Triple-A", "weight": "Высокий", "type": "Электронная коммерция / люксовый маркетплейс", "scenario": "Стейблкоин-платежи на платежной форме", "geo": "190 стран; 1,400+ брендов", "loc": "Глобально", "lat": -0.521, "lon": 1.169}, {"client": "Grab", "provider": "Triple-A", "weight": "Высокий", "type": "Пополнение кошелька / платежи суперприложения", "scenario": "Пополнение Grab-кошелька стейблкоинами", "geo": "8 стран Юго-Восточной Азии; 50 млн пользователей с транзакциями в месяц", "loc": "ЕС", "lat": 50.034, "lon": 9.823}, {"client": "Crypto.com", "provider": "Triple-A", "weight": "Высокий", "type": "Платежи продавцам из кошелька", "scenario": "Прямые криптоплатежи продавцам через кошелек Crypto.com", "geo": "Сингапур, затем глобально", "loc": "Сингапур", "lat": 1.529, "lon": 104.661}, {"client": "Triple-A", "provider": "Elliptic", "weight": "Высокий", "type": "Комплаенс для криптоплатежей", "scenario": "Проверка кошельков и мониторинг транзакций", "geo": "Глобально; 20,000+ компаний", "loc": "Глобально", "lat": -0.16, "lon": -1.007}, {"client": "PropShopTrader", "provider": "CryptoProcessing by CoinsPaid", "weight": "Высокий", "type": "Платежи торговой платформы", "scenario": "Криптоплатежи рядом с карточными платежами", "geo": "Глобально", "loc": "Глобально", "lat": -0.292, "lon": 1.019}, {"client": "Transformify", "provider": "CryptoProcessing by CoinsPaid", "weight": "Высокий", "type": "Зарплатные и подрядные выплаты / сверка", "scenario": "Автоматизация сверки и отчетов crypto-to-fiat", "geo": "180+ стран", "loc": "Глобально", "lat": 0.249, "lon": -1.174}, {"client": "Akurateco", "provider": "CryptoProcessing by CoinsPaid", "weight": "Высокий", "type": "Платежный провайдер / платежная платформа", "scenario": "Интеграция криптоплатежей для роста выручки платежного провайдера", "geo": "Глобально", "loc": "Глобально", "lat": -0.806, "lon": 0.778}, {"client": "ALVADI", "provider": "CryptoProcessing by CoinsPaid", "weight": "Высокий", "type": "Электронная коммерция / автозапчасти", "scenario": "Прием криптоплатежей", "geo": "Эстония / глобально", "loc": "Эстония", "lat": 58.269, "lon": 24.68}, {"client": "Shopify merchants", "provider": "Coinbase / Stripe / Shopify", "weight": "Высокий", "type": "Стейблкоин-платежи продавцов", "scenario": "USDC-платежи в сети Base", "geo": "Глобально; ранний доступ", "loc": "Глобально", "lat": 0.09, "lon": -0.512}, {"client": "Fundraise Up", "provider": "Coinbase Developer Platform", "weight": "Высокий", "type": "Платежи пожертвований", "scenario": "Криптопожертвования через Coinbase", "geo": "Глобально", "loc": "Глобально", "lat": -0.352, "lon": -0.296}, {"client": "Mojito / Sotheby's", "provider": "Coinbase Developer Platform", "weight": "Высокий", "type": "NFT-маркетплейс / криптоплатежи", "scenario": "Брендируемые NFT-маркетплейсы и криптоплатежи", "geo": "США / глобально", "loc": "США", "lat": 38.344, "lon": -99.428}, {"client": "Bridge", "provider": "Stripe / Bridge", "weight": "Высокий", "type": "Платежный провайдер / управление стейблкоинами", "scenario": "Инфраструктура стейблкоинов и движение цифровых долларов", "geo": "США / глобально", "loc": "США", "lat": 38.588, "lon": -97.735}, {"client": "BVNK", "provider": "Mastercard / BVNK", "weight": "Высокий", "type": "Платежный провайдер / международные платежи / выплаты", "scenario": "Стейблкоин-инфраструктура для денежных переводов, бизнес-платежей и выплат", "geo": "Глобально; 130+ стран", "loc": "Глобально", "lat": 0.57, "lon": -1.168}, {"client": "Creators / gig workers / platforms", "provider": "Visa Direct", "weight": "Высокий", "type": "Выплаты / гиг-экономика", "scenario": "Компании пополняют в фиате, получатели получают стейблкоины", "geo": "Глобальный пилот", "loc": "Глобально", "lat": 0.463, "lon": 0.552}, {"client": "Secure crypto payment acceptance system", "provider": "Upwork", "weight": "Высокий", "type": "Малый / кастомный MVP-процессинг", "scenario": "Уникальные депозитные адреса, определение платежа, обратные уведомления, статусный интерфейс, безопасность ключей", "geo": "Бангладеш / глобальный рынок подрядчиков", "loc": "Глобально", "lat": -0.59, "lon": 1.158}, {"client": "USDT TRC20 exchange shop POS", "provider": "Upwork", "weight": "Низкий", "type": "Локальный USDT-обмен / кассовая система", "scenario": "Роли кассиров, учет, чеки, отчеты, покупка / продажа USDT TRC20", "geo": "Северная Македония", "loc": "Глобально", "lat": 0.846, "lon": 0.308}, {"client": "MoneyGram", "provider": "Crossmint", "weight": "Высокий", "type": "Денежные переводы / стейблкоин-опыт", "scenario": "Получение, хранение и дальнейшее использование USDC в приложении MoneyGram", "geo": "200 стран и территорий", "loc": "200 стран", "lat": 0.157, "lon": 0.087}, {"client": "ZenCasino", "provider": "Finassets", "weight": "Высокий", "type": "iGaming / депозиты и выводы", "scenario": "Криптодепозиты и выводы для казино", "geo": "Испания, Бразилия, Польша, Германия, Италия", "loc": "Германия", "lat": 52.016, "lon": 10.07}, {"client": "Paysafe", "provider": "MoonPay", "weight": "Высокий", "type": "Платежные провайдеры / стейблкоин-платежи", "scenario": "Pay with Crypto внутри платформы Paysafe", "geo": "Глобально", "loc": "Глобально", "lat": -0.835, "lon": -0.653}, {"client": "MoonPay Commerce", "provider": "MoonPay", "weight": "Высокий", "type": "Продавцы / разработчики / стейблкоин-платежи", "scenario": "Единая платформа приема криптоплатежей", "geo": "Глобально", "loc": "Глобально", "lat": 0.638, "lon": -1.662}, {"client": "MiniPay by Opera", "provider": "Transak", "weight": "Высокий", "type": "Пополнение стейблкоин-кошелька", "scenario": "Пополнение USDC и USDT в MiniPay", "geo": "Глобально", "loc": "Глобально", "lat": 0.62, "lon": -0.226}, {"client": "Coco Wallet", "provider": "Ramp Network", "weight": "Высокий", "type": "Международные переводы / ввод и вывод фиата", "scenario": "Упрощение международных криптопереводов", "geo": "Глобально", "loc": "Глобально", "lat": -0.574, "lon": 0.499}, {"client": "Argent", "provider": "Ramp Network", "weight": "Средний", "type": "Ввод фиата в кошелек / onboarding", "scenario": "Встраивание ввода фиата в кошелек", "geo": "Глобально", "loc": "Глобально", "lat": -1.02, "lon": -0.412}, {"client": "Axie Infinity", "provider": "Ramp Network", "weight": "Высокий", "type": "Игровые платежи / ввод фиата", "scenario": "Упрощение покупки криптоактивов для игроков", "geo": "Глобально", "loc": "Глобально", "lat": -0.124, "lon": -0.101}, {"client": "Decentraland", "provider": "Request Finance", "weight": "Высокий", "type": "Зарплатные выплаты и счета в криптовалюте", "scenario": "Автоматизация счетов и выплат", "geo": "Глобально", "loc": "Глобально", "lat": 0.013, "lon": 0.038}, {"client": "NEAR Foundation", "provider": "Request Finance", "weight": "Высокий", "type": "Счета и международные платежи", "scenario": "Упрощение счетов и платежей", "geo": "Глобально", "loc": "Глобально", "lat": -0.666, "lon": 1.366}, {"client": "The Sandbox", "provider": "Request Finance", "weight": "Высокий", "type": "Криптоплатежи и зарплатные выплаты", "scenario": "Пакетные платежи и работа с multisig-кошельками", "geo": "Глобально", "loc": "Глобально", "lat": -1.904, "lon": -0.37}, {"client": "Datalatte", "provider": "Request Finance", "weight": "Высокий", "type": "Крипто- и фиатные зарплатные выплаты", "scenario": "Автоматизация зарплатных выплат в криптовалюте и фиате", "geo": "Глобально", "loc": "Глобально", "lat": -1.575, "lon": -1.062}, {"client": "Gift Off", "provider": "OpenNode", "weight": "Высокий", "type": "Bitcoin-платежи и выплаты", "scenario": "Прием bitcoin-платежей on-chain и Lightning", "geo": "Глобально", "loc": "Глобально", "lat": -0.518, "lon": -0.376}], "adoptionMap": [{"iso": "IND", "name": "Индия", "v": 96, "note": "Крупный рынок криптоактивности, переводов и платежных сценариев"}, {"iso": "USA", "name": "США", "v": 92, "note": "Крупная институциональная и платежная активность"}, {"iso": "PAK", "name": "Пакистан", "v": 90, "note": "Переводы, фриланс, стейблкоины"}, {"iso": "VNM", "name": "Вьетнам", "v": 88, "note": "Прикладное использование крипты и переводов"}, {"iso": "BRA", "name": "Бразилия", "v": 87, "note": "Сильный рынок LATAM и стейблкоинов"}, {"iso": "NGA", "name": "Нигерия", "v": 86, "note": "Стейблкоины, переводы, доступ к цифровому доллару"}, {"iso": "PHL", "name": "Филиппины", "v": 82, "note": "Переводы и массовые выплаты"}, {"iso": "TUR", "name": "Турция", "v": 80, "note": "Валютная боль и активность в стейблкоинах"}, {"iso": "ARG", "name": "Аргентина", "v": 78, "note": "Цифровой доллар и защита от девальвации"}, {"iso": "ZAF", "name": "ЮАР", "v": 72, "note": "Более зрелый B2B-вход в Африку"}, {"iso": "UKR", "name": "Украина", "v": 70, "note": "Высокая относительная криптоактивность"}, {"iso": "KOR", "name": "Южная Корея", "v": 69, "note": "Торговая активность и стейблкоины"}, {"iso": "SGP", "name": "Сингапур", "v": 64, "note": "Регулируемый хаб, а не только рынок спроса"}, {"iso": "HKG", "name": "Гонконг", "v": 62, "note": "Регуляторный и финансовый хаб"}, {"iso": "ARE", "name": "ОАЭ", "v": 65, "note": "Крипто- и финтех-хаб"}, {"iso": "GBR", "name": "Великобритания", "v": 66, "note": "Зрелый финансовый рынок"}, {"iso": "DEU", "name": "Германия", "v": 62, "note": "Европейский платежный и финтех-рынок"}], "b2bMap": [{"iso": "USA", "name": "США", "v": 96, "note": "Крупные платежные компании, финтехи, брокеры и инфраструктурные клиенты"}, {"iso": "GBR", "name": "Великобритания", "v": 92, "note": "Финтех, платежные компании и зрелая финансовая среда"}, {"iso": "SGP", "name": "Сингапур", "v": 90, "note": "Регулируемый B2B-хаб для финтеха и платежей"}, {"iso": "HKG", "name": "Гонконг", "v": 88, "note": "Лицензирование и стейблкоиновые инициативы"}, {"iso": "ARE", "name": "ОАЭ", "v": 88, "note": "Хаб для криптокомпаний и регулируемых внедрений"}, {"iso": "DEU", "name": "Германия", "v": 82, "note": "Крупный рынок ЕС и платежная инфраструктура"}, {"iso": "FRA", "name": "Франция", "v": 78, "note": "Финтех и регулируемые клиенты"}, {"iso": "NLD", "name": "Нидерланды", "v": 75, "note": "Финансовые и платежные компании"}, {"iso": "CAN", "name": "Канада", "v": 72, "note": "Зрелый рынок и конкурентные кейсы"}, {"iso": "BRA", "name": "Бразилия", "v": 72, "note": "Платежные провайдеры и финтехи LATAM"}, {"iso": "ZAF", "name": "ЮАР", "v": 70, "note": "Более институциональный рынок Африки"}, {"iso": "AUS", "name": "Австралия", "v": 68, "note": "Брокеры и платежные сервисы"}, {"iso": "KOR", "name": "Южная Корея", "v": 67, "note": "Торговые продукты и цифровые активы"}], "stableMap": [{"iso": "BRA", "name": "Бразилия", "v": 96, "note": "Стейблкоины, финтехи, цифровой доллар"}, {"iso": "ARG", "name": "Аргентина", "v": 94, "note": "Валютная нестабильность и цифровой доллар"}, {"iso": "NGA", "name": "Нигерия", "v": 94, "note": "USDT, переводы, доступ к доллару"}, {"iso": "TUR", "name": "Турция", "v": 90, "note": "Стейблкоины и валютная боль"}, {"iso": "PAK", "name": "Пакистан", "v": 86, "note": "Фриланс, переводы, стейблкоины"}, {"iso": "PHL", "name": "Филиппины", "v": 84, "note": "Международные переводы"}, {"iso": "VNM", "name": "Вьетнам", "v": 82, "note": "Переводы и прикладное использование"}, {"iso": "MEX", "name": "Мексика", "v": 80, "note": "Коридоры переводов и LATAM-спрос"}, {"iso": "COL", "name": "Колумбия", "v": 78, "note": "Финтехи и цифровой доллар"}, {"iso": "ZAF", "name": "ЮАР", "v": 76, "note": "Стейблкоины и регулируемый B2B-слой"}, {"iso": "IND", "name": "Индия", "v": 74, "note": "Массовый рынок и переводы"}, {"iso": "ARE", "name": "ОАЭ", "v": 72, "note": "Расчетный и партнерский хаб"}, {"iso": "HKG", "name": "Гонконг", "v": 70, "note": "Регулируемые стейблкоиновые продукты"}, {"iso": "SGP", "name": "Сингапур", "v": 70, "note": "Регулируемые стейблкоины"}], "restrictionMap": [{"iso": "CHN", "name": "Китай", "v": 98, "note": "Высокие ограничения для прямого выхода"}, {"iso": "KWT", "name": "Кувейт", "v": 96, "note": "Очень высокий регуляторный риск"}, {"iso": "IRN", "name": "Иран", "v": 95, "note": "Санкционный и комплаенс-риск"}, {"iso": "RUS", "name": "Россия", "v": 88, "note": "Санкции и ограничения международных продаж"}, {"iso": "USA", "name": "США", "v": 80, "note": "Сложная юридическая модель и высокая конкуренция"}, {"iso": "GBR", "name": "Великобритания", "v": 74, "note": "Отдельная регуляторная траектория"}, {"iso": "DEU", "name": "Германия", "v": 72, "note": "MiCA, CASP, отчетность"}, {"iso": "FRA", "name": "Франция", "v": 72, "note": "MiCA, лицензии и требования"}, {"iso": "KOR", "name": "Южная Корея", "v": 70, "note": "Строгие правила и корпоративные требования"}, {"iso": "JPN", "name": "Япония", "v": 70, "note": "Регулируемый и требовательный рынок"}, {"iso": "SGP", "name": "Сингапур", "v": 62, "note": "Строгие, но понятные правила"}, {"iso": "HKG", "name": "Гонконг", "v": 62, "note": "Лицензирование стейблкоинов"}, {"iso": "ARE", "name": "ОАЭ", "v": 58, "note": "Лицензии, VARA, контроль"}, {"iso": "TUR", "name": "Турция", "v": 66, "note": "Регуляторная и валютная сложность"}, {"iso": "NGA", "name": "Нигерия", "v": 64, "note": "Нужна локальная проверка и комплаенс"}], "competitorClusterGroups": {"Платежные провайдеры": 40, "Выплаты и переводы": 20, "Маркетплейсы / платформы": 0, "Брокеры / торговые": 6, "Продавцы / цифровые сервисы": 0, "iGaming / высокий риск": 6, "Финтехи / банки": 4, "Криптоплатформы": 3, "Малые API-заказы": 1}, "openGroupCounts": {"Размер рынка и платежная инфраструктура": 4, "Стейблкоин-платежи": 8, "Требования покупателей": 4, "Международные платежи и выплаты": 6, "Сделки и стратегические сигналы": 3, "Регулирование и инфраструктура": 1, "Продавцы и платежный слой": 7, "Продуктовые требования рынка": 13, "Оркестрация и платформенный слой": 2, "Платформенный учет и субаккаунты": 1, "Низкоуровневые процессинговые решения": 6, "География и переводы": 3, "География и принятие криптовалют": 3, "Риски и регулирование": 10, "Вертикальные сигналы": 2}, "painBlockCounts": {"Архитектура продукта": 1, "Депозитная адресация": 1, "Атрибуция платежей": 1, "Неверная сеть или токен": 1, "Недоплата и переплата": 2, "Возвраты": 1, "Статусы и финальность": 1, "Надежность уведомлений": 1, "Безопасность уведомлений": 1, "Модель приема средств": 1, "Субаккаунты и платформенный учет": 1, "Внутренние переводы": 1, "Автоматический сбор средств": 1, "Управление комиссиями сети": 1, "Поддержка активов": 1, "USDT TRC-20": 1, "Фиатные расчеты": 1, "Волатильность": 1, "Сверка и отчетность": 1, "Споры и возвраты": 1, "Данные отправителя": 1, "Риск входящих средств": 1, "Регуляторная фрагментация": 1, "Доступ к боевому контуру": 1, "API-ключи и безопасность": 1, "Роли и права": 1, "Журнал аудита": 1, "Массовые выплаты": 1, "Оптимизация стоимости выплат": 1, "Отказы карт по регионам": 1, "Приватность клиентов": 1, "Доверие к платежам в iGaming": 1, "Нестабильный собственный процессинг": 1, "Видимость остатков": 1, "Ликвидность и конвертация": 1, "Ключи субаккаунтов": 1, "Мониторинг и поддержка": 1, "Скорость подтверждений": 1, "Нет диспутов vs возвраты": 1, "Расчет в нужной валюте": 1, "Поддержка внедрения": 1, "Прозрачность цены": 1, "Подключение продавцов": 1, "API-only vs готовое решение": 1, "Смарт-контрактный процессинг": 1, "Управление ключами": 1, "Риск сервисных кошельков": 1, "Лимиты транзакций": 1, "Сверка по субаккаунтам": 1, "Очередь исключений": 1, "Доказательства для покупки": 1, "Не подходит обычному малому продавцу": 1, "Локальные фиатные рельсы": 1, "Проверка адреса получателя": 1, "Частичные пополнения": 1, "Повторные адреса и приватность": 1, "Стоимость смарт-контрактов": 1, "Непрерывность бизнеса": 1, "Возвраты в travel": 1, "Документы для учета": 1, "Сбои конвертации": 1, "High-risk принятие": 1, "Сравнение платежных маршрутов": 1, "Пользовательский интерфейс не входит в ядро": 1, "Непредсказуемость комиссии сети": 1, "Момент исполнения заказа": 1, "Хранение данных": 1, "Самообслуживание vs менеджер": 1, "Некастодиальный прием": 1, "Подписанные уведомления": 1}, "nichePoints": [{"name": "Брендируемый процессинг для платежных провайдеров", "x": 78, "y": 88, "scenario": "Платежный провайдер добавляет криптоплатежи под своим брендом", "priority": "Высокий"}, {"name": "Каналы пополнения USDT для брокеров и приложений", "x": 78, "y": 88, "scenario": "Пользователь получает постоянный или временный адрес для пополнения баланса", "priority": "Высокий"}, {"name": "Автоматический сбор USDT с клиентских адресов", "x": 62, "y": 88, "scenario": "Уникальный адрес клиента автоматически собирает средства на основной кошелек", "priority": "Средний / высокий"}, {"name": "Выплаты партнерским сетям и рекламным площадкам", "x": 78, "y": 88, "scenario": "Платформа выплачивает партнерам, рекламным площадкам или авторам в криптовалюте", "priority": "Высокий"}, {"name": "Касса для онлайн-гемблинга", "x": 78, "y": 72, "scenario": "Казино или букмекерская платформа обрабатывает депозиты и выводы в USDT", "priority": "Высокий, но рискованный"}, {"name": "Цифровые сервисы с приватной оплатой", "x": 62, "y": 72, "scenario": "Хостинг, VPN, прокси и телеком-сервисы принимают криптоплатежи от международной аудитории", "priority": "Средний"}, {"name": "Travel и бронирование", "x": 62, "y": 72, "scenario": "Платформа принимает международные криптоплатежи, делает возвраты и выплаты", "priority": "Средний / нишевый"}, {"name": "Проп-трейдинг и CFD-брокеры", "x": 78, "y": 58, "scenario": "Трейдеры пополняют счет криптовалютой, а платформа ведет учет депозитов и выводов", "priority": "Высокий"}, {"name": "Криптопожертвования и фандрайзинг", "x": 48, "y": 58, "scenario": "Платформа принимает пожертвования в криптовалюте и формирует отчеты для организаций", "priority": "Нишевый"}, {"name": "Локальная касса USDT для обменного пункта", "x": 48, "y": 58, "scenario": "Офлайн-обменник ведет кассы, роли, чеки и историю покупки / продажи USDT", "priority": "Проверяемый"}, {"name": "B2B-счета в стейблкоинах", "x": 48, "y": 58, "scenario": "Агентство, сервис или подрядчик выставляет счета в USDT / USDC", "priority": "Проверяемый"}, {"name": "Платежный агрегатор для сложных вертикалей", "x": 62, "y": 58, "scenario": "Платформа обслуживает продавцов, которым сложно принимать карты или банковские платежи", "priority": "Средний / рискованный"}], "rarePoints": [{"name": "Платежный протокол для интернет-торговли в блокчейне", "x": 72, "y": 72, "scenario": "Многошаговый платеж для интернет-торговли: резервирование, подтверждение, расчет и возврат через смарт-контракты", "priority": "Стратегический / сложный"}, {"name": "Автоматические платежи ИИ-агентов и программ", "x": 46, "y": 60, "scenario": "ИИ-агент или программа платит за доступ к данным, вычислениям, API или сервисам", "priority": "Ранний"}, {"name": "Расчеты для устройств и децентрализованных физических сетей", "x": 46, "y": 72, "scenario": "Устройства, датчики, хотспоты или автомобили получают вознаграждения и отправляют микроплатежи", "priority": "Ранний / нишевый"}, {"name": "Распределение доходов по токенизированным активам", "x": 72, "y": 60, "scenario": "Платформа начисляет доходность или выплаты держателям токенизированных активов", "priority": "Стратегический"}, {"name": "Расчеты игровой экономики", "x": 58, "y": 60, "scenario": "Игра или игровая площадка проводит продажи активов, выводы, распределение комиссии и возвраты", "priority": "Проверяемый"}, {"name": "Гуманитарные выплаты в стейблкоинах", "x": 58, "y": 60, "scenario": "НКО или гуманитарная программа массово распределяет помощь через стейблкоины и мобильные кошельки", "priority": "Нишевый / социальный"}, {"name": "Собственные стейблкоин-рельсы для зарплатных платформ", "x": 58, "y": 60, "scenario": "Платформа выплат строит собственный стейблкоин-контур вместо подключения готового провайдера", "priority": "Средний / стратегический"}, {"name": "Банковское ядро регулируемых стейблкоин-расчетов", "x": 72, "y": 72, "scenario": "Банк или лицензированный платежный провайдер хочет разместить у себя ядро для выпусков, расчетов и контроля стейблкоинов", "priority": "Стратегический"}, {"name": "Cеть касс и локальных точек приема стейблкоинов", "x": 58, "y": 60, "scenario": "Сеть кассиров, обменных точек или местных продавцов принимает USDT и ведет учет операций", "priority": "Проверяемый"}], "meta": {"competitorRows": 80, "openRows": 73, "painRows": 71, "geoRows": 132, "nicheRows": 12, "rareRows": 9}};
 const config = {responsive: true, displayModeBar: false};
 const font = {family: 'Inter, Arial, sans-serif', color: '#111827'};
-const layoutBase = {
-  paper_bgcolor: 'white',
-  plot_bgcolor: 'white',
-  font,
-  margin: {l: 42, r: 24, t: 22, b: 48},
-  xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
-  yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
+const layoutBase = {paper_bgcolor:'white', plot_bgcolor:'white', font, margin:{l:42,r:24,t:22,b:48}, xaxis:{gridcolor:'#eef1f5', zerolinecolor:'#eef1f5'}, yaxis:{gridcolor:'#eef1f5', zerolinecolor:'#eef1f5'}};
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) { console.warn('Не найден контейнер диаграммы:', divId); return Promise.resolve(); }
+  return _plotlyNewPlot(divId, data, layout, config);
 };
 
-Plotly.newPlot('demandSplit', [{
-  type: 'pie',
-  hole: 0.62,
-  labels: ['Ядро процессинга', 'Платежный шлюз', 'Выплаты', 'Проверки / данные / кошелек'],
-  values: [42, 22, 20, 16],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}<br>%{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb', '#12b76a', '#f79009', '#98a2b3'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
-
-Plotly.newPlot('priorityBubble', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [94, 88, 84, 80, 68, 62, 56, 48, 32, 24],
-  y: [96, 90, 86, 82, 74, 66, 64, 58, 42, 34],
-  text: ['Платежные<br>шлюзы', 'Выплаты<br>и переводы', 'Платформы<br>и маркетплейсы', 'Брокеры', 'Крипто<br>платформы', 'Крупные<br>продавцы', 'iGaming', 'Банки /<br>финтехи', 'Малые<br>кассы', 'API-only'],
-  textposition: 'top center',
-  marker: {size: [36,34,32,30,26,24,24,22,18,18], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#7a5af8','#98a2b3','#98a2b3'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Связь с процессингом: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Связь с ядром процессинга', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
-
-Plotly.newPlot('segmentTypeStrength', [{
+Plotly.newPlot('productComposition', [{
   type:'treemap',
-  labels:['Все сегменты','Основной фокус','Платежные сервисы','Выплаты и переводы','Маркетплейсы и платформы','Брокеры','Средний и смежный фокус','Криптоплатформы','Крупные продавцы','iGaming','Стратегический фокус','Банки и финтехи','Нишевые','Партнерские сети','B2B-счета','USDT-кассы'],
-  parents:['','Все сегменты','Основной фокус','Основной фокус','Основной фокус','Основной фокус','Все сегменты','Средний и смежный фокус','Средний и смежный фокус','Средний и смежный фокус','Все сегменты','Стратегический фокус','Все сегменты','Нишевые','Нишевые','Нишевые'],
-  values:[0,0,30,27,24,22,0,18,14,14,0,18,0,10,8,6],
-  marker:{colors:['#ffffff','#eef5ff','#1f6feb','#1f6feb','#12b76a','#12b76a','#f4f3ff','#7a5af8','#f79009','#f79009','#f4f3ff','#7a5af8','#fffaeb','#f79009','#f79009','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Условная сила: %{value}<extra></extra>'
+  labels:['Криптопроцессинг','Ядро приема','Депозитные адреса','Пул адресов','Временные адреса','Учет','Аккаунты','Субаккаунты','Балансы','Операции','Сбор средств','Исходящие операции','Внутренние переводы','Интеграция','API-ключи','Обратные уведомления','История','Контроль','Роли','Лимиты','Журнал действий','Поставка','Размещение у клиента','Исходники','Корпоративный пакет'],
+  parents:['','Криптопроцессинг','Ядро приема','Ядро приема','Ядро приема','Криптопроцессинг','Учет','Учет','Учет','Криптопроцессинг','Операции','Операции','Операции','Криптопроцессинг','Интеграция','Интеграция','Интеграция','Криптопроцессинг','Контроль','Контроль','Контроль','Криптопроцессинг','Поставка','Поставка','Поставка'],
+  values:[0,0,9,7,8,0,8,9,8,0,8,8,7,0,8,9,8,0,7,7,8,0,7,7,8],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,colors.red,'#f7f8fa',colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('processingRoleBars', [{
-  type:'bar', orientation:'h',
-  y:['Прием и расчеты','Исходящие выплаты','Учет по субаккаунтам','Депозиты и выводы','Платежный шлюз поверх ядра','Регулируемый контур'],
-  x:[96,90,86,82,66,62],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#f79009','#7a5af8']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Условная релевантность', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('coreGatewayMatrix', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [90, 84, 78, 74, 65, 55, 42, 34, 26, 18, 12],
-  y: [92, 86, 82, 76, 68, 58, 46, 38, 28, 18, 12],
-  text: ['PSP<br>ядро', 'Выплаты', 'Платформы', 'Брокеры', 'Крипто<br>депозиты', 'iGaming', 'Крупный<br>merchant', 'Checkout', 'AML-only', 'Data API', 'Кошелек'],
-  textposition: 'middle center',
-  marker: {size: [42,40,38,36,32,30,28,26,24,24,24], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], opacity: 0.18, line: {color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], width: 2}}
-}], {...layoutBase,
-  xaxis: {title: 'Нужны аккаунты, адреса, сбор средств и выводы', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Нужен операционный учет средств', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'rect', x0:55, x1:100, y0:55, y1:100, fillcolor:'#eef5ff', opacity:0.45, line:{width:0}},
-    {type:'rect', x0:0, x1:55, y0:0, y1:55, fillcolor:'#f7f8fa', opacity:0.7, line:{width:0}}
-  ],
-  annotations: [
-    {x:78, y:98, text:'Криптопроцессинг', showarrow:false, font:{color:'#1f6feb', size:12}},
-    {x:25, y:8, text:'Шлюз / AML / данные / кошелек', showarrow:false, font:{color:'#667085', size:12}}
-  ]
-}, config);
-
-Plotly.newPlot('productContours', [{
-  type:'bar', orientation:'h',
-  y:['Ядро процессинга','Платежный шлюз','Модуль выплат','Платформенный учет','Проверки рисков','Данные / API','Кошелек'],
-  x:[32,20,18,14,7,5,4],
-  marker:{color:['#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}%<extra></extra>'
-}], {...layoutBase, margin:{l:165,r:24,t:20,b:36}, xaxis:{title:'Доля сигналов, %', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('sourceSignals', [{
-  type:'bar', orientation:'h',
-  y:['Продуктовые требования','Риски и регулирование','Стейблкоин-платежи','Продавцы и платежный слой','Международные платежи','Низкоуровневые решения','География и принятие','Размер рынка','Требования покупателей','Сделки и сигналы','Оркестрация','Вертикали','Платформенный учет'],
-  x:[13,10,8,7,6,6,6,4,4,3,2,2,1],
-  marker:{color:['#1f6feb','#7a5af8','#12b76a','#12b76a','#f79009','#f79009','#98a2b3','#98a2b3','#98a2b3','#1f6feb','#12b76a','#f79009','#7a5af8']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:220,r:24,t:20,b:36}, xaxis:{title:'Количество источников', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('sourceTypes', [{
-  type:'pie', hole:0.58,
-  labels:['Документация','Страницы провайдеров','Данные и отчеты','Отраслевые материалы','Руководства и сравнения','Регуляторные материалы','Оценки рынка','Анонсы и сделки'],
-  values:[13,13,12,9,8,7,4,7],
-  textinfo:'label+percent',
-  marker:{colors:['#1f6feb','#12b76a','#7a5af8','#f79009','#f79009','#98a2b3','#98a2b3','#1f6feb'], line:{color:'white', width:3}},
-  hovertemplate:'%{label}: %{value}<extra></extra>'
-}], {...layoutBase, margin:{l:10,r:10,t:18,b:18}, showlegend:false}, config);
-
-const segments = ['Платежные шлюзы','Выплаты','Платформы','Брокеры','iGaming','Банки / финтехи'];
-const pains = ['Статусы','Сверка','Субаккаунты','Выводы','Безопасность','Регулирование','Возвраты','Поддержка'];
-const painZ = [
-  [10,9,8,8,8,9,7,8],
-  [8,9,7,10,8,9,7,8],
-  [9,10,10,8,8,8,8,7],
-  [10,10,6,9,8,9,6,9],
-  [10,8,6,10,9,10,7,10],
-  [8,9,8,8,10,10,7,8]
-];
-Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:pains, y:segments, z:painZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:150,r:20,t:20,b:110}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('painReasons', [{
-  type:'bar', orientation:'h',
-  y:['Операционка и поддержка','Интеграция и статусы','Границы продукта','Платформенный учет','Исходящие операции','Безопасность и ключи','Регулирование и риск','Прочее'],
-  x:[18,12,11,7,6,6,5,7],
-  text:[18,12,11,7,6,6,5,7],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#98a2b3','#12b76a','#f79009','#7a5af8','#7a5af8','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:220,r:30,t:20,b:36}, xaxis:{title:'Количество болей', range:[0,20], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('formatSankey', [{
+Plotly.newPlot('researchBoundary', [{
   type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['Платежные шлюзы','Выплаты','Платформы','Брокеры','Крупные продавцы','Банки','iGaming','Ядро процессинга','Модуль выплат','Платформенный учет','USDT-пополнения','Платежный шлюз','Размещение у клиента','Риск-контур'], color:['#eef5ff','#eef5ff','#ecfdf3','#ecfdf3','#fffaeb','#f4f3ff','#fffaeb','#1f6feb','#f79009','#12b76a','#12b76a','#f79009','#7a5af8','#f04438']},
-  link:{source:[0,1,2,3,4,5,6], target:[7,8,9,10,11,12,13], value:[10,9,8,8,6,6,5], color:['rgba(31,111,235,.18)','rgba(247,144,9,.18)','rgba(18,183,106,.18)','rgba(18,183,106,.18)','rgba(247,144,9,.18)','rgba(122,90,248,.18)','rgba(240,68,56,.18)']}
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчики','Ядро процессинга','Платежный слой','Модуль выплат','Смежная инфраструктура','Прямой анализ','Проверяемый анализ','Вне основного фокуса'], color:[colors.gray,colors.blue,colors.green,colors.purple,colors.gray,colors.blue,colors.amber,colors.gray]},
+  link:{source:[0,0,0,0,1,2,3,4], target:[1,2,3,4,5,6,6,7], value:[9,5,7,4,9,5,7,4], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.18)','rgba(31,111,235,.16)','rgba(247,144,9,.18)','rgba(122,90,248,.16)','rgba(152,162,179,.20)']}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('featureBars', [{
-  type:'bar',
-  x:['Временные адреса','Субаккаунты','Сбор средств','Выводы','Вебхуки','История','Отчеты','Лимиты','AML','Фиатные расчеты','Платежная форма'],
-  y:[10,9,9,9,10,9,8,7,8,6,6],
-  marker:{color:['#1f6feb','#12b76a','#1f6feb','#f79009','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#98a2b3','#98a2b3']},
-  hovertemplate:'%{x}: %{y}/10<extra></extra>'
-}], {...layoutBase, margin:{l:42,r:20,t:20,b:125}, yaxis:{title:'Значимость', range:[0,10]}, xaxis:{tickangle:-35}}, config);
+Plotly.newPlot('productLayers', [{type:'bar', orientation:'h', y:['Депозитные адреса','Аккаунты и субаккаунты','Сбор средств','Исходящие операции','История и статусы','Обратные уведомления','Роли и лимиты','AML и проверки','Платежная форма','Фиатные расчеты'], x:[10,10,9,9,9,9,7,7,5,4], marker:{color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.purple,colors.amber,colors.amber,colors.gray,colors.gray]}, hovertemplate:'%{y}<extra></extra>'}], {...layoutBase, margin:{l:180,r:24,t:20,b:36}, xaxis:{title:'Роль в продукте', range:[0,10], tickvals:[0,5,10], ticktext:['Дополнение','Важный слой','Базовая ценность'], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('geoMap', [{
-  type:'choropleth',
-  locationmode:'ISO-3',
-  locations:['USA','GBR','DEU','FRA','NLD','CHE','SGP','HKG','ARE','IND','PHL','NGA','ZAF','BRA','ARG','COL','MEX','TUR','AUS','EST'],
-  z:[94,82,78,72,70,74,82,76,66,72,62,64,58,70,68,66,60,58,56,62],
-  text:['США','UK','Германия','Франция','Нидерланды','Швейцария','Сингапур','Гонконг','ОАЭ','Индия','Филиппины','Нигерия','ЮАР','Бразилия','Аргентина','Колумбия','Мексика','Турция','Австралия','Эстония'],
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  marker:{line:{color:'#ffffff',width:0.6}},
-  colorbar:{title:'Релевантность'},
-  hovertemplate:'%{text}<br>Оценка: %{z}<extra></extra>'
-}], {...layoutBase, geo:{projection:{type:'natural earth'}, showframe:false, showcoastlines:false, bgcolor:'white'}, margin:{l:0,r:0,t:0,b:0}}, config);
-
-Plotly.newPlot('geoBars', [{
-  type:'bar', orientation:'h',
-  y:['США','Европа / UK','Сингапур / Гонконг / Азия','Латинская Америка','Африка и развивающиеся рынки','Глобальные цифровые сервисы'],
-  x:[94,84,80,72,66,78],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#f79009','#f79009','#7a5af8']},
-  text:['Stripe, Bridge, Visa, финтех','MiCA, платежные провайдеры, банки','cross-border, PSP, брокеры','переводы, цифровой доллар','переводы, доступ к доллару','VPN, proxy, hosting, SaaS'],
-  hovertemplate:'%{y}<br>%{text}<extra></extra>'
-}], {...layoutBase, margin:{l:245,r:20,t:20,b:36}, xaxis:{range:[0,100], title:'Сила сигнала'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('nicheQuadrant', [{
-  type:'scatter', mode:'markers+text',
-  x:[78,74,68,64,58,54,48,42,34,28],
-  y:[88,84,78,72,66,60,56,48,40,34],
-  text:['USDT<br>top-up','Auto-sweep<br>USDT','Партнерские<br>выплаты','iGaming<br>касса','Proxy / VPN','Travel','B2B<br>счета','USDT POS','AI<br>платежи','IoT /<br>DePIN'],
-  textposition:'top center',
-  marker:{size:[32,30,28,26,24,22,21,20,18,18], color:['#1f6feb','#1f6feb','#f79009','#f79009','#12b76a','#12b76a','#98a2b3','#98a2b3','#7a5af8','#7a5af8'], opacity:.86, line:{color:'white',width:2}},
-  hovertemplate:'Спрос: %{x}<br>Связь с процессингом: %{y}<extra></extra>'
-}], {...layoutBase, xaxis:{title:'Понятность спроса', range:[0,100]}, yaxis:{title:'Связь с процессингом', range:[0,100]}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
-
-Plotly.newPlot('rareTreemap', [{
+Plotly.newPlot('valueTreemap', [{
   type:'treemap',
-  labels:['Редкие сценарии','USDT-пополнения','Автоматический сбор','Партнерские выплаты','Локальные кассы','B2B-счета','Пожертвования','Платежи ИИ','Устройства','Токенизированные активы','Углеродные кредиты'],
-  parents:['','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии','Редкие сценарии'],
-  values:[0,24,20,18,12,11,9,8,7,6,5],
-  marker:{colors:['#ffffff','#1f6feb','#1f6feb','#f79009','#98a2b3','#98a2b3','#12b76a','#7a5af8','#7a5af8','#7a5af8','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Вес проверки: %{value}<extra></extra>'
+  labels:['Ценность','Запуск','Готовое ядро','Меньше разработки','API-интеграция','Учет','Аккаунты','Субаккаунты','История','Операции','Депозиты','Выводы','Сбор средств','Контроль','Роли','Лимиты','Аудит','География','USDT / USDC','Переводы','Стейблкоины','Регулирование','AML','Travel Rule'],
+  parents:['','Ценность','Запуск','Запуск','Запуск','Ценность','Учет','Учет','Учет','Ценность','Операции','Операции','Операции','Ценность','Контроль','Контроль','Контроль','Ценность','География','География','География','Ценность','Регулирование','Регулирование'],
+  values:[0,0,9,8,8,0,8,9,8,0,9,8,8,0,7,7,8,0,9,8,8,0,8,7],
+  textinfo:'label', marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fff1f1',colors.red,colors.red]}, hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,9,8,7,8,7], theta:['Адреса','Учет','Выводы','Отчеты','Интеграция','Комплаенс'], fill:'toself', name:'Платежный провайдер', line:{color:colors.blue}},
+  {type:'scatterpolar', r:[6,8,10,8,7,7], theta:['Адреса','Учет','Выводы','Отчеты','Интеграция','Комплаенс'], fill:'toself', name:'Выплаты', line:{color:colors.green}},
+  {type:'scatterpolar', r:[7,9,8,9,8,6], theta:['Адреса','Учет','Выводы','Отчеты','Интеграция','Комплаенс'], fill:'toself', name:'Платформа', line:{color:colors.purple}},
+  {type:'scatterpolar', r:[8,7,9,7,8,9], theta:['Адреса','Учет','Выводы','Отчеты','Интеграция','Комплаенс'], fill:'toself', name:'Брокер / финтех', line:{color:colors.amber}}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:40,r:40,t:20,b:20}, showlegend:true}, config);
+
+Plotly.newPlot('segmentSunburst', [{type:'sunburst', labels:['Итоговая ЦА','Главный коммерческий фокус','ICP-1. Платежные сервисы','ICP-2. Выплаты и переводы','ICP-3. Маркетплейсы и платформы','ICP-4. Брокеры и торговые','Средний и смежный фокус','Криптоплатформы','Крупные продавцы','Цифровые сервисы','iGaming','Стратегический фокус','Банки','Регулируемые финтехи','Лицензированные платформы','Нишевые и проверяемые','Партнерские сети','Пожертвования','Локальные USDT-кассы','Малые API-заказы','Не основной фокус','Только форма','Только AML','Только данные','Кошелек'], parents:['','Итоговая ЦА','Главный коммерческий фокус','Главный коммерческий фокус','Главный коммерческий фокус','Главный коммерческий фокус','Итоговая ЦА','Средний и смежный фокус','Средний и смежный фокус','Средний и смежный фокус','Средний и смежный фокус','Итоговая ЦА','Стратегический фокус','Стратегический фокус','Стратегический фокус','Итоговая ЦА','Нишевые и проверяемые','Нишевые и проверяемые','Нишевые и проверяемые','Нишевые и проверяемые','Итоговая ЦА','Не основной фокус','Не основной фокус','Не основной фокус','Не основной фокус'], values:[0,0,10,9,9,8,0,6,5,5,6,0,6,6,6,0,4,3,4,3,0,3,2,2,2], marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#eff4ff',colors.blue,colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]}, textinfo:'label', hovertemplate:'%{label}<extra></extra>'}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const cg = DATA.competitorClusterGroups;
+Plotly.newPlot('competitorClusterBars', [{type:'bar', orientation:'h', y:Object.keys(cg).reverse(), x:Object.values(cg).reverse(), marker:{color:[colors.gray,colors.purple,colors.purple,colors.red,colors.gray,colors.green,colors.green,colors.green,colors.blue].reverse()}, hovertemplate:'%{y}<br>Кейсов: %{x}<extra></extra>'}], {...layoutBase, margin:{l:220,r:24,t:20,b:36}, xaxis:{title:'Количество наблюдаемых кейсов', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('hypothesisSankey', [{type:'sankey', arrangement:'snap', node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Депозитные адреса','Аккаунты / субаккаунты','Сбор средств','Исходящие операции','История / статусы','Обратные уведомления','Роли / лимиты','AML / отчеты','Платежные сервисы','Выплаты / переводы','Маркетплейсы','Брокеры','Регулируемые финтехи','iGaming','Малые API-клиенты'], color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.purple,colors.amber,colors.red,colors.blue,colors.green,colors.purple,colors.amber,colors.purple,colors.red,colors.gray]}, link:{source:[0,1,2,3,4,5,7,3,4,6,7,1,2,3,4,5,0,3,4,5,6,0,3,4,5,7,1,4,6,7], target:[8,8,8,8,8,8,8,9,9,9,9,10,10,10,10,10,11,11,11,11,11,13,13,13,13,13,12,12,12,12], value:[9,8,8,7,8,9,6,9,8,7,7,9,7,8,8,7,9,8,9,8,7,8,8,8,8,8,8,9,8,9], color:Array(30).fill('rgba(31,111,235,.13)')} }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{type:'treemap', labels:['Функции','Базовый слой','Депозитные адреса','Аккаунты','Субаккаунты','Операции','Сбор средств','Выводы','Внутренние переводы','Интеграция','API-ключи','Обратные уведомления','Статусы','Контроль','Роли','Лимиты','Журнал','Риск','AML','Проверка адресов','Отчеты','Платежный слой','Форма','Счета','Возвраты','Фиат'], parents:['','Функции','Базовый слой','Базовый слой','Базовый слой','Функции','Операции','Операции','Операции','Функции','Интеграция','Интеграция','Интеграция','Функции','Контроль','Контроль','Контроль','Функции','Риск','Риск','Риск','Функции','Платежный слой','Платежный слой','Платежный слой','Платежный слой'], values:[0,0,9,8,9,0,8,8,7,0,8,9,8,0,7,7,8,0,7,7,7,0,5,5,4,4], textinfo:'label', marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,colors.red,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]}, hovertemplate:'%{label}<extra></extra>'}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('processingGatewayMatrix', [{type:'scatter', mode:'markers+text', x:[88,86,82,80,74,66,48,42,35,30,22,18], y:[90,84,86,78,74,70,50,44,38,34,28,20], text:['ядро<br>процессинга','платформенный<br>учет','выплатный<br>контур','депозиты /<br>выводы','регулируемый<br>слой','USDT<br>касса','платежный<br>шлюз','платежная<br>форма','только<br>AML','data<br>API','кошелек','custody'], textposition:'middle center', marker:{size:[50,48,46,44,42,38,34,32,30,30,30,30], color:[colors.blue,colors.green,colors.purple,colors.amber,colors.purple,colors.green,colors.gray,colors.gray,colors.red,colors.gray,colors.gray,colors.gray], opacity:.16, line:{color:[colors.blue,colors.green,colors.purple,colors.amber,colors.purple,colors.green,colors.gray,colors.gray,colors.red,colors.gray,colors.gray,colors.gray], width:2}}, hovertemplate:'%{text}<extra></extra>'}], {...layoutBase, xaxis:{title:'учет и движение средств', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'}, yaxis:{title:'операционный контур', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'}, shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]}, config);
+
+Plotly.newPlot('processingFitBars', [{type:'bar', name:'Остается в процессинге', x:['Адреса','Аккаунты','Субаккаунты','Сбор средств','Выводы','Статусы','История'], y:[10,9,9,9,9,9,8], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'}, {type:'bar', name:'Требует отдельного слоя', x:['Форма','Счета','Возвраты','Фиат','Кабинет','Только AML','Только данные'], y:[5,5,5,4,4,3,3], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:95}, yaxis:{title:'Связь со сценарием', range:[0,10], tickvals:[0,5,10], ticktext:['Низкая','Средняя','Высокая']}, xaxis:{tickangle:-35}}, config);
+
+const painSegments = ['Платежные сервисы','Выплаты','Маркетплейсы','Брокеры','iGaming','Финтехи','Продавцы'];
+const painTypes = ['Адреса','Статусы','Сверка','Выводы','AML','Роли','Поддержка'];
+const painZ = [[9,9,9,8,8,7,8],[6,8,8,10,8,9,8],[8,8,10,8,7,8,7],[9,10,9,9,8,7,9],[9,10,9,10,10,8,10],[7,8,9,8,10,10,9],[6,7,7,5,5,4,6]];
+Plotly.newPlot('painHeatmap', [{type:'heatmap', x:painTypes, y:painSegments, z:painZ, colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]], colorbar:{tickvals:[2,5,8,10], ticktext:['Низко','Средне','Выше','Высоко'], title:'сила'}, hovertemplate:'%{y}<br>%{x}<extra></extra>'}], {...layoutBase, margin:{l:130,r:20,t:20,b:90}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painRadar', [{type:'scatterpolar', r:[9,9,8,8,7,8], theta:['Финальность','Исключения','Безопасность','Сверка','Комиссии','Интеграция'], fill:'toself', name:'Основные ICP', line:{color:colors.blue}}, {type:'scatterpolar', r:[8,10,10,9,8,9], theta:['Финальность','Исключения','Безопасность','Сверка','Комиссии','Интеграция'], fill:'toself', name:'Регулируемые / high-risk', line:{color:colors.purple}}, {type:'scatterpolar', r:[6,6,5,7,7,5], theta:['Финальность','Исключения','Безопасность','Сверка','Комиссии','Интеграция'], fill:'toself', name:'Малые / нишевые', line:{color:colors.amber}}], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
+
+Plotly.newPlot('rareQuadrant', [{type:'scatter', mode:'markers+text', x:DATA.nichePoints.map(d=>d.x), y:DATA.nichePoints.map(d=>d.y), text:DATA.nichePoints.map(d=>String(d.name||'').replace(/ /g,'<br>')), customdata:DATA.nichePoints.map(d=>[d.scenario,d.priority]), textposition:'top center', marker:{size:DATA.nichePoints.map(d=>d.x>70?28:23), color:DATA.nichePoints.map(d=>d.x>70?colors.green:colors.amber), opacity:.86, line:{color:'white',width:2}}, hovertemplate:'<b>%{text}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>'}], {...layoutBase, xaxis:{title:'понятность спроса', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','проверка','Выше']}, yaxis:{title:'связь с процессингом', range:[0,100], tickvals:[0,50,100], ticktext:['слабая','средняя','сильная']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('rareTreemap', [{type:'treemap', labels:['Редкие направления','Платежные протоколы','Интернет-торговля в блокчейне','x402 / автоматические платежи','ИИ-агенты','Устройства и сети','DePIN','Автомобили и датчики','Токенизированные активы','Доходы по токенам','Пожертвования','Гуманитарные выплаты','Локальные кассы','USDT-кассы'], parents:['','Редкие направления','Платежные протоколы','Платежные протоколы','Платежные протоколы','Редкие направления','Устройства и сети','Устройства и сети','Редкие направления','Токенизированные активы','Редкие направления','Пожертвования','Редкие направления','Локальные кассы'], values:[0,0,8,6,5,0,5,4,0,6,0,4,0,7], textinfo:'label', marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#f7f8fa',colors.gray,colors.gray,'#f4f3ff',colors.purple,'#fffaeb',colors.amber,'#ecfdf3',colors.green]}, hovertemplate:'%{label}<extra></extra>'}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title){ Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[15,50,85], ticktext:['Низко','Средне','Высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}, hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config); }
+drawMap('adoptionMap', DATA.adoptionMap, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'спрос');
+drawMap('b2bMap', DATA.b2bMap, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'B2B');
+drawMap('stableMap', DATA.stableMap, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'стейблкоины');
+drawMap('restrictionMap', DATA.restrictionMap, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'ограничения');
+
+function drawCompetitorCaseMap() {
+  const groups = [{name:'Низкий вес', key:'Низкий', size:7, color:colors.gray},{name:'Средний вес', key:'Средний', size:10, color:colors.green},{name:'Высокий вес', key:'Высокий', size:13, color:colors.blue}];
+  const traces = groups.map(group => {
+    const rows = DATA.competitorPoints.filter(d => d.weight === group.key);
+    return {type:'scattergeo', mode:'markers', name:group.name, lat:rows.map(d=>d.lat), lon:rows.map(d=>d.lon), text:rows.map(d=>d.client), customdata:rows.map(d=>[d.provider,d.geo,d.type,d.scenario]), marker:{size:group.size, color:group.color, opacity:0.78, line:{color:'#ffffff', width:1.4}}, hovertemplate:'<b>%{text}</b><br>%{customdata[0]}<br>География: %{customdata[1]}<br>Вес: '+group.key+'<br>%{customdata[2]}<br>%{customdata[3]}<extra></extra>'};
+  });
+  Plotly.newPlot('competitorCaseMap', traces, {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h', x:0.02, y:0.02, bgcolor:'rgba(255,255,255,0.72)', bordercolor:'#e8ebef', borderwidth:1, font:{size:11}}}, config);
+}
+drawCompetitorCaseMap();
+
+Plotly.newPlot('marketTreemap', [{type:'treemap', labels:['Рынки','Прямые','Инфраструктура приема и учета','Платформенный расчетный контур','Исходящий контур и выплаты','Депозитно-выводной слой','Стратегические','Стейблкоиновые расчеты','Регулируемая инфраструктура','Корпоративные стейблкоин-операции','Смежные','Криптоплатежная касса','Высокорисковый депозитный контур','Технический API-процессинг','Наблюдаемые','Автоматические платежи','AML-only / data-only','Custody-only'], parents:['','Рынки','Прямые','Прямые','Прямые','Прямые','Рынки','Стратегические','Стратегические','Стратегические','Рынки','Смежные','Смежные','Смежные','Рынки','Наблюдаемые','Наблюдаемые','Наблюдаемые'], values:[0,0,10,9,9,8,0,9,7,6,0,5,6,5,0,3,3,2], textinfo:'label', marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray]}, hovertemplate:'%{label}<extra></extra>'}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{type:'sankey', arrangement:'snap', node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Платежная инфраструктура','Стейблкоины','Платформенный учет','Выплаты','Торговые депозиты','Регулирование','Ядро процессинга','Модуль выплат','Платежный слой','Корпоративный пакет','Легкий API'], color:[colors.blue,colors.purple,colors.green,colors.green,colors.amber,colors.red,colors.blue,colors.green,colors.amber,colors.purple,colors.gray]}, link:{source:[0,1,2,3,4,5,1,3,0,5,2], target:[6,6,6,7,6,9,7,6,8,6,10], value:[9,8,9,8,8,7,6,5,5,6,4], color:['rgba(31,111,235,.16)','rgba(122,90,248,.16)','rgba(18,183,106,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.18)','rgba(240,68,56,.16)','rgba(122,90,248,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.18)','rgba(240,68,56,.16)','rgba(152,162,179,.18)']} }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{type:'scatter', mode:'markers+text', x:[92,88,86,82,78,64,60,58,50,42,30,24], y:[88,82,86,80,76,58,70,62,52,46,34,28], text:['инфраструктура<br>приема','платформенный<br>учет','стейблкоиновые<br>расчеты','выплаты','депозиты /<br>выводы','платежная<br>касса','регулируемая<br>инфраструктура','high-risk<br>депозиты','технический<br>API','казначейство','x402','data / AML<br>only'], textposition:'top center', marker:{size:[34,32,34,32,30,26,30,28,24,22,20,20], color:[colors.green,colors.green,colors.purple,colors.green,colors.amber,colors.gray,colors.purple,colors.red,colors.gray,colors.amber,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}}, hovertemplate:'%{text}<extra></extra>'}], {...layoutBase, xaxis:{title:'близость к текущему ядру', range:[0,100], tickvals:[0,50,100], ticktext:['слабая','средняя','сильная']}, yaxis:{title:'коммерческая применимость', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','проверка','высокая']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{type:'bar', orientation:'h', y:['Стейблкоины','B2B-платежи','Международные выплаты','Субаккаунты и учет','Статусы и сверка','Комплаенс','Размещение у клиента','Фиатная обвязка','Платежная форма'], x:[95,88,86,84,82,78,62,48,44], marker:{color:[colors.purple,colors.blue,colors.green,colors.green,colors.blue,colors.red,colors.purple,colors.gray,colors.gray]}, hovertemplate:'%{y}<extra></extra>'}], {...layoutBase, margin:{l:180,r:24,t:20,b:36}, xaxis:{showticklabels:false, showgrid:false, zeroline:false}, yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
