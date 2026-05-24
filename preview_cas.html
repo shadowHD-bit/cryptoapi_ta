@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд анализа ЦА - Платформа казино</title>
+  <title>Анализ ЦА Casino</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,14 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .pill.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 490px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -156,7 +157,6 @@
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .metric-card {
       padding: 18px;
@@ -172,9 +172,9 @@
     }
 
     .metric-value {
-      font-size: 32px;
+      font-size: 24px;
       font-weight: 750;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.03em;
       margin-bottom: 6px;
     }
 
@@ -212,7 +212,7 @@
 
     .plot.tall { height: 470px; }
     .plot.short { height: 300px; }
-    .plot.mini { height: 240px; }
+    .plot.map { height: 440px; }
 
     .note {
       border: 1px solid #d8e8ff;
@@ -221,6 +221,40 @@
       border-radius: 18px;
       padding: 16px 18px;
       font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
     }
 
     .segment-card {
@@ -263,6 +297,7 @@
     .badge.medium { background: #eff4ff; color: #3538cd; }
     .badge.check { background: #fffaeb; color: #b54708; }
     .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
     .kv {
       display: grid;
@@ -275,32 +310,27 @@
     .kv .k { color: var(--muted); }
     .kv .v { color: #344054; }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      font-size: 13px;
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    th, td {
-      text-align: left;
-      vertical-align: top;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      font-size: 12px;
+      border: 1px solid var(--border);
       color: #344054;
-      font-weight: 700;
+      font-size: 12px;
     }
 
-    tr:last-child td { border-bottom: none; }
-    td { color: #344054; }
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .footer {
       margin-top: 24px;
@@ -312,8 +342,8 @@
     @media (max-width: 980px) {
       .topbar { flex-direction: column; }
       .nav { justify-content: flex-start; max-width: none; }
-      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
-      .plot, .plot.tall { height: 360px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
   </style>
@@ -322,554 +352,322 @@
   <main class="page">
     <header class="topbar">
       <div>
-        <h1>Анализ ЦА платформы казино</h1>
-        <p class="subtitle">B2B-платформа для запуска и управления онлайн-казино под брендом клиента. Фокус на сегментах, где нужна не витрина с играми, а полный управляемый контур</p>
+        <h1>Анализ ЦА Casino</h1>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории платформы для запуска и управления онлайн-казино под брендом клиента</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - запуск казино под брендом</span>
-          <span class="pill">B2B</span>
-          <span class="pill">Web + Telegram</span>
-          <span class="pill">Фиат + крипта</span>
-          <span class="pill green">3 основных сегмента</span>
-          <span class="pill amber">3 проверяемых сегмента</span>
-          <span class="pill red">Не оператор и не лицензия</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">White-label</span>
+          <span class="pill">Платформа казино</span>
+          <span class="pill green">Сегменты</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Ограничения</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Обзор</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
-        <a href="#demand">Спрос</a>
-        <a href="#cases">Кейсы</a>
-        <a href="#sources">Источники</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#platform-modules">Платформа vs модули</a>
         <a href="#pains">Боли</a>
-        <a href="#formats">Форматы</a>
+        <a href="#rare">Редкие</a>
         <a href="#geo">География</a>
-        <a href="#rare">Ниши</a>
+        <a href="#markets">Рынки</a>
       </nav>
     </header>
 
-    <section class="section" id="summary">
-      <div class="section-header">
-        <div>
-          <h2>Краткий результат</h2>
-          <p>Спрос разделен на полный запуск, модульные покупки, проверяемые ниши и направления вне фокуса</p>
-        </div>
-      </div>
+    <div class="warn standalone-warn">Диаграммы показывают качественные уровни и структуру выводов исследования. Они не являются точными рыночными расчетами</div>
 
-      <div class="grid grid-5">
-        <div class="metric-card">
-          <div class="metric-title">Основной фокус</div>
-          <div class="metric-value">3</div>
-          <p class="metric-caption">крипто / смешанные казино, новые операторы, команды с трафиком</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Средний фокус</div>
-          <div class="metric-value">3</div>
-          <p class="metric-caption">регионы, букмекеры, офлайн в онлайн</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Проверка</div>
-          <div class="metric-value">3</div>
-          <p class="metric-caption">Telegram, интеграторы, быстрый MVP</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Сигналы</div>
-          <div class="metric-value">216</div>
-          <p class="metric-caption">кейсы, источники, боли, ниши</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Вне фокуса</div>
-          <div class="metric-value">5</div>
-          <p class="metric-caption">только платежи, игры, KYC, фрод, лицензия</p>
-        </div>
+    <section class="section" id="scope">
+      <div class="section-header"><div><h2>Продукт и границы исследования</h2><p>Текущий продукт - B2B-платформа для запуска и управления онлайн-казино: веб, мобильный адаптив, Telegram, игры, платежи, профиль игрока, панель управления, бонусы, отчеты, роли и модели поставки</p></div></div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Операционный контур казино: игроки, игры, платежи, выводы, бонусы, роли, отчеты, панель и настройки</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>Telegram, криптовалютная касса, ручная проверка выводов, рефералы, размещение у клиента и исходный код</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне базового фокуса</div><p>Только лицензия, только игра, только платежный модуль, только лотерея, только бинго или социальное казино без операционного контура</p></div>
       </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Состав текущего продукта</h3><p class="chart-desc">Каналы, игры, платежи, игрок, панель, риск и поставка</p><div id="productComposition" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Границы исследования</h3><p class="chart-desc">Что относится к платформе казино, а что уходит в смежные продукты</p><div id="researchBoundary" class="plot tall"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;"><h3 class="chart-title">Роль продуктовых слоев</h3><p class="chart-desc">Базовый контур и усилители предложения</p><div id="productLayers" class="plot"></div></div>
+      </div>
+    </section>
 
-      <div class="grid grid-2" style="margin-top:16px">
-        <div class="chart-card">
-          <h3 class="chart-title">Распределение найденного спроса</h3>
-          <p class="chart-desc">Что ближе к текущей платформе, а что лучше не смешивать с основной ЦА</p>
-          <div id="demandSplit" class="plot short"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Связь с продуктом и коммерческая привлекательность</p>
-          <div id="priorityBubble" class="plot short"></div>
-        </div>
+    <section class="section" id="value">
+      <div class="section-header"><div><h2>Результаты ценности для клиента</h2><p>Ключевая ценность - управляемый запуск казино и контроль операций, а не просто витрина с играми</p></div></div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="metric-card"><div class="metric-title">Базовая ценность</div><div class="metric-value">Платформа казино</div><p class="metric-caption">сайт, игры, платежи, игроки, панель</p></div>
+        <div class="metric-card"><div class="metric-title">B2B-ценность</div><div class="metric-value">Операционный контроль</div><p class="metric-caption">выводы, роли, отчеты, проверки, решения</p></div>
+        <div class="metric-card"><div class="metric-title">Ростовая ценность</div><div class="metric-value">Каналы и модули</div><p class="metric-caption">Telegram, криптокасса, бонусы, рефералы, self-host</p></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Карта ценности</h3><p class="chart-desc">Какие блоки формируют B2B-ценность</p><div id="valueTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Ценность по типу клиента</h3><p class="chart-desc">Разные клиенты покупают разные слои платформы</p><div id="valueRadar" class="plot tall"></div></div>
       </div>
     </section>
 
     <section class="section" id="segments">
-      <div class="section-header">
-        <div>
-          <h2>Итоговая модель сегментов</h2>
-          <p>Маркетологу важно отделить покупателей платформы от покупателей отдельных модулей</p>
-        </div>
-      </div>
-
+      <div class="section-header"><div><h2>Итоговая модель сегментов</h2><p>Основной фокус отделен от модульных, стратегических и неосновных направлений</p></div></div>
       <div class="grid grid-2" style="margin-bottom:16px">
-        <div class="chart-card">
-          <h3 class="chart-title">Карта ЦА</h3>
-          <p class="chart-desc">Иерархия сегментов по итогам исследования</p>
-          <div id="segmentTree" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сила сегментов</h3>
-          <p class="chart-desc">Условная оценка по готовности продукта и спросу</p>
-          <div id="segmentBars" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Итоговая структура сегментов</h3><p class="chart-desc">Основные, модульные, стратегические, проверяемые и смежные направления</p><div id="segmentSunburst" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Роль платформы в сегментах</h3><p class="chart-desc">Полная платформа, модуль, стратегический контур или канал</p><div id="segmentRoles" class="plot tall"></div></div>
       </div>
-
       <div class="grid grid-3">
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Крипто и смешанные казино</div><div class="segment-meta">Касса на крипте + фиат как опция</div></div><span class="badge primary">Фокус 1</span></div>
-          <p>Лучшее совпадение с продуктом: игры, крипто-пополнения, выводы, Telegram, бонусы и панель</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">быстрый запуск под брендом</div><div class="k">Нужно</div><div class="v">крипта, фиат, отчеты, роли, риск-контроль</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Новые операторы казино</div><div class="segment-meta">Запуск с нуля</div></div><span class="badge primary">Фокус 2</span></div>
-          <p>Клиент покупает весь контур: сайт, игры, платежи, профиль игрока, бонусы, роли и отчеты</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">готовый запуск</div><div class="k">Нужно</div><div class="v">платформа, игры, касса, панель, поддержка запуска</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Команды с трафиком</div><div class="segment-meta">Медиа, партнеры, комьюнити</div></div><span class="badge primary">Фокус 3</span></div>
-          <p>Есть аудитория и каналы привлечения, но нет платформы, кассы, панели и операционного слоя</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">монетизация трафика</div><div class="k">Нужно</div><div class="v">бонусы, рефералы, отчеты, быстрый старт</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Региональные операторы</div><div class="segment-meta">Локальные платежи и языки</div></div><span class="badge medium">Средний</span></div>
-          <p>Сильны там, где важны локальные валюты, платежи, Telegram и быстрый запуск под рынок</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">локальный запуск</div><div class="k">Нужно</div><div class="v">мерчанты, языки, валюты, гео-ограничения</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Букмекеры с казино</div><div class="segment-meta">Новая вертикаль</div></div><span class="badge medium">Сложнее</span></div>
-          <p>Есть аудитория, но часто уже есть учет игроков, платежи и проверки, поэтому нужна интеграция</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">добавить казино</div><div class="k">Нужно</div><div class="v">игры, отчеты, бонусы, связь с текущей системой</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Офлайн казино в онлайн</div><div class="segment-meta">Стратегический сегмент</div></div><span class="badge medium">Сложнее</span></div>
-          <p>Есть бренд и игроки, но запуск требует зрелого учета, проверок, отчетов и требований рынка</p>
-          <div class="kv"><div class="k">Сценарий</div><div class="v">онлайн-канал</div><div class="k">Нужно</div><div class="v">регулирование, миграция, отчеты, надежность</div></div>
-        </div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Криптовалютные и смешанные казино</div><div class="segment-meta">Криптокасса, выводы, риск</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Самый прямой сегмент: игры, криптоплатежи, фиат, лимиты и операционный контроль</p><div class="mini-list"><span>Криптокасса</span><span>Выводы</span><span>Лимиты</span><span>Отчеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Новые операторы под брендом</div><div class="segment-meta">Полный запуск</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Клиенту нужен готовый контур запуска без разработки платформы с нуля</p><div class="mini-list"><span>Веб</span><span>Игры</span><span>Платежи</span><span>Панель</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Региональные операторы</div><div class="segment-meta">Локальные платежи и язык</div></div><span class="badge primary">Проверяемый</span></div><p class="compact-copy">Спрос усиливается географией: локальные способы пополнения, валюта, мобильный канал</p><div class="mini-list"><span>Локализация</span><span>Валюта</span><span>Платежи</span><span>Ручные выводы</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Команды с трафиком</div><div class="segment-meta">Медиа, affiliate, комьюнити</div></div><span class="badge primary">Проверяемый</span></div><p class="compact-copy">Есть аудитория, но нужна платформа, бонусы, рефералы и отчетность</p><div class="mini-list"><span>Бонусы</span><span>Рефералы</span><span>Telegram</span><span>Отчеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Действующие операторы</div><div class="segment-meta">Покупка отдельного модуля</div></div><span class="badge medium">Модульный</span></div><p class="compact-copy">Клиенту часто нужен не весь продукт, а учет игроков, платежи, игры или бонусы</p><div class="mini-list"><span>PAM</span><span>Касса</span><span>Игры</span><span>Бонусы</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Регулируемые операторы и офлайн-бренды</div><div class="segment-meta">Высокий чек и длинная продажа</div></div><span class="badge purple">Стратегический</span></div><p class="compact-copy">Нужны проверки, отчеты, аудит, безопасность и документы поставщика</p><div class="mini-list"><span>Гео</span><span>Ответственная игра</span><span>Аудит</span><span>SLA</span></div></div>
       </div>
     </section>
 
-    <section class="section" id="demand">
-      <div class="section-header">
-        <div>
-          <h2>Что является ЦА, а что нет</h2>
-          <p>Главный фильтр: клиенту нужен управляемый контур казино, а не один внешний модуль</p>
-        </div>
-      </div>
-
+    <section class="section" id="hypothesis">
+      <div class="section-header"><div><h2>Результаты гипотезной сегментации</h2><p>Функции платформы дают разную ценность разным типам B2B-клиентов</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Платформа vs отдельный модуль</h3>
-          <p class="chart-desc">Чем выше и правее, тем ближе сегмент к текущему продукту</p>
-          <div id="platformMatrix" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Что не смешивать с ЦА</h3>
-          <p class="chart-desc">Спрос есть, но это отдельные продукты или партнерские зоны</p>
-          <div id="notTarget" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Связь функций и сегментов</h3><p class="chart-desc">Какие функции усиливают ценность сегментов</p><div id="hypothesisSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Функциональные слои</h3><p class="chart-desc">Базовые функции формируют ICP, модули уточняют предложение</p><div id="functionLayers" class="plot tall"></div></div>
       </div>
     </section>
 
-    <section class="section" id="cases">
-      <div class="section-header">
-        <div>
-          <h2>Кейсы и рыночные сигналы</h2>
-          <p>62 строки серча: прямые кейсы, близкие кейсы, продуктовые сигналы и смежные источники</p>
-        </div>
-      </div>
-
+    <section class="section" id="platform-modules">
+      <div class="section-header"><div><h2>Что остается в платформе, а что не относится к основному фокусу</h2><p>Критерий - нужен ли клиенту полноценный контур управления казино, а не один отдельный модуль</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Что реально покупают</h3>
-          <p class="chart-desc">По кейсам конкурентов чаще покупается операционный контур, а не просто сайт</p>
-          <div id="purchaseTypes" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Уровень близости кейсов</h3>
-          <p class="chart-desc">Сильнее всего учитывались named-кейсы с конкретным заказчиком</p>
-          <div id="caseCloseness" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="sources">
-      <div class="section-header">
-        <div>
-          <h2>Открытые источники</h2>
-          <p>63 источника: рынок, конкуренты, регулирование, Telegram, крипта, платежи, фрод и проверка игроков</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Группы сигналов</h3>
-          <p class="chart-desc">Какие темы чаще подтверждали спрос</p>
-          <div id="sourceGroups" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Рыночные выводы</h3>
-          <p class="chart-desc">Короткая карта того, что рынок ожидает от платформы</p>
-          <div id="marketTreemap" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Платформа и смежные направления</h3><p class="chart-desc">Если нет игроков, кассы, ролей и отчетности - это не полный ICP</p><div id="platformModuleMatrix" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Критерии попадания в основной ICP</h3><p class="chart-desc">По каким признакам клиент остается в фокусе платформы</p><div id="platformFitBars" class="plot tall"></div></div>
       </div>
     </section>
 
     <section class="section" id="pains">
-      <div class="section-header">
-        <div>
-          <h2>Карта B2B-болей</h2>
-          <p>72 боли: запуск, платежи, выводы, фрод, проверки, роли, отчеты, надежность и поддержка</p>
-        </div>
-      </div>
-
+      <div class="section-header"><div><h2>Боли клиентов</h2><p>Главная боль - безопасно запустить и управлять игорным продуктом</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Оценка выраженности по основным группам клиентов</p>
-          <div id="painHeatmap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Боли по этапам покупки</h3>
-          <p class="chart-desc">Где покупателю сложнее всего принять решение</p>
-          <div id="painStages" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="formats">
-      <div class="section-header">
-        <div>
-          <h2>Форматы решения</h2>
-          <p>Один продукт нужно упаковывать в несколько форматов под разные сегменты</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Сегмент → формат поставки</h3>
-          <p class="chart-desc">Какая упаковка ближе каждому сегменту</p>
-          <div id="formatSankey" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Функциональная готовность</h3>
-          <p class="chart-desc">Что уже ближе к продукту, а что нужно усиливать</p>
-          <div id="readinessRadar" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="geo">
-      <div class="section-header">
-        <div>
-          <h2>География и режим запуска</h2>
-          <p>Карта показывает направление спроса и сложность, а не точный размер рынка</p>
-        </div>
-      </div>
-
-      <div class="note" style="margin-bottom:14px">
-        Важно: продукт не должен обещать лицензию. Для каждого рынка нужна отдельная проверка правил, платежей, рекламы, возраста, гео и налогов
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Региональная релевантность</h3>
-          <p class="chart-desc">Качественная оценка по открытым сигналам</p>
-          <div id="geoMap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сценарии по регионам</h3>
-          <p class="chart-desc">Какие сценарии сильнее проявляются</p>
-          <div id="geoBars" class="plot tall"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Карта болей по ICP</h3><p class="chart-desc">Качественная сила болей без точных значений</p><div id="painHeatmap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Контур сложности внедрения</h3><p class="chart-desc">Что чаще всего блокирует покупку и запуск</p><div id="painRadar" class="plot tall"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;"><h3 class="chart-title">Боли по этапам сделки</h3><p class="chart-desc">От квалификации до эксплуатации</p><div id="painSankey" class="plot"></div></div>
       </div>
     </section>
 
     <section class="section" id="rare">
-      <div class="section-header">
-        <div>
-          <h2>Уникальные ниши</h2>
-          <p>Не пересекаются напрямую с основной моделью, но могут быть отдельными гипотезами</p>
-        </div>
-      </div>
-
+      <div class="section-header"><div><h2>Нишевые и редкие сегменты</h2><p>Ниши не заменяют основные ICP, но дают отдельные проверяемые упаковки</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Ниши по пригодности</h3>
-          <p class="chart-desc">Сила сигнала и близость к текущему продукту</p>
-          <div id="nicheQuadrant" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Уникальные сценарии</h3>
-          <p class="chart-desc">Что можно отслеживать отдельно от основной ЦА</p>
-          <div id="rareTreemap" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Редкие направления</h3><p class="chart-desc">Чем выше и правее - тем ближе к проверяемому продукту</p><div id="rareQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Наблюдаемые ниши</h3><p class="chart-desc">Отдельные сценарии, которые не расширяют основной фокус</p><div id="rareTreemap" class="plot tall"></div></div>
       </div>
     </section>
 
-    <section class="section" id="actions">
-      <div class="section-header">
-        <div>
-          <h2>Маркетинговая упаковка</h2>
-          <p>Что вынести в первые сообщения, лендинг и лид-квалификацию</p>
-        </div>
-      </div>
-
+    <section class="section" id="geo">
+      <div class="section-header"><div><h2>География</h2><p>География читается через зрелость рынка, региональный рост, платежно-криптовалютные сценарии и ограничения</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Приоритет сообщений</h3>
-          <p class="chart-desc">Что важнее показывать в коммуникации</p>
-          <div id="messagePriority" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Лид-квалификация</h3>
-          <p class="chart-desc">Главный фильтр: платформа или отдельный модуль</p>
-          <div id="leadFunnel" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Примерное распределение по основной статистике</h3><p class="chart-desc">Сигналы из географической таблицы по странам и регионам</p><div id="geoSignalsMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Зрелые регулируемые рынки</h3><p class="chart-desc">Отчетность, проверки, технические записи и защита игрока</p><div id="regulatedMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Региональные рынки роста</h3><p class="chart-desc">Локальные платежи, мобильный канал и страновая фильтрация</p><div id="growthMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Платежи, криптокасса и выводы</h3><p class="chart-desc">Сквозные сценарии для разных стран</p><div id="cryptoMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Регуляторные ограничения</h3><p class="chart-desc">Чем темнее, тем выше барьер прямого выхода</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Сигналы по конкурентам</h3><p class="chart-desc">Распределение типов покупаемых решений в таблице конкурентов</p><div id="competitorSignalTreemap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;"><h3 class="chart-title">География конкурентных сигналов</h3><p class="chart-desc">Точки показывают страны и регионы из таблицы конкурентов</p><div id="competitorCaseMap" class="plot map"></div></div>
       </div>
-
-      <table style="margin-top:16px">
-        <thead><tr><th>Фокус</th><th>Сообщение</th><th>Кому показывать</th></tr></thead>
-        <tbody>
-          <tr><td>Быстрый запуск</td><td>Казино под брендом с сайтом, играми, кассой и панелью</td><td>новые операторы, команды с трафиком</td></tr>
-          <tr><td>Крипта и Telegram</td><td>Крипто-платежи и Telegram как канал входа, но с контролем рисков</td><td>крипто и смешанные казино</td></tr>
-          <tr><td>Операционное управление</td><td>Пользователи, выводы, роли, бонусы, отчеты, история действий</td><td>все B2B-покупатели</td></tr>
-          <tr><td>Юридическая честность</td><td>Платформа не заменяет лицензию, KYC, гео и ответственность оператора</td><td>региональные и регулируемые клиенты</td></tr>
-        </tbody>
-      </table>
     </section>
 
-    <div class="footer">Дэшборд подготовлен по результатам кабинетного анализа ЦА casino platform</div>
+    <section class="section" id="markets">
+      <div class="section-header"><div><h2>Рыночные направления</h2><p>Рынки не повторяют ICP. Они показывают, почему возникает спрос на платформу и отдельные модули</p></div></div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Карта рыночных направлений</h3><p class="chart-desc">Основные, модульные, стратегические и смежные рынки</p><div id="marketTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Рынок → спрос → продукт</h3><p class="chart-desc">Как рыночные направления превращаются в продуктовые форматы</p><div id="marketSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Близость рынка к продукту</h3><p class="chart-desc">Ось без точных значений, только качественная карта</p><div id="marketQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Что усиливает спрос</h3><p class="chart-desc">Повторяющиеся драйверы в исследовании</p><div id="marketDrivers" class="plot tall"></div></div>
+      </div>
+    </section>
   </main>
 
 <script>
 const config = {responsive: true, displayModeBar: false};
 const font = {family: 'Inter, Arial, sans-serif', color: '#111827'};
 const layoutBase = {
-  paper_bgcolor: 'white',
-  plot_bgcolor: 'white',
-  font,
+  paper_bgcolor: 'white', plot_bgcolor: 'white', font,
   margin: {l: 42, r: 24, t: 22, b: 48},
   xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
   yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
 };
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) { console.warn('Не найден контейнер диаграммы:', divId); return Promise.resolve(); }
+  return _plotlyNewPlot(divId, data, layout, config);
+};
+function qualitativeAxis(title) { return {title:title, range:[0,100], tickvals:[0,50,100], ticktext:['Низко','Средне','Высоко'], gridcolor:'#eef1f5'}; }
+function noNumAxis(title) { return {title:title, showticklabels:false, showgrid:false, zeroline:false}; }
+function qColorbar(title) { return {title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[20,55,90], ticktext:['Низко','Средне','Высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}; }
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title) {
+  Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:qColorbar(title), hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
 
-Plotly.newPlot('demandSplit', [{
-  type: 'pie',
-  hole: 0.62,
-  labels: ['Полная платформа', 'Модульный спрос', 'Проверяемые ниши', 'Вне фокуса'],
-  values: [38, 30, 16, 16],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}<br>%{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb', '#12b76a', '#f79009', '#98a2b3'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
-
-Plotly.newPlot('priorityBubble', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [92, 86, 78, 70, 62, 58, 52, 48, 38],
-  y: [94, 88, 82, 72, 68, 62, 58, 54, 40],
-  text: ['Крипто +<br>смешанные', 'Новые<br>операторы', 'Команды<br>с трафиком', 'Регионы', 'Букмекеры', 'Офлайн<br>в онлайн', 'Telegram', 'Интеграторы', 'Только<br>модуль'],
-  textposition: 'top center',
-  marker: {size: [36,34,30,26,24,24,22,20,18], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#f79009','#98a2b3'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Потенциал: %{x}<br>Связь с продуктом: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Связь с платформой', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
-
-Plotly.newPlot('segmentTree', [{
+// Product and scope
+Plotly.newPlot('productComposition', [{
   type:'treemap',
-  labels:['Все сегменты','Основной фокус','Крипто и смешанные казино','Новые операторы','Команды с трафиком','Средний фокус','Региональные операторы','Букмекеры с казино','Офлайн в онлайн','Проверка','Telegram-first','Интеграторы','MVP-запуски','Вне фокуса','Только платежи','Только игры','Только проверки'],
-  parents:['','Все сегменты','Основной фокус','Основной фокус','Основной фокус','Все сегменты','Средний фокус','Средний фокус','Средний фокус','Все сегменты','Проверка','Проверка','Проверка','Все сегменты','Вне фокуса','Вне фокуса','Вне фокуса'],
-  values:[0,0,28,25,20,0,16,13,12,0,10,8,7,0,7,6,5],
-  marker:{colors:['#ffffff','#eef5ff','#1f6feb','#1f6feb','#12b76a','#f4f3ff','#12b76a','#7a5af8','#7a5af8','#fffaeb','#f79009','#f79009','#f79009','#f7f8fa','#98a2b3','#98a2b3','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Условная сила: %{value}<extra></extra>'
+  labels:['Платформа казино','Каналы','Веб','Мобильный адаптив','Telegram','Игры','Игровой поставщик','Каталог игр','Отчеты по играм','Платежи','Фиатные платежи','Криптокасса','Выводы','Игрок','Профиль','Сессии','История ставок','Панель','Финансы','Роли','Бонусы','Риск','AML','Блокировки','Журнал действий','Поставка','Сервис','Размещение у клиента','Исходники'],
+  parents:['','Платформа казино','Каналы','Каналы','Каналы','Платформа казино','Игры','Игры','Игры','Платформа казино','Платежи','Платежи','Платежи','Платформа казино','Игрок','Игрок','Игрок','Платформа казино','Панель','Панель','Панель','Платформа казино','Риск','Риск','Риск','Платформа казино','Поставка','Поставка','Поставка'],
+  values:[0,0,9,8,7,0,8,8,7,0,8,8,9,0,8,7,7,0,9,8,7,0,7,7,8,0,7,6,6],
+  textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#eef5ff',colors.blue,colors.blue,colors.blue,'#fff1f1',colors.red,colors.red,colors.red,'#f7f8fa',colors.gray,colors.gray,colors.gray]}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('segmentBars', [{
-  type:'bar', orientation:'h',
-  y:['Крипто и смешанные','Новые операторы','Команды с трафиком','Региональные','Букмекеры','Офлайн в онлайн','Telegram-first','Интеграторы','MVP'],
-  x:[95,90,78,70,62,58,56,48,44],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#f79009','#f79009']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:160,r:24,t:20,b:36}, xaxis:{title:'Индекс приоритета', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('platformMatrix', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [92, 86, 80, 70, 62, 58, 52, 30, 24, 20, 16],
-  y: [90, 86, 78, 70, 64, 60, 54, 45, 35, 28, 22],
-  text: ['Крипто<br>казино', 'Новый<br>оператор', 'Трафик<br>команды', 'Регион', 'Букмекер', 'Офлайн<br>казино', 'Telegram', 'Платежи', 'Игры', 'KYC', 'Фрод'],
-  textposition: 'middle center',
-  marker: {size: [44,42,38,34,32,32,30,28,28,26,26], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], opacity: 0.18, line: {color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], width: 2}}
-}], {...layoutBase,
-  xaxis: {title: 'Нужна полная платформа', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Нужна панель и операции', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'rect', x0:50, x1:100, y0:50, y1:100, fillcolor:'#eef5ff', opacity:0.45, line:{width:0}},
-    {type:'rect', x0:0, x1:50, y0:0, y1:50, fillcolor:'#f7f8fa', opacity:0.7, line:{width:0}}
-  ],
-  annotations: [
-    {x:78, y:98, text:'ЦА платформы', showarrow:false, font:{color:'#1f6feb', size:12}},
-    {x:25, y:10, text:'Отдельные модули', showarrow:false, font:{color:'#667085', size:12}}
-  ]
-}, config);
-
-Plotly.newPlot('notTarget', [{
-  type:'bar', orientation:'h',
-  y:['Только лицензия','Только KYC','Только фрод','Только игры','Только платежи'],
-  x:[88,76,72,70,68],
-  marker:{color:['#98a2b3','#98a2b3','#98a2b3','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: не основной фокус %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:135,r:24,t:20,b:36}, xaxis:{title:'Вероятность отсечения', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('purchaseTypes', [{
-  type:'bar', orientation:'h',
-  y:['Полная платформа','Учет игроков','Игровой агрегатор','Платежи','Панель и отчеты','Бонусы','Операционная поддержка','Telegram-слой'],
-  x:[18,12,9,8,8,6,5,4],
-  marker:{color:['#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#f79009','#98a2b3']},
-  hovertemplate:'%{y}: %{x} сигналов<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Число сигналов', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('caseCloseness', [{
-  type: 'pie', hole: 0.58,
-  labels: ['Прямые кейсы','Близкие кейсы','Рыночные сигналы','Смежные источники'],
-  values: [24, 18, 14, 6],
-  textinfo: 'label+percent',
-  marker: {colors: ['#1f6feb','#12b76a','#f79009','#98a2b3'], line: {color:'white', width:3}},
-  hovertemplate:'%{label}: %{value}<extra></extra>'
-}], {...layoutBase, margin:{l:10,r:10,t:18,b:18}, showlegend:false}, config);
-
-Plotly.newPlot('sourceGroups', [{
-  type: 'pie', hole: 0.60,
-  labels: ['Конкуренты','Регулирование','Рынок','Фрод и риск','Платежи','Telegram','Крипта','Проверка игроков'],
-  values: [18, 13, 9, 7, 5, 4, 4, 3],
-  textinfo:'label+percent',
-  marker:{colors:['#1f6feb','#7a5af8','#12b76a','#f79009','#98a2b3','#f79009','#12b76a','#7a5af8'], line:{color:'white',width:3}},
-  hovertemplate:'%{label}: %{value}<extra></extra>'
-}], {...layoutBase, margin:{l:10,r:10,t:18,b:18}, showlegend:false}, config);
-
-Plotly.newPlot('marketTreemap', [{
-  type:'treemap',
-  labels:['Рынок ожидает','Игры','Касса','Учет игроков','Панель','Отчеты','Бонусы','Проверки','Гео','Роли','Поддержка','Надежность'],
-  parents:['','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает','Рынок ожидает'],
-  values:[0,18,16,15,14,13,10,9,8,8,7,7],
-  marker:{colors:['#ffffff','#1f6feb','#12b76a','#12b76a','#7a5af8','#7a5af8','#f79009','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Вес сигнала: %{value}<extra></extra>'
+Plotly.newPlot('researchBoundary', [{type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчик','Полная платформа','Модульный слой','Канал запуска','Смежные рынки','Основной анализ','Модульный анализ','Проверка','Вне фокуса'], color:[colors.gray,colors.blue,colors.green,colors.amber,colors.gray,colors.blue,colors.green,colors.amber,colors.gray]},
+  link:{source:[0,0,0,0,1,2,3,4], target:[1,2,3,4,5,6,7,8], value:[9,7,5,4,9,7,5,4], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.16)','rgba(152,162,179,.18)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.16)','rgba(152,162,179,.22)']}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-const painSegments = ['Крипто казино','Новые операторы','Команды с трафиком','Региональные','Букмекеры','Офлайн в онлайн','Telegram','Интеграторы'];
-const painGroups = ['Право','Платежи','Фрод','Бонусы','Игры','Отчеты','Роли','Надежность'];
-const painZ = [
-  [8,10,9,8,7,8,7,8],
-  [8,9,8,8,8,8,7,7],
-  [7,8,9,10,7,8,6,6],
-  [9,10,8,7,7,8,7,7],
-  [9,8,8,8,9,9,8,8],
-  [10,8,7,7,8,9,8,9],
-  [9,8,9,8,6,7,6,6],
-  [8,7,7,6,8,8,9,8]
-];
-Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:painGroups, y:painSegments, z:painZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:150,r:20,t:20,b:90}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('productLayers', [{type:'bar', orientation:'h',
+  y:['Панель управления','Платежи и выводы','Профиль игрока','Игры','Роли и отчеты','Бонусы','Криптокасса','Telegram','Модель поставки','Ответственная игра'],
+  x:[95,92,86,82,84,70,76,62,72,78],
+  marker:{color:[colors.blue,colors.amber,colors.purple,colors.green,colors.blue,colors.amber,colors.red,colors.purple,colors.gray,colors.red]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:180,r:20,t:20,b:36}, xaxis:noNumAxis('Роль в продукте'), yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('painStages', [{
-  type:'bar', orientation:'h',
-  y:['Покупка и проверка','Внедрение','Запуск','Ежедневная работа','Рост и удержание','Масштабирование'],
-  x:[92,84,88,96,76,72],
-  marker:{color:['#1f6feb','#12b76a','#12b76a','#f79009','#7a5af8','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:170,r:24,t:20,b:36}, xaxis:{title:'Сила боли', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('formatSankey', [{
-  type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['Крипто казино','Новые операторы','Команды с трафиком','Регионы','Букмекеры','Офлайн казино','Telegram','Интеграторы','Готовый запуск','Крипто-пакет','Telegram-пакет','Модуль игр','Размещение у клиента','Исходный код'], color:['#eef5ff','#eef5ff','#ecfdf3','#ecfdf3','#f4f3ff','#f4f3ff','#fffaeb','#fffaeb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#98a2b3']},
-  link:{source:[0,1,2,3,4,5,6,7,0,6,4,7], target:[9,8,8,8,11,12,10,13,8,8,8,12], value:[8,9,6,5,5,4,5,4,4,3,3,3], color:['rgba(18,183,106,.18)','rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(122,90,248,.18)','rgba(102,112,133,.18)','rgba(247,144,9,.18)','rgba(102,112,133,.18)','rgba(31,111,235,.12)','rgba(247,144,9,.12)','rgba(31,111,235,.12)','rgba(102,112,133,.12)']}
+// Value
+Plotly.newPlot('valueTreemap', [{type:'treemap',
+  labels:['Ценность','Запуск','Быстрый старт','Бренд клиента','Готовый канал','Операции','Игроки','Платежи','Выводы','Контроль','Роли','Журнал','Отчеты','Рост','Бонусы','Рефералы','Telegram','Риск','AML','Фрод','Гео'],
+  parents:['','Ценность','Запуск','Запуск','Запуск','Ценность','Операции','Операции','Операции','Ценность','Контроль','Контроль','Контроль','Ценность','Рост','Рост','Рост','Ценность','Риск','Риск','Риск'],
+  values:[0,0,9,8,7,0,8,9,9,0,8,9,8,0,7,6,6,0,7,8,8], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#fffaeb',colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fff1f1',colors.red,colors.red,colors.red]}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('readinessRadar', [{
-  type:'scatterpolar', fill:'toself',
-  r:[8,8,7,7,6,5,5,4,4,3],
-  theta:['Web','Telegram','Крипто-касса','Панель','Бонусы','Отчеты','Роли','Проверка игрока','Гео','Ответственная игра'],
-  name:'Текущий fit',
-  line:{color:'#1f6feb'}, fillcolor:'rgba(31,111,235,.16)'
-}, {
-  type:'scatterpolar', fill:'toself',
-  r:[9,8,8,9,8,9,9,8,8,8],
-  theta:['Web','Telegram','Крипто-касса','Панель','Бонусы','Отчеты','Роли','Проверка игрока','Гео','Ответственная игра'],
-  name:'Ожидание рынка',
-  line:{color:'#f79009'}, fillcolor:'rgba(247,144,9,.12)'
-}], {...layoutBase, polar:{radialaxis:{visible:true, range:[0,10], gridcolor:'#eef1f5'}, angularaxis:{gridcolor:'#eef1f5'}}, margin:{l:50,r:50,t:45,b:45}, legend:{orientation:'h', y:-0.05}}, config);
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,8,8,7,7,6], theta:['Запуск','Платежи','Панель','Игры','Бонусы','Риск'], fill:'toself', name:'Новый оператор', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,9,8,7,6,9], theta:['Запуск','Платежи','Панель','Игры','Бонусы','Риск'], fill:'toself', name:'Крипто / гибрид', line:{color:colors.red}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[6,8,9,6,6,10], theta:['Запуск','Платежи','Панель','Игры','Бонусы','Риск'], fill:'toself', name:'Регулируемые', line:{color:colors.purple}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}, showlegend:true}, config);
 
-Plotly.newPlot('geoMap', [{
-  type:'choropleth',
-  locationmode:'ISO-3',
-  locations:['USA','GBR','NLD','MLT','CZE','HUN','IRL','ARG','BRA','COL','MEX','ZAF','KEN','NGA','PHL','IND','ARE','AUS','CAN','DEU'],
-  z:[76,82,78,74,62,60,58,66,64,60,58,52,50,54,56,58,55,57,60,70],
-  text:['США','Великобритания','Нидерланды','Мальта','Чехия','Венгрия','Ирландия','Аргентина','Бразилия','Колумбия','Мексика','ЮАР','Кения','Нигерия','Филиппины','Индия','ОАЭ','Австралия','Канада','Германия'],
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  marker:{line:{color:'#ffffff',width:0.6}},
-  colorbar:{title:'Сигнал'},
-  hovertemplate:'%{text}<br>Оценка: %{z}<extra></extra>'
-}], {...layoutBase, geo:{projection:{type:'natural earth'}, showframe:false, showcoastlines:false, bgcolor:'white'}, margin:{l:0,r:0,t:0,b:0}}, config);
-
-Plotly.newPlot('geoBars', [{
-  type:'bar', orientation:'h',
-  y:['UK / Европа','США','Латинская Америка','Африка','Азия','Офшор / global'],
-  x:[88,76,68,58,62,80],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#f79009','#12b76a','#7a5af8']},
-  text:['регулирование, учет, отчеты','enterprise и офлайн в онлайн','региональные операторы','локальные платежи','мобильный запуск','крипто и быстрый запуск'],
-  hovertemplate:'%{y}<br>%{text}<extra></extra>'
-}], {...layoutBase, margin:{l:145,r:20,t:20,b:36}, xaxis:{range:[0,100], title:'Сила сигнала'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('nicheQuadrant', [{
-  type:'scatter', mode:'markers+text',
-  x:[76,70,58,54,50,44,38],
-  y:[72,66,62,56,52,46,40],
-  text:['Призовые<br>промо', 'Соцказино<br>офлайн', 'Лотереи', 'Bingo', 'Турниры', 'Игры<br>навыка', 'Розничные<br>точки'],
-  textposition:'top center',
-  marker:{size:[32,30,24,23,22,20,20], color:['#1f6feb','#12b76a','#7a5af8','#7a5af8','#f79009','#98a2b3','#98a2b3'], opacity:.86, line:{color:'white',width:2}},
-  hovertemplate:'Сила сигнала: %{x}<br>Близость к продукту: %{y}<extra></extra>'
-}], {...layoutBase, xaxis:{title:'Сила сигнала', range:[0,100]}, yaxis:{title:'Близость к продукту', range:[0,100]}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
-
-Plotly.newPlot('rareTreemap', [{
-  type:'treemap',
-  labels:['Уникальные ниши','Призовые промо-казино','Социальное казино','Лотереи','Bingo','Турниры','Розничные точки','Игры навыка'],
-  parents:['','Уникальные ниши','Уникальные ниши','Уникальные ниши','Уникальные ниши','Уникальные ниши','Уникальные ниши','Уникальные ниши'],
-  values:[0,26,22,14,12,10,8,6],
-  marker:{colors:['#ffffff','#1f6feb','#12b76a','#7a5af8','#7a5af8','#f79009','#98a2b3','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Вес проверки: %{value}<extra></extra>'
+// Segments
+Plotly.newPlot('segmentSunburst', [{type:'sunburst',
+  labels:['ЦА','Основной коммерческий фокус','Криптовалютные и смешанные казино','Новые операторы','Региональные операторы','Команды с трафиком','Модульный фокус','Действующие операторы','Игровой слой','Платежи и касса','Бонусы и удержание','Стратегический фокус','Регулируемые операторы','Офлайн-бренды в онлайн','Проверяемые направления','Telegram-операторы','Букмекеры с казино','Интеграторы','Малые старты','Не основной фокус','Лотереи','Бинго','Социальные казино','Игры навыка'],
+  parents:['','ЦА','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','ЦА','Модульный фокус','Модульный фокус','Модульный фокус','Модульный фокус','ЦА','Стратегический фокус','Стратегический фокус','ЦА','Проверяемые направления','Проверяемые направления','Проверяемые направления','Проверяемые направления','ЦА','Не основной фокус','Не основной фокус','Не основной фокус','Не основной фокус'],
+  values:[0,0,9,8,7,7,0,7,6,7,6,0,7,6,0,5,5,4,4,0,3,3,3,2], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('messagePriority', [{
-  type:'bar', orientation:'h',
-  y:['Панель управления','Касса и выводы','Крипта + Telegram','Быстрый запуск','Игры и провайдеры','Роли и отчеты','Бонусы и рефералы','Честная юр рамка'],
-  x:[96,92,88,84,78,76,72,70],
-  marker:{color:['#1f6feb','#12b76a','#12b76a','#1f6feb','#7a5af8','#7a5af8','#f79009','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:180,r:24,t:20,b:36}, xaxis:{title:'Приоритет', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('segmentRoles', [{type:'bar', orientation:'h',
+  y:['Полная платформа','Криптокасса + риск','Региональная версия','Быстрый запуск с трафиком','Отдельный модуль','Compliance package','Telegram-канал','Смежная модель'],
+  x:[94,90,78,72,70,82,58,40],
+  marker:{color:[colors.blue,colors.red,colors.green,colors.amber,colors.purple,colors.purple,colors.amber,colors.gray]}, hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:195,r:25,t:20,b:36}, xaxis:noNumAxis('Близость'), yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('leadFunnel', [{
-  type:'funnel',
-  y:['Нужен запуск казино','Нужна своя панель','Есть игры и платежи в объеме','Понятна юр модель','Есть бюджет и команда','Подходит текущий формат'],
-  x:[100,78,62,48,36,24],
-  textinfo:'value+percent initial',
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#f79009','#f79009','#7a5af8']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:170,r:30,t:20,b:36}}, config);
+// Hypothesis
+Plotly.newPlot('hypothesisSankey', [{type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Веб / мобильный адаптив','Telegram','Игры','Фиатные платежи','Криптокасса','Профиль игрока','Панель','Бонусы','Роли и отчеты','AML / риск','Новые операторы','Крипто / смешанные','Региональные','Команды с трафиком','Действующие операторы','Регулируемые'], color:[colors.blue,colors.purple,colors.green,colors.amber,colors.red,colors.purple,colors.blue,colors.amber,colors.blue,colors.red,colors.green,colors.red,colors.green,colors.amber,colors.blue,colors.purple]},
+  link:{source:[0,2,3,5,6,7,8,0,1,2,3,4,6,8,9,0,3,5,6,8,1,7,3,6,2,3,6,8,9,5,6,8,9], target:[10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,12,12,12,12,12,13,13,13,13,14,14,14,14,14,15,15,15,15], value:[7,8,8,7,9,6,7,6,5,7,7,9,9,7,9,7,7,6,7,6,6,8,7,6,7,6,7,6,5,8,9,9,9], color:Array(33).fill('rgba(31,111,235,.13)')}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{type:'treemap',
+  labels:['Функции','Базовый запуск','Веб','Игры','Платежи','Панель','Операции','Игроки','Выводы','Балансы','История','Рост','Бонусы','Рефералы','Турниры','Риск','AML','Фрод','Лимиты','Соответствие','Гео','Ответственная игра','Аудит','Поставка','Сервис','Self-host','Исходники'],
+  parents:['','Функции','Базовый запуск','Базовый запуск','Базовый запуск','Базовый запуск','Функции','Операции','Операции','Операции','Операции','Функции','Рост','Рост','Рост','Функции','Риск','Риск','Риск','Функции','Соответствие','Соответствие','Соответствие','Функции','Поставка','Поставка','Поставка'],
+  values:[0,0,8,8,9,9,0,8,9,7,7,0,7,6,5,0,8,8,7,0,8,8,8,0,7,6,6], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,'#fffaeb',colors.amber,colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#fff1f1',colors.red,colors.red,colors.red,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray]}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+// Platform vs modules
+Plotly.newPlot('platformModuleMatrix', [{type:'scatter', mode:'markers+text',
+  x:[90,86,78,74,68,60,50,36,28,22,18,14], y:[88,82,76,70,64,58,50,40,34,30,24,20],
+  text:['полная<br>платформа','крипто /<br>гибрид','региональный<br>запуск','команда<br>с трафиком','PAM /<br>учет','платежи<br>и выводы','Telegram<br>канал','только<br>игра','только<br>платеж','лотерея','бинго','социальное<br>казино'], textposition:'middle center',
+  marker:{size:[48,46,42,40,38,36,34,30,30,30,30,30], color:[colors.blue,colors.red,colors.green,colors.amber,colors.purple,colors.blue,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], opacity:.16, line:{color:[colors.blue,colors.red,colors.green,colors.amber,colors.purple,colors.blue,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualitativeAxis('операционный контур'), yaxis:qualitativeAxis('соответствие продукту'), shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]}, config);
+
+Plotly.newPlot('platformFitBars', [
+  {type:'bar', name:'Основной ICP', x:['Игроки','Касса','Выводы','Панель','Роли','Отчеты','Бонусы'], y:[9,9,9,9,8,8,7], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'},
+  {type:'bar', name:'Смежный спрос', x:['Только игра','Только платеж','Только лицензия','Только Telegram','Только промо','Только лотерея'], y:[5,5,4,4,3,3], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}
+], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:120}, yaxis:{showticklabels:false, showgrid:false, zeroline:false}, xaxis:{tickangle:-35}}, config);
+
+// Pains
+const painSegments = ['новые операторы','крипто / смешанные','региональные','команды с трафиком','действующие','регулируемые'];
+const painTypes = ['Запуск','Платежи','Фрод','Бонусы','Проверки','Гео','Отчеты'];
+const painZ = [[8,8,7,7,6,6,7],[8,10,10,8,9,7,8],[7,9,7,6,7,8,7],[7,8,9,10,6,6,7],[5,7,8,7,8,8,9],[5,8,9,7,10,10,10]];
+Plotly.newPlot('painHeatmap', [{type:'heatmap', x:painTypes, y:painSegments, z:painZ, colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]], colorbar:qColorbar('сила'), hovertemplate:'%{y}<br>%{x}<extra></extra>'}], {...layoutBase, margin:{l:135,r:20,t:20,b:90}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[9,9,8,7,7,6], theta:['Платежи','Риск','Панель','Юридика','Интеграции','Удержание'], fill:'toself', name:'Основные ICP', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[10,10,9,9,8,7], theta:['Платежи','Риск','Панель','Юридика','Интеграции','Удержание'], fill:'toself', name:'Крипто / регулируемые', line:{color:colors.red}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[7,7,6,6,5,9], theta:['Платежи','Риск','Панель','Юридика','Интеграции','Удержание'], fill:'toself', name:'Трафик / Telegram', line:{color:colors.amber}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
+
+Plotly.newPlot('painSankey', [{type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Квалификация','Закупка','Юридическая проверка','Запуск','Эксплуатация','Лицензия и модель','Платежи и выводы','Проверка игрока','Фрод и бонусы','Роли и журнал','Отчеты и сверка','Гео и ограничения'], color:[colors.gray,colors.gray,colors.gray,colors.gray,colors.gray,colors.purple,colors.amber,colors.red,colors.red,colors.blue,colors.blue,colors.purple]},
+  link:{source:[0,0,1,1,2,2,3,3,4,4,4], target:[5,11,6,10,5,7,6,8,8,9,10], value:[7,6,8,6,7,8,8,7,8,7,8], color:Array(11).fill('rgba(31,111,235,.13)')}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+// Rare
+Plotly.newPlot('rareQuadrant', [{type:'scatter', mode:'markers+text',
+  x:[70,62,56,52,46,42,36,30], y:[74,68,60,58,50,48,40,34],
+  text:['призовые<br>промо-казино','социальное<br>казино','розничные<br>sweepstakes','бинго<br>сети','лотереи','турниры<br>удержания','электронное<br>бинго','игры<br>навыка'], textposition:'top center',
+  marker:{size:[30,28,26,24,23,23,22,21], color:[colors.amber,colors.amber,colors.amber,colors.purple,colors.purple,colors.green,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualitativeAxis('понятность спроса'), yaxis:qualitativeAxis('связь с текущим продуктом'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('rareTreemap', [{type:'treemap',
+  labels:['Нишевые направления','Промо и социальные','Sweepstakes','Социальное казино','Виртуальные монеты','Офлайн в онлайн','Розничные точки','Tribal / офлайн','Бинго','Бинго-сети','Электронное бинго','Лотереи','Национальные лотереи','Мгновенные игры','Удержание','Турниры','Задания','Не основной фокус','Игры навыка'],
+  parents:['','Нишевые направления','Промо и социальные','Промо и социальные','Промо и социальные','Нишевые направления','Офлайн в онлайн','Офлайн в онлайн','Нишевые направления','Бинго','Бинго','Нишевые направления','Лотереи','Лотереи','Нишевые направления','Удержание','Удержание','Нишевые направления','Не основной фокус'],
+  values:[0,0,8,7,6,0,6,6,0,5,4,0,5,4,0,5,4,0,3], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#fffaeb',colors.amber,colors.amber,colors.amber,'#eef5ff',colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,'#ecfdf3',colors.green,colors.green,'#f7f8fa',colors.gray,colors.gray,'#fff1f1',colors.red]}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+// Geography maps
+const geoSignals = [{"iso": "NLD", "v": 58.82, "name": "Нидерланды", "note": "сигналы из географической таблицы"}, {"iso": "ESP", "v": 100.0, "name": "Испания", "note": "сигналы из географической таблицы"}, {"iso": "GHA", "v": 30.59, "name": "Гана", "note": "сигналы из географической таблицы"}, {"iso": "USA", "v": 70.59, "name": "США", "note": "сигналы из географической таблицы"}, {"iso": "BRA", "v": 34.12, "name": "Бразилия, Латинская Америка", "note": "сигналы из географической таблицы"}, {"iso": "DNK", "v": 56.47, "name": "Дания", "note": "сигналы из географической таблицы"}, {"iso": "FRA", "v": 41.18, "name": "Франция", "note": "сигналы из географической таблицы"}, {"iso": "SGP", "v": 25.88, "name": "Сингапур", "note": "сигналы из географической таблицы"}, {"iso": "MLT", "v": 22.35, "name": "Мальта", "note": "сигналы из географической таблицы"}, {"iso": "AUS", "v": 34.12, "name": "Австралия", "note": "сигналы из географической таблицы"}, {"iso": "BEL", "v": 36.47, "name": "Бельгия", "note": "сигналы из географической таблицы"}, {"iso": "CAN", "v": 60.0, "name": "Канада, Онтарио", "note": "сигналы из географической таблицы"}, {"iso": "GBR", "v": 81.18, "name": "Великобритания", "note": "сигналы из географической таблицы"}, {"iso": "CUW", "v": 23.53, "name": "Кюрасао", "note": "сигналы из географической таблицы"}, {"iso": "MAC", "v": 24.71, "name": "Макао", "note": "сигналы из географической таблицы"}, {"iso": "COL", "v": 42.35, "name": "Колумбия", "note": "сигналы из географической таблицы"}, {"iso": "DEU", "v": 75.29, "name": "Германия", "note": "сигналы из географической таблицы"}, {"iso": "ZAF", "v": 72.94, "name": "ЮАР", "note": "сигналы из географической таблицы"}, {"iso": "PHL", "v": 50.59, "name": "Филиппины", "note": "сигналы из географической таблицы"}, {"iso": "GIB", "v": 21.18, "name": "Гибралтар", "note": "сигналы из географической таблицы"}, {"iso": "PER", "v": 60.0, "name": "Перу", "note": "сигналы из географической таблицы"}, {"iso": "PRT", "v": 65.88, "name": "Португалия", "note": "сигналы из географической таблицы"}, {"iso": "KEN", "v": 28.24, "name": "Кения", "note": "сигналы из географической таблицы"}, {"iso": "SWE", "v": 42.35, "name": "Швеция", "note": "сигналы из географической таблицы"}];
+const regulatedMap = [{"iso": "GBR", "name": "Великобритания", "v": 95, "note": "зрелый рынок, требования к отчетности и игрокам"}, {"iso": "USA", "name": "США", "v": 94, "note": "штатная модель, крупные операторы, высокий уровень требований"}, {"iso": "CAN", "name": "Канада / Онтарио", "v": 88, "note": "провинциальная модель и регулируемые операторы"}, {"iso": "NLD", "name": "Нидерланды", "v": 86, "note": "европейский регулируемый рынок"}, {"iso": "DNK", "name": "Дания", "v": 84, "note": "официальная статистика и регулирование"}, {"iso": "DEU", "name": "Германия", "v": 82, "note": "европейский рынок с требованиями"}, {"iso": "SWE", "name": "Швеция", "v": 80, "note": "регулируемый онлайн-сегмент"}, {"iso": "FRA", "name": "Франция", "v": 78, "note": "регуляторная нагрузка и ограничения"}, {"iso": "ESP", "name": "Испания", "v": 76, "note": "официальные данные по онлайн-казино"}, {"iso": "PRT", "name": "Португалия", "v": 74, "note": "регулируемый рынок и отчетность"}, {"iso": "BEL", "name": "Бельгия", "v": 68, "note": "европейский рынок с ограничениями"}, {"iso": "MLT", "name": "Мальта", "v": 70, "note": "операционный и лицензионный хаб"}, {"iso": "GIB", "name": "Гибралтар", "v": 66, "note": "B2B-хаб и структура поставки"}, {"iso": "CUW", "name": "Кюрасао", "v": 64, "note": "лицензионная структура и офшорные запуски"}];
+const growthMap = [{"iso": "BRA", "name": "Бразилия", "v": 94, "note": "LATAM, регулирование и локальные платежи"}, {"iso": "PER", "name": "Перу", "v": 82, "note": "требования к платформам и авторизации"}, {"iso": "COL", "name": "Колумбия", "v": 76, "note": "региональный рынок для проверки"}, {"iso": "PHL", "name": "Филиппины", "v": 86, "note": "важная точка APAC"}, {"iso": "MAC", "name": "Макао", "v": 72, "note": "игровой хаб, но специфичная модель"}, {"iso": "SGP", "name": "Сингапур", "v": 70, "note": "хаб и стратегическая точка"}, {"iso": "ZAF", "name": "ЮАР", "v": 84, "note": "самая понятная точка проверки в Африке"}, {"iso": "KEN", "name": "Кения", "v": 66, "note": "проверяемый африканский рынок"}, {"iso": "GHA", "name": "Гана", "v": 62, "note": "проверяемый африканский рынок"}];
+const cryptoMap = [{"iso": "BRA", "name": "Бразилия", "v": 88, "note": "локальные платежи и смешанные модели"}, {"iso": "PER", "name": "Перу", "v": 72, "note": "авторизация и платежная модель"}, {"iso": "PHL", "name": "Филиппины", "v": 80, "note": "мобильный и платежный рынок"}, {"iso": "ZAF", "name": "ЮАР", "v": 76, "note": "платежные партнеры и отчетность"}, {"iso": "USA", "name": "США", "v": 78, "note": "crypto / sweepstakes / штатные ограничения"}, {"iso": "GBR", "name": "Великобритания", "v": 74, "note": "платежи и compliance-контур"}, {"iso": "CUW", "name": "Кюрасао", "v": 82, "note": "офшорные и криптовалютные запуски"}, {"iso": "MLT", "name": "Мальта", "v": 68, "note": "лицензионный хаб"}];
+const restrictionMap = [{"iso": "AUS", "name": "Австралия", "v": 96, "note": "рынок ограничений и осторожной проверки"}, {"iso": "USA", "name": "США", "v": 92, "note": "разные правила по штатам"}, {"iso": "CAN", "name": "Канада / Онтарио", "v": 86, "note": "провинциальная модель"}, {"iso": "GBR", "name": "Великобритания", "v": 84, "note": "строгие стандарты и защита игрока"}, {"iso": "FRA", "name": "Франция", "v": 82, "note": "высокая регуляторная нагрузка"}, {"iso": "DEU", "name": "Германия", "v": 80, "note": "ограничения и отчетность"}, {"iso": "NLD", "name": "Нидерланды", "v": 78, "note": "контроль и отчетность"}, {"iso": "SGP", "name": "Сингапур", "v": 76, "note": "строгий хабовый рынок"}, {"iso": "MAC", "name": "Макао", "v": 72, "note": "специфичный игровой рынок"}, {"iso": "BEL", "name": "Бельгия", "v": 70, "note": "европейские ограничения"}];
+drawMap('geoSignalsMap', geoSignals, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'сигналы');
+drawMap('regulatedMap', regulatedMap, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'зрелость');
+drawMap('growthMap', growthMap, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'рост');
+drawMap('cryptoMap', cryptoMap, [[0,'#fffaeb'],[.5,'#fdb022'],[1,colors.amber]], 'платежи');
+drawMap('restrictionMap', restrictionMap, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'барьеры');
+
+// Competitor signals
+const competitorPoints = [{"client": "Casino Platform", "provider": "SOFTSWISS", "weight": "Высокий", "level": "Рыночный сигнал", "segment": "Поставщики полной платформы", "buy": "Полная платформа", "type": "B2B-платформа", "loc": "Глобально", "lat": 19.0, "lon": -2.7, "scenario": "Запуск и управление казино"}, {"client": "LuckyDreams", "provider": "SOFTSWISS", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Новые и действующие операторы", "buy": "Полная платформа", "type": "Онлайн-казино", "loc": "Глобально / офшор", "lat": 23.5, "lon": -46.8, "scenario": "Работа казино под брендом"}, {"client": "BitStarz", "provider": "SOFTSWISS", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Полная платформа", "type": "Криптовалютное казино", "loc": "Глобально / офшор", "lat": 24.0, "lon": -45.9, "scenario": "Криптовалютное казино"}, {"client": "7bit Casino", "provider": "SOFTSWISS", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Полная платформа", "type": "Криптовалютное казино", "loc": "Глобально", "lat": 20.5, "lon": 0.0, "scenario": "Криптовалютное казино"}, {"client": "Winz.io", "provider": "SOFTSWISS", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Полная платформа", "type": "Криптовалютное казино", "loc": "Глобально", "lat": 21.0, "lon": 0.9, "scenario": "Криптовалютное казино"}, {"client": "Metaspins", "provider": "SOFTSWISS", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Полная платформа", "type": "Криптовалютное казино", "loc": "Глобально", "lat": 19.0, "lon": 1.8, "scenario": "Криптовалютное казино"}, {"client": "Game Aggregator", "provider": "SOFTSWISS", "weight": "Высокий", "level": "Близкий кейс", "segment": "Операторы с готовой платформой", "buy": "Игровой агрегатор", "type": "Операторы с собственной платформой", "loc": "Глобально", "lat": 19.5, "lon": 2.7, "scenario": "Подключение каталога игр"}, {"client": "Crypto Casino Solution", "provider": "SOFTSWISS", "weight": "Высокий", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Криптовалютная касса", "type": "Криптовалютные операторы", "loc": "Глобально", "lat": 20.0, "lon": -2.7, "scenario": "Запуск криптовалютного казино"}, {"client": "CasinoEngine", "provider": "EveryMatrix", "weight": "Высокий", "level": "Близкий кейс", "segment": "Операторы с готовой платформой", "buy": "Игровой агрегатор", "type": "Операторы и платформы", "loc": "Глобально", "lat": 20.5, "lon": -1.8, "scenario": "Покупка игрового слоя"}, {"client": "BetGoodwin", "provider": "EveryMatrix", "weight": "Высокий", "level": "Прямой кейс", "segment": "Регулируемые операторы", "buy": "Полная платформа", "type": "UK оператор ставок и казино", "loc": "Великобритания", "lat": 55.5, "lon": -3.4, "scenario": "Расширение и переход на набор модулей"}, {"client": "BetWarrior", "provider": "EveryMatrix", "weight": "Средний", "level": "Близкий кейс", "segment": "Региональные операторы", "buy": "Игровой агрегатор", "type": "Оператор ставок и казино", "loc": "Латинская Америка", "lat": -16.0, "lon": -60.0, "scenario": "Подключение казино-контента"}, {"client": "BetTOM", "provider": "EveryMatrix", "weight": "Высокий", "level": "Прямой кейс", "segment": "Новые регулируемые операторы", "buy": "Полная платформа", "type": "Новый UK оператор", "loc": "Великобритания", "lat": 54.0, "lon": -1.6, "scenario": "Быстрый регулируемый запуск"}, {"client": "Fitzwilliam Sports / FitzBet", "provider": "EveryMatrix", "weight": "Высокий", "level": "Прямой кейс", "segment": "Офлайн в онлайн", "buy": "Полная платформа", "type": "Офлайн-букмекер", "loc": "Ireland / UK", "lat": 53.4, "lon": -4.5, "scenario": "Перевод розничного бренда в онлайн"}, {"client": "Veikkaus", "provider": "EveryMatrix", "weight": "Высокий", "level": "Близкий кейс", "segment": "Лотереи и госоператоры", "buy": "Игровой агрегатор", "type": "Государственный оператор", "loc": "Финляндия", "lat": 65.0, "lon": 28.7, "scenario": "Поставка онлайн-игр"}, {"client": "Norsk Tipping", "provider": "EveryMatrix", "weight": "Высокий", "level": "Близкий кейс", "segment": "Лотереи и госоператоры", "buy": "Игровой агрегатор", "type": "Государственная лотерея", "loc": "Норвегия", "lat": 62.0, "lon": 5.3, "scenario": "Поставка контента и casual-игр"}, {"client": "ArenaCasino", "provider": "EveryMatrix", "weight": "Высокий", "level": "Прямой кейс", "segment": "Офлайн в онлайн", "buy": "Полная платформа", "type": "Офлайн и онлайн оператор", "loc": "Хорватия", "lat": 44.1, "lon": 13.4, "scenario": "Единая система для розницы, web и mobile"}, {"client": "bet-at-home", "provider": "EveryMatrix", "weight": "Высокий", "level": "Близкий кейс", "segment": "Миграция действующих операторов", "buy": "Миграция платформы", "type": "Крупный оператор", "loc": "Европа / Германия", "lat": 50.7, "lon": 9.5, "scenario": "Переход на новый технологический стек"}, {"client": "Ocean Casino Resort", "provider": "Playtech", "weight": "Высокий", "level": "Прямой кейс", "segment": "Офлайн в онлайн", "buy": "Учет игроков (PAM)", "type": "Офлайн казино + онлайн-казино", "loc": "Нью-Джерси, США", "lat": 40.1, "lon": -74.7, "scenario": "Перезапуск онлайн-казино"}, {"client": "Holland Casino", "provider": "Playtech", "weight": "Высокий", "level": "Прямой кейс", "segment": "Крупные регулируемые операторы", "buy": "Полная платформа", "type": "Национальный казино-оператор", "loc": "Нидерланды", "lat": 52.6, "lon": 6.2, "scenario": "Мультиканальный запуск"}, {"client": "PAM+", "provider": "Playtech", "weight": "Высокий", "level": "Рыночный сигнал", "segment": "Крупные регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Крупные операторы", "loc": "Глобально", "lat": 21.0, "lon": 1.8, "scenario": "Управление игроками и вертикалями"}, {"client": "HardRockCasino.nl", "provider": "Bragg Gaming", "weight": "Высокий", "level": "Прямой кейс", "segment": "Регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Онлайн-казино бренд", "loc": "Нидерланды", "lat": 51.1, "lon": 8.0, "scenario": "Запуск онлайн-казино"}, {"client": "Kingsbet", "provider": "Bragg Gaming", "weight": "Высокий", "level": "Прямой кейс", "segment": "Офлайн в онлайн", "buy": "Полная платформа", "type": "Бренд офлайн казино-группы", "loc": "Чехия", "lat": 49.3, "lon": 12.8, "scenario": "Запуск онлайн-казино и ставок"}, {"client": "Caesars Digital", "provider": "Bragg Gaming", "weight": "Средний", "level": "Близкий кейс", "segment": "Крупные регулируемые операторы", "buy": "Игровой агрегатор", "type": "Крупный оператор", "loc": "США", "lat": 39.5, "lon": -100.3, "scenario": "Расширение контента"}, {"client": "Bragg Hub", "provider": "Bragg Gaming", "weight": "Высокий", "level": "Близкий кейс", "segment": "Операторы с готовой платформой", "buy": "Игровой агрегатор", "type": "Операторы с платформой", "loc": "Глобально", "lat": 20.5, "lon": -0.9, "scenario": "Покупка игрового и промо-слоя"}, {"client": "Bragg PAM", "provider": "Bragg Gaming", "weight": "Высокий", "level": "Близкий кейс", "segment": "Крупные регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Операторы казино, ставок, лотерей", "loc": "Глобально", "lat": 21.0, "lon": 0.0, "scenario": "Покупка ядра учета игроков"}, {"client": "Jackpocket Online Casino", "provider": "White Hat Gaming", "weight": "Высокий", "level": "Прямой кейс", "segment": "Новые регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Лотерейный бренд", "loc": "Нью-Джерси, США", "lat": 39.1, "lon": -73.8, "scenario": "Расширение из lottery в casino"}, {"client": "Bally Casino Rhode Island", "provider": "White Hat Gaming", "weight": "Высокий", "level": "Прямой кейс", "segment": "Крупные регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Крупный оператор", "loc": "Rhode Island, США", "lat": 41.1, "lon": -69.7, "scenario": "Запуск casino-продукта на PAM"}, {"client": "Bally's", "provider": "White Hat Gaming", "weight": "Высокий", "level": "Прямой кейс", "segment": "Крупные регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Оператор казино и ставок", "loc": "США / глобально", "lat": 38.6, "lon": -94.6, "scenario": "Платформа для ставок и казино"}, {"client": "The Platform", "provider": "White Hat Gaming", "weight": "Высокий", "level": "Близкий кейс", "segment": "Крупные регулируемые операторы", "buy": "Учет игроков (PAM)", "type": "Операторы", "loc": "США / глобально", "lat": 39.1, "lon": -100.0, "scenario": "Модульная платформа"}, {"client": "Travelling Wallet", "provider": "White Hat Gaming", "weight": "Высокий", "level": "Близкий кейс", "segment": "Крупные регулируемые операторы", "buy": "Единый кошелек", "type": "Операторы в разных штатах", "loc": "США", "lat": 40.5, "lon": -100.3, "scenario": "Единый игрок и кошелек между юрисдикциями"}, {"client": "CoreX", "provider": "GiG", "weight": "Высокий", "level": "Рыночный сигнал", "segment": "Поставщики полной платформы", "buy": "Полная платформа", "type": "B2B-платформа", "loc": "Европа / Латинская Америка / Северная Америка", "lat": 24.0, "lon": -35.9, "scenario": "Готовый запуск и управление"}, {"client": "CoreX + Nuvei", "provider": "GiG / Nuvei", "weight": "Высокий", "level": "Близкий кейс", "segment": "Платежно-зависимые операторы", "buy": "Платежный модуль", "type": "Операторы CoreX", "loc": "Глобально", "lat": 19.5, "lon": 0.0, "scenario": "Локальные платежи внутри платформы"}, {"client": "CoreX + Paysafe", "provider": "GiG / Paysafe", "weight": "Высокий", "level": "Близкий кейс", "segment": "Платежно-зависимые операторы", "buy": "Платежный модуль", "type": "Операторы CoreX", "loc": "UK / EU / Северная Америка / Латинская Америка", "lat": 35.0, "lon": -24.1, "scenario": "Расширение платежных методов"}, {"client": "Bloomberry / Solaire", "provider": "GiG", "weight": "Высокий", "level": "Прямой кейс", "segment": "Офлайн в онлайн", "buy": "Полная платформа", "type": "Офлайн казино-группа", "loc": "Филиппины / Азия", "lat": 13.3, "lon": 124.5, "scenario": "Выход крупного офлайн-оператора в онлайн"}, {"client": "A247", "provider": "Delasport", "weight": "Высокий", "level": "Прямой кейс", "segment": "Региональные операторы", "buy": "Полная платформа", "type": "Региональный оператор", "loc": "Бразилия", "lat": -9.8, "lon": -50.4, "scenario": "Запуск нового iGaming-бренда"}, {"client": "Smart iGaming Platform", "provider": "Pragmatic Solutions", "weight": "Высокий", "level": "Близкий кейс", "segment": "Миграция действующих операторов", "buy": "Учет игроков (PAM)", "type": "Операторы", "loc": "Глобально", "lat": 19.0, "lon": -2.7, "scenario": "Миграция или выбор ядра платформы"}, {"client": "Crypto payments", "provider": "Pragmatic Solutions / Inabit", "weight": "Средний", "level": "Близкий кейс", "segment": "Криптовалютные казино", "buy": "Криптовалютная касса", "type": "Поставщик PAM", "loc": "Глобально", "lat": 19.5, "lon": -1.8, "scenario": "Добавить crypto cashier к платформе"}, {"client": "White Label Casino", "provider": "SoftGamings", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Новые операторы под брендом", "buy": "Полная платформа", "type": "Новые операторы", "loc": "Глобально", "lat": 20.0, "lon": -0.9, "scenario": "Быстрый запуск казино"}, {"client": "Online casino platform", "provider": "Slotegrator", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Новые операторы под брендом", "buy": "Полная платформа", "type": "Операторы", "loc": "Глобально", "lat": 20.5, "lon": 0.0, "scenario": "Запуск казино"}, {"client": "Turnkey casino / crypto casino", "provider": "NuxGame", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Криптовалютные казино", "buy": "Полная платформа", "type": "Операторы", "loc": "Глобально", "lat": 21.0, "lon": 0.9, "scenario": "Запуск казино с криптовалютами"}, {"client": "Telegram Casino Software", "provider": "NuxGame", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram-операторы", "loc": "Глобально", "lat": 19.0, "lon": 1.8, "scenario": "Казино внутри Telegram"}, {"client": "Telegram Casino", "provider": "TrueLabel", "weight": "Низкий", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram-операторы", "loc": "Глобально", "lat": 19.5, "lon": 2.7, "scenario": "Запуск Telegram casino"}, {"client": "Telegram / WL casino", "provider": "GambleHub", "weight": "Низкий", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram и WL buyers", "loc": "Глобально", "lat": 20.0, "lon": -2.7, "scenario": "Запуск Telegram или WL казино"}, {"client": "Telegram casino bot", "provider": "Capermint", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Startup / оператор", "loc": "Глобально", "lat": 20.5, "lon": -1.8, "scenario": "Кастомный Telegram casino"}, {"client": "Telegram casino / WL", "provider": "JackCode", "weight": "Низкий", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram / crypto buyers", "loc": "Глобально", "lat": 21.0, "lon": -0.9, "scenario": "Запуск Telegram + crypto casino"}, {"client": "East Africa casino software", "provider": "GeezSoft", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Региональные операторы", "buy": "Полная платформа", "type": "Региональные операторы", "loc": "East Africa", "lat": -0.8, "lon": 37.9, "scenario": "Региональный запуск"}, {"client": "Fast Track integration", "provider": "BetConstruct / Fast Track", "weight": "Средний", "level": "Близкий кейс", "segment": "Операторы с готовой платформой", "buy": "Бонусы и удержание", "type": "Операторы BetConstruct", "loc": "Глобально", "lat": 19.5, "lon": 0.9, "scenario": "Подключение CRM / удержания"}, {"client": "MEGA", "provider": "Soft2Bet", "weight": "Средний", "level": "Близкий кейс", "segment": "Операторы с дорогим привлечением", "buy": "Бонусы и удержание", "type": "Операторы", "loc": "Глобально", "lat": 20.0, "lon": 1.8, "scenario": "Игровая механика и удержание"}, {"client": "Soft2Bet risk ops", "provider": "Soft2Bet / SEON", "weight": "Высокий", "level": "Смежный кейс", "segment": "Операторы с риском фрода", "buy": "Фрод-контроль", "type": "Оператор / платформа", "loc": "Глобально", "lat": 20.5, "lon": 2.7, "scenario": "Автоматизация риск-проверок"}, {"client": "iGaming KYC / AML", "provider": "Sumsub", "weight": "Высокий", "level": "Смежный кейс", "segment": "Регулируемые операторы", "buy": "KYC / AML", "type": "Операторы и платформы", "loc": "Глобально", "lat": 21.0, "lon": -2.7, "scenario": "Проверка игроков и рисков"}, {"client": "Remote gambling standards", "provider": "UK Gambling Commission", "weight": "Высокий", "level": "Смежный кейс", "segment": "Регулируемые операторы", "buy": "Требования соответствия", "type": "Лицензированные операторы и поставщики софта", "loc": "Великобритания", "lat": 53.5, "lon": -4.3, "scenario": "Соблюдение требований"}, {"client": "B2B Critical Gaming Supply", "provider": "Malta Gaming Authority", "weight": "Высокий", "level": "Смежный кейс", "segment": "Регулируемые операторы", "buy": "Требования соответствия", "type": "Поставщики софта", "loc": "Мальта / ЕС", "lat": 35.4, "lon": 13.6, "scenario": "Поставка софта регулируемым клиентам"}, {"client": "B2C Remote Gaming Type 1", "provider": "Malta Gaming Authority", "weight": "Высокий", "level": "Смежный кейс", "segment": "Регулируемые операторы", "buy": "Лицензия оператора", "type": "Операторы", "loc": "Мальта / ЕС", "lat": 35.9, "lon": 14.5, "scenario": "Операторская лицензия"}, {"client": "Telegram Mini Apps", "provider": "Telegram / рынок", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram-операторы", "loc": "Глобально", "lat": 20.5, "lon": 0.9, "scenario": "Запуск внутри Telegram"}, {"client": "Telegram crypto casinos", "provider": "Telegram / crypto casino", "weight": "Средний", "level": "Рыночный сигнал", "segment": "Telegram-операторы", "buy": "Telegram-слой", "type": "Telegram / crypto operators", "loc": "Глобально", "lat": 21.0, "lon": 1.8, "scenario": "Crypto casino inside Telegram"}, {"client": "Gaming Labs International", "provider": "GLI", "weight": "Высокий", "level": "Смежный кейс", "segment": "Регулируемые операторы", "buy": "Требования соответствия", "type": "Поставщики игр и платформ", "loc": "Глобально", "lat": 19.0, "lon": 2.7, "scenario": "Сертификация и тестирование"}];
+const buyCounts = {"Полная платформа": 19, "Учет игроков (PAM)": 9, "Игровой агрегатор": 7, "Telegram-слой": 7, "Требования соответствия": 3, "Криптовалютная касса": 2, "Платежный модуль": 2, "Бонусы и удержание": 2, "Миграция платформы": 1, "Единый кошелек": 1, "Фрод-контроль": 1, "KYC / AML": 1};
+const segCounts = {"Крупные регулируемые операторы": 8, "Криптовалютные казино": 7, "Регулируемые операторы": 7, "Telegram-операторы": 7, "Офлайн в онлайн": 5, "Операторы с готовой платформой": 4, "Региональные операторы": 3, "Поставщики полной платформы": 2, "Новые регулируемые операторы": 2, "Лотереи и госоператоры": 2, "Миграция действующих операторов": 2, "Платежно-зависимые операторы": 2, "Новые операторы под брендом": 2, "Новые и действующие операторы": 1};
+const levelCounts = {"Рыночный сигнал": 20, "Близкий кейс": 17, "Прямой кейс": 13, "Смежный кейс": 6};
+const buyLabels = Object.keys(buyCounts);
+const buyValues = Object.values(buyCounts).map(v=>Number(v));
+Plotly.newPlot('competitorSignalTreemap', [{type:'treemap',
+  labels:['Конкурентные сигналы', ...buyLabels],
+  parents:['', ...buyLabels.map(_=>'Конкурентные сигналы')],
+  values:[0, ...buyValues], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff', ...buyLabels.map((_,i)=>[colors.blue,colors.green,colors.amber,colors.purple,colors.red,colors.gray][i%6])]}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+function drawCompetitorCaseMap() {
+  const groups = [{name:'Низкий / средний', keys:['Низкий'], size:8, color:colors.gray}, {name:'Средний', keys:['Средний'], size:10, color:colors.green}, {name:'Высокий', keys:['Высокий'], size:13, color:colors.blue}];
+  const traces = groups.map(group => {
+    const rows = competitorPoints.filter(d => group.keys.includes(d.weight));
+    return {type:'scattergeo', mode:'markers', name:group.name, lat:rows.map(d=>d.lat), lon:rows.map(d=>d.lon), text:rows.map(d=>d.client), customdata:rows.map(d=>[d.loc,d.provider,d.level,d.segment,d.buy,d.scenario]), marker:{size:group.size,color:group.color,opacity:.78,line:{color:'#ffffff',width:1.4}}, hovertemplate:'<b>%{text}</b><br>География: %{customdata[0]}<br>Провайдер: %{customdata[1]}<br>%{customdata[2]}<br>%{customdata[3]}<br>%{customdata[4]}<br><span style="color:#667085">%{customdata[5]}</span><extra></extra>'};
+  });
+  Plotly.newPlot('competitorCaseMap', traces, {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h', x:0.02, y:0.02, bgcolor:'rgba(255,255,255,0.72)', bordercolor:'#e8ebef', borderwidth:1, font:{size:11}}}, config);
+}
+drawCompetitorCaseMap();
+
+// Markets
+Plotly.newPlot('marketTreemap', [{type:'treemap',
+  labels:['Рынки','Основные','Полная платформа казино','Криптовалютные и смешанные казино','Платежи, касса и выводы','Модульные','Учет игроков и ядро','Игровой слой','Бонусы и удержание','Стратегические','Регулируемые платформы','Офлайн-казино в онлайн','Проверяемые','Telegram и мобильные казино','Призовые промо-казино','Смежные','Лотереи','Бинго','Игры навыка'],
+  parents:['','Рынки','Основные','Основные','Основные','Рынки','Модульные','Модульные','Модульные','Рынки','Стратегические','Стратегические','Рынки','Проверяемые','Проверяемые','Рынки','Смежные','Смежные','Смежные'],
+  values:[0,0,9,9,8,0,8,7,7,0,8,7,0,6,5,0,3,3,2], textinfo:'label', hovertemplate:'%{label}<extra></extra>',
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray]}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Полная платформа','Крипто / гибрид','Операционное ядро','Игровой слой','Платежи и касса','Бонусы и удержание','Регулируемые рынки','Telegram','Смежные ниши','Готовый запуск','Криптокасса + риск','PAM / бэк-офис','Game package','Payment package','Bonus package','Compliance package','Mobile / Telegram package','Отдельный анализ'], color:[colors.green,colors.red,colors.blue,colors.blue,colors.amber,colors.amber,colors.purple,colors.amber,colors.gray,colors.green,colors.red,colors.blue,colors.blue,colors.amber,colors.amber,colors.purple,colors.amber,colors.gray]},
+  link:{source:[0,1,2,3,4,5,6,7,8], target:[9,10,11,12,13,14,15,16,17], value:[9,9,8,7,8,7,8,6,4], color:['rgba(18,183,106,.16)','rgba(240,68,56,.16)','rgba(31,111,235,.16)','rgba(31,111,235,.16)','rgba(247,144,9,.16)','rgba(247,144,9,.16)','rgba(122,90,248,.16)','rgba(247,144,9,.16)','rgba(152,162,179,.22)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{type:'scatter', mode:'markers+text',
+  x:[90,86,82,76,72,68,64,54,46,34,28], y:[88,84,80,76,70,68,74,58,50,36,30],
+  text:['полная<br>платформа','крипто /<br>смешанные','касса<br>и выводы','учет<br>игроков','игровой<br>слой','бонусы<br>и удержание','регулируемые<br>операторы','Telegram<br>канал','промо<br>sweepstakes','лотереи /<br>бинго','игры<br>навыка'], textposition:'top center',
+  marker:{size:[32,31,30,29,27,26,28,24,22,20,20], color:[colors.green,colors.red,colors.amber,colors.blue,colors.blue,colors.amber,colors.purple,colors.amber,colors.purple,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualitativeAxis('близость к продукту'), yaxis:qualitativeAxis('коммерческая значимость'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{type:'bar', orientation:'h',
+  y:['Быстрый запуск','Криптокасса','Платежи и выводы','Панель управления','Учет игроков','Бонусы и удержание','Регулирование','Локализация','Telegram / mobile'],
+  x:[86,88,92,90,84,76,82,74,64], marker:{color:[colors.green,colors.red,colors.amber,colors.blue,colors.purple,colors.amber,colors.purple,colors.green,colors.gray]}, hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:200,r:25,t:20,b:35}, xaxis:noNumAxis('Драйвер'), yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
