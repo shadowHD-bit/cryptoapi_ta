@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд результатов ЦА - Presale / Token Sale</title>
+  <title>Анализ ЦА Token Presale</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
+
     :root {
       --bg: #ffffff;
       --surface: #ffffff;
@@ -28,7 +29,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,15 +105,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .pill.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
-    .pill.purple { background: #f4f3ff; color: #5925dc; border-color: #e9d7fe; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 520px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -145,15 +146,18 @@
     .section-header p {
       color: var(--muted);
       margin-bottom: 0;
-      max-width: 900px;
+      max-width: 860px;
       font-size: 14px;
     }
 
-    .grid { display: grid; gap: 16px; }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .metric-card {
       padding: 18px;
@@ -162,9 +166,24 @@
       background: var(--surface);
     }
 
-    .metric-title { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-    .metric-value { font-size: 30px; font-weight: 760; letter-spacing: -0.04em; margin-bottom: 6px; }
-    .metric-caption { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+    .metric-title {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .metric-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
 
     .chart-card {
       border: 1px solid var(--border);
@@ -173,9 +192,6 @@
       overflow: hidden;
       min-height: 380px;
     }
-
-    .chart-card.compact { min-height: 280px; }
-    .chart-card.tall { min-height: 460px; }
 
     .chart-title {
       padding: 16px 18px 0;
@@ -187,175 +203,251 @@
       padding: 4px 18px 0;
       color: var(--muted);
       font-size: 12px;
-      margin-bottom: 0;
+      margin: 0;
     }
 
-    .plot { width: 100%; height: 330px; }
-    .plot.compact { height: 240px; }
-    .plot.tall { height: 410px; }
+    .plot {
+      width: 100%;
+      height: 350px;
+    }
+
+    .plot.tall { height: 470px; }
+    .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
+
+    .note {
+      border: 1px solid #d8e8ff;
+      background: var(--accent-soft);
+      color: #184a90;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .segment-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       background: #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 190px;
     }
 
     .segment-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .segment-name { font-size: 15px; font-weight: 750; line-height: 1.25; }
-    .segment-desc { font-size: 12px; color: var(--muted); margin-bottom: 0; }
-    .segment-meta { display: grid; gap: 6px; margin-top: auto; }
-    .segment-meta div { font-size: 12px; color: #344054; }
-    .segment-meta strong { color: #111827; }
+    .segment-name {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .segment-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 8px;
+      padding: 6px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 650;
       white-space: nowrap;
-      background: var(--surface-soft);
-      color: var(--muted);
-      border: 1px solid var(--border);
     }
 
-    .badge.blue { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
-    .badge.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
-    .badge.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .badge.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
-    .badge.purple { background: #f4f3ff; color: #5925dc; border-color: #e9d7fe; }
+    .badge.primary { background: #ecfdf3; color: #027a48; }
+    .badge.medium { background: #eff4ff; color: #3538cd; }
+    .badge.check { background: #fffaeb; color: #b54708; }
+    .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      border-spacing: 0;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-soft);
-      font-size: 12px;
-      color: #344054;
-      font-weight: 750;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-    td { color: #344054; }
-
-    .small-note {
-      color: var(--muted);
-      font-size: 12px;
-      margin: 12px 0 0;
-    }
-
-    .flow-grid {
+    .kv {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: 112px 1fr;
+      gap: 8px 12px;
+      font-size: 12px;
+      margin-top: 10px;
     }
 
-    .flow-step {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+    .kv .k { color: var(--muted); }
+    .kv .v { color: #344054; }
+
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      min-height: 108px;
-    }
-
-    .flow-step strong { display: block; font-size: 13px; margin-bottom: 6px; }
-    .flow-step span { color: var(--muted); font-size: 12px; display: block; }
-
-    .callout {
-      border: 1px solid #d8e8ff;
-      background: #f8fbff;
+      border: 1px solid var(--border);
       color: #344054;
-      border-radius: var(--radius);
-      padding: 16px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    @media (max-width: 1100px) {
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .footer {
+      margin-top: 24px;
+      color: var(--muted-2);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
       .topbar { flex-direction: column; }
-      .nav { justify-content: flex-start; max-width: 100%; }
-      .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { justify-content: flex-start; max-width: none; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
-
-    @media (max-width: 640px) {
-      .page { padding: 16px; }
-      .topbar, .section { padding: 18px; border-radius: 20px; }
-      h1 { font-size: 28px; }
-      .flow-grid { grid-template-columns: 1fr; }
-      table { display: block; overflow-x: auto; white-space: nowrap; }
-    }
+  
   </style>
 </head>
 <body>
   <main class="page">
-    <section class="topbar">
+    <header class="topbar">
       <div>
-        <h1>Дэшборд результатов ЦА<br>Presale / Token Sale Platform</h1>
-        <p class="subtitle">Итоговая модель по документу: кому продавать presale-платформу, какие сегменты являются прямой ЦА, где нужен отдельный модуль, а какие запросы нужно отсекать</p>
+        <h1>Анализ ЦА Token Presale</h1>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории white-label платформы для управляемого запуска токена, продажи, клейма, вестинга и post-sale операций</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - управляемый токенсейл</span>
-          <span class="pill green">P1 - токен-проекты перед TGE</span>
-          <span class="pill purple">Отдельный модуль - post-sale портал</span>
-          <span class="pill red">Мем-токены - только через фильтр риска</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">White-label token sale</span>
+          <span class="pill">Presale</span>
+          <span class="pill green">Сегменты</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Ограничения</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Обзор</a>
-        <a href="#model">Модель ЦА</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#presale-fit">Presale vs смежное</a>
         <a href="#pains">Боли</a>
-        <a href="#packages">Что продавать</a>
-        <a href="#qualification">Квалификация</a>
-        <a href="#not-target">Не ЦА</a>
+        <a href="#rare">Редкие</a>
+        <a href="#geo">География</a>
+        <a href="#markets">Рынки</a>
       </nav>
-    </section>
+    </header>
 
+    <div class="warn standalone-warn">Диаграммы показывают качественную оценку по итогам исследования. Это не статистические расчеты и не точные рыночные метрики</div>
 
-    <section class="section" id="model">
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Итоговая модель ЦА</h2>
-          <p>Основной фокус - токен-проекты и агентства. Launchpad, биржи и RWA - стратегические направления, но требуют доработок и юридического слоя</p>
+          <h2>Продукт и границы исследования</h2>
+          <p>Текущий продукт - B2B white-label веб-платформа для token sale: продажа, фазы, платежи, рефералы, клейм, вестинг, стейкинг, голосование и функции владельца</p>
         </div>
-        <span class="badge blue">Результаты</span>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Управляемая продажа токена под брендом клиента: страница, кошелек, покупка, фазы, правила, клейм и post-sale контур</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>Рефералы, список лидеров, вестинг, стейкинг, голосование, санкционные ограничения, белые и черные списки</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне фокуса</div><p>Только маркетинг, только листинг, только создание токена, только KYC, только прием платежей и STO без юридического стека</p></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Состав текущего продукта</h3>
+          <p class="chart-desc">Базовая продажа, post-sale, рост, риск-контроль и управление</p>
+          <div id="productComposition" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Границы исследования</h3>
+          <p class="chart-desc">Что считается presale-платформой, а что относится к смежным услугам</p>
+          <div id="researchBoundary" class="plot tall"></div>
+        </div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Роль продуктовых слоев</h3>
+          <p class="chart-desc">Что является ядром продукта, а что усиливает отдельные сегменты</p>
+          <div id="productLayers" class="plot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="value">
+      <div class="section-header">
+        <div>
+          <h2>Результаты ценности для клиента</h2>
+          <p>Ключевая ценность - не лендинг, а управляемый запуск продажи токена и снижение ручных операций после продажи</p>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="metric-card">
+          <div class="metric-title">Базовая ценность</div>
+          <div class="metric-value">Managed sale</div>
+          <p class="metric-caption">покупка, фазы, условия, клейм, вестинг</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">B2B-ценность</div>
+          <div class="metric-value">Контроль запуска</div>
+          <p class="metric-caption">панель владельца, пауза, списки, параметры продажи</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Ростовая ценность</div>
+          <div class="metric-value">Post-sale</div>
+          <p class="metric-caption">клейм, стейкинг, награды, голосование, удержание</p>
+        </div>
       </div>
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Чем выше значение, тем ближе сегмент к текущему продукту и продаже</p>
-          <div id="priorityBar" class="plot"></div>
+          <h3 class="chart-title">Карта ценности</h3>
+          <p class="chart-desc">Какие блоки формируют предложение для B2B-клиента</p>
+          <div id="valueTreemap" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Fit vs коммерческий потенциал</h3>
-          <p class="chart-desc">Положение сегмента в итоговой модели, не карта источников</p>
-          <div id="fitPotential" class="plot"></div>
+          <h3 class="chart-title">Ценность по типу клиента</h3>
+          <p class="chart-desc">Разные клиенты покупают разные части presale-стека</p>
+          <div id="valueRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -363,56 +455,73 @@
     <section class="section" id="segments">
       <div class="section-header">
         <div>
-          <h2>Описание выделенных сегментов</h2>
-          <p>Кратко: кто клиент, зачем ему продукт, что продавать и где основной риск</p>
+          <h2>Итоговая модель сегментов</h2>
+          <p>Сегменты сгруппированы по роли token sale в продукте клиента: собственный запуск, повторяемая модель, post-sale, enterprise и осторожные проверки</p>
         </div>
-        <span class="badge green">Сегменты</span>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="chart-card">
+          <h3 class="chart-title">Итоговая структура сегментов</h3>
+          <p class="chart-desc">Основной фокус, повторяемая B2B-модель, модульная продажа и смежные направления</p>
+          <div id="segmentSunburst" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Роль presale в сегментах</h3>
+          <p class="chart-desc">Платформа как продажа, модуль, агентский набор или enterprise-слой</p>
+          <div id="segmentRoles" class="plot tall"></div>
+        </div>
       </div>
       <div class="grid grid-3">
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Собственные токен-проекты перед TGE</div><span class="badge blue">P1</span></div>
-          <p class="segment-desc">Web3, DeFi, AI, DePIN, utility-token проекты перед запуском токена</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> быстро запустить продажу под брендом</div><div><strong>Что продавать:</strong> white-label токенсейл</div><div><strong>Риск:</strong> аудит, legal, условия продажи</div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Токен-проекты перед TGE</div><div class="segment-meta">Собственная продажа под брендом</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Проекту нужна управляемая продажа, фазы, клейм и вестинг</p><div class="mini-list"><span>WalletConnect</span><span>Фазы</span><span>Клейм</span><span>Вестинг</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Инфраструктурные проекты</div><div class="segment-meta">Токен как часть сети или протокола</div></div><span class="badge primary">Сильный</span></div><p class="compact-copy">Нужны прозрачные условия, распределение, постпродажная выдача и доверие</p><div class="mini-list"><span>Аллокации</span><span>Disclosure</span><span>Отчеты</span><span>Стейкинг</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Агентства запуска</div><div class="segment-meta">Повторяемая поставка для клиентов</div></div><span class="badge primary">Быстрый канал</span></div><p class="compact-copy">Агентство продает клиенту не только маркетинг, но и готовый технический слой</p><div class="mini-list"><span>Шаблоны</span><span>Рефералы</span><span>Исходники</span><span>SLA</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Площадки запусков</div><div class="segment-meta">Много проектов через один стек</div></div><span class="badge purple">Стратегический</span></div><p class="compact-copy">Нужна мультипроектная админка, роли, заявки, отчеты и комиссия площадки</p><div class="mini-list"><span>Multi-project</span><span>KYC</span><span>Роли</span><span>Отчеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Post-sale команды</div><div class="segment-meta">После внешней продажи</div></div><span class="badge medium">Модульный</span></div><p class="compact-copy">Клиенту нужен портал клейма, вестинга, стейкинга и истории начислений</p><div class="mini-list"><span>Импорт</span><span>Клейм</span><span>Вестинг</span><span>Стейкинг</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Биржи и криптоприложения</div><div class="segment-meta">Ранний доступ внутри продукта</div></div><span class="badge purple">Enterprise</span></div><p class="compact-copy">Потенциально высокий чек, но нужны проверки, аккаунты и глубокая интеграция</p><div class="mini-list"><span>KYC</span><span>Аллокации</span><span>Аккаунт</span><span>Журнал</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Комьюнити и мем-токены</div><div class="segment-meta">Быстрый спрос и высокий риск</div></div><span class="badge check">Осторожно</span></div><p class="compact-copy">Рефералы и скорость важны, но нужен фильтр качества проекта</p><div class="mini-list"><span>Рефералы</span><span>Leaderboard</span><span>Trust layer</span><span>Отказ</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Игровые и consumer-токены</div><div class="segment-meta">Продажа + удержание</div></div><span class="badge medium">Средний</span></div><p class="compact-copy">Подходит, если у токена есть реальная экономика и post-sale вовлечение</p><div class="mini-list"><span>Rewards</span><span>Stake</span><span>Клейм</span><span>Комьюнити</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">RWA и regulated sale</div><div class="segment-meta">Только технологический слой</div></div><span class="badge api">Сложный</span></div><p class="compact-copy">Нужны документы, eligibility, ограничения стран и внешний legal-контур</p><div class="mini-list"><span>KYC/KYB</span><span>Disclosure</span><span>Geo limits</span><span>Legal</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="hypothesis">
+      <div class="section-header">
+        <div>
+          <h2>Результаты гипотезной сегментации</h2>
+          <p>Функции presale-платформы дают разную ценность разным B2B-сегментам</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Инфраструктурные и технологические токен-проекты</div><span class="badge blue">P2</span></div>
-          <p class="segment-desc">L1, L2, privacy, identity, data, wallet infrastructure, сетевые проекты</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> прозрачная продажа и аллокация</div><div><strong>Что продавать:</strong> управляемая продажа + trust layer</div><div><strong>Риск:</strong> сложные механики и раскрытия</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Связь функций и сегментов</h3>
+          <p class="chart-desc">Sankey показывает, какие функции усиливают ценность сегментов</p>
+          <div id="hypothesisSankey" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Агентства запуска токен-проектов</div><span class="badge green">P3</span></div>
-          <p class="segment-desc">Launch-агентства, маркетинговые студии, подрядчики по токеномике</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> повторяемый запуск для клиентов</div><div><strong>Что продавать:</strong> presale-kit для агентств</div><div><strong>Риск:</strong> границы ответственности</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Функциональные слои</h3>
+          <p class="chart-desc">Базовая продажа формирует ЦА, post-sale и trust layer уточняют предложение</p>
+          <div id="functionLayers" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Площадки запусков, инкубаторы, студии</div><span class="badge amber">P4</span></div>
-          <p class="segment-desc">Организации, которые проводят много продаж для портфельных проектов</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> много запусков на одной базе</div><div><strong>Что продавать:</strong> multi-project версия</div><div><strong>Риск:</strong> текущий продукт закрывает одну продажу</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="presale-fit">
+      <div class="section-header">
+        <div>
+          <h2>Что остается в presale, а что не относится к нему</h2>
+          <p>Критерий - нужна ли клиенту управляемая продажа и выдача токена, а не отдельный маркетинг, платежи или выпуск токена</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Post-sale команды</div><span class="badge purple">P5</span></div>
-          <p class="segment-desc">Проекты, которые уже продали токен на другой площадке</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> автоматизировать выдачу и удержание</div><div><strong>Что продавать:</strong> портал клейма, вестинга и стейкинга</div><div><strong>Риск:</strong> импорт аллокаций</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Presale и смежные запросы</h3>
+          <p class="chart-desc">Если нет продажи, клейма, вестинга или аллокаций, это чаще смежная услуга</p>
+          <div id="presaleMatrix" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Комьюнити-проекты и мем-токены</div><span class="badge red">P6</span></div>
-          <p class="segment-desc">Проекты, где ключевые факторы - скорость, вирусность и сообщество</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> быстрый sale с рефералами</div><div><strong>Что продавать:</strong> быстрый пакет с trust-фильтрами</div><div><strong>Риск:</strong> scam, legal, репутация</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Игровые, consumer и loyalty-токены</div><span class="badge amber">P7</span></div>
-          <p class="segment-desc">Игры, приложения, программы наград, фан-сообщества и consumer-продукты</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> запуск экономики и удержание</div><div><strong>Что продавать:</strong> sale + rewards + staking</div><div><strong>Риск:</strong> нужна реальная utility токена</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">DAO и governance-first проекты</div><span class="badge amber">P8</span></div>
-          <p class="segment-desc">Сообщества, где продажа связана с будущим управлением</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> распределить силу голоса</div><div><strong>Что продавать:</strong> community sale + Snapshot</div><div><strong>Риск:</strong> sybil и whale-риски</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Биржи, кошельки, RWA и regulated</div><span class="badge">Стратегия</span></div>
-          <p class="segment-desc">Сегменты с высоким чеком, но длинной сделкой и сложной ответственностью</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> встроить ранний доступ или regulated sale</div><div><strong>Что продавать:</strong> corporate token sale модуль</div><div><strong>Риск:</strong> KYC/KYB, legal, отчеты, интеграции</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Критерии попадания в продукт</h3>
+          <p class="chart-desc">По каким признакам сценарий остается в presale-платформе</p>
+          <div id="presaleFitBars" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -420,218 +529,320 @@
     <section class="section" id="pains">
       <div class="section-header">
         <div>
-          <h2>Боли по результатам анализа</h2>
-          <p>Основные боли связаны с управляемым запуском, доверием, выдачей токенов, раскрытиями и повторяемостью продаж</p>
+          <h2>Боли клиентов</h2>
+          <p>Клиент покупает скорость запуска, доверие, контроль, снижение ручных операций и снижение риска срыва токенсейла</p>
         </div>
-        <span class="badge amber">Pain map</span>
       </div>
       <div class="grid grid-2">
-        <div class="chart-card tall">
-          <h3 class="chart-title">Главные B2B-боли</h3>
-          <p class="chart-desc">Оценка влияния боли на покупку продукта</p>
-          <div id="painBars" class="plot tall"></div>
-        </div>
-        <div class="chart-card tall">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Матрица показывает, что важно каждому типу клиента</p>
+        <div class="chart-card">
+          <h3 class="chart-title">Карта болей по сегментам</h3>
+          <p class="chart-desc">Качественная сила болей по сегментам без точных значений</p>
           <div id="painHeatmap" class="plot tall"></div>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="packages">
-      <div class="section-header">
-        <div>
-          <h2>Что продавать каждому сегменту</h2>
-          <p>Дэшборд показывает не только “кто ЦА”, но и какая упаковка нужна каждому типу покупателя</p>
-        </div>
-        <span class="badge purple">Упаковки</span>
-      </div>
-      <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Сегмент → продуктовая упаковка</h3>
-          <p class="chart-desc">Рекомендуемая маршрутизация коммерческого предложения</p>
-          <div id="packageSankey" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Критичность продуктовых слоев</h3>
-          <p class="chart-desc">Что нужно усиливать в продукте и продаже</p>
-          <div id="featureBars" class="plot"></div>
+          <h3 class="chart-title">Причины сложности внедрения</h3>
+          <p class="chart-desc">Главные барьеры покупки и эксплуатации</p>
+          <div id="painRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="qualification">
+    <section class="section" id="rare">
       <div class="section-header">
         <div>
-          <h2>Квалификация лида</h2>
-          <p>Короткий фильтр, чтобы отделять прямую ЦА presale-платформы от маркетинга, платежей, token factory и regulated-STO</p>
+          <h2>Нишевые и редкие сегменты</h2>
+          <p>Здесь не повторяются основные ICP. Это дополнительные сценарии, где продукт может быть полным решением или отдельным модулем</p>
         </div>
-        <span class="badge green">Sales filter</span>
       </div>
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Воронка проверки лида</h3>
-          <p class="chart-desc">Если лид не проходит первые 3 вопроса, это обычно не presale-платформа</p>
-          <div id="leadFunnel" class="plot"></div>
+          <h3 class="chart-title">Редкие направления</h3>
+          <p class="chart-desc">Чем выше и правее - тем ближе к проверяемому сценарию</p>
+          <div id="rareQuadrant" class="plot tall"></div>
         </div>
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Проверочный вопрос</th>
-                <th>Если да</th>
-                <th>Если нет</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Клиент продает собственный токен или токен клиента?</td><td>Потенциальная ЦА</td><td>Не целевой лид</td></tr>
-              <tr><td>Нужна брендированная страница продажи?</td><td>Подходит текущий продукт</td><td>Может хватить внешней площадки</td></tr>
-              <tr><td>Нужны фазы, лимиты, условия участия?</td><td>Сильный fit</td><td>Может быть обычный платежный сбор</td></tr>
-              <tr><td>Нужны клейм, вестинг или стейкинг?</td><td>Очень сильный fit</td><td>Может быть лендинг или платежный модуль</td></tr>
-              <tr><td>Клиент запускает продажи регулярно?</td><td>Сильный B2B-канал</td><td>Разовая продажа, проверять бюджет</td></tr>
-              <tr><td>Нужна регулируемая продажа ценных бумаг?</td><td>Нужен legal-стек</td><td>Можно смотреть текущий продукт</td></tr>
-            </tbody>
-          </table>
-          <div class="callout" style="margin-top:16px">Главный фильтр - клиенту нужна управляемая продажа токена и дальнейшая выдача токенов, а не только маркетинг, KYC, платежи или выпуск токена</div>
+        <div class="chart-card">
+          <h3 class="chart-title">Наблюдаемые ниши</h3>
+          <p class="chart-desc">Ниши отслеживаются, но не расширяют основной фокус продаж</p>
+          <div id="rareTreemap" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="not-target">
+    <section class="section" id="geo">
       <div class="section-header">
         <div>
-          <h2>Что не является прямой ЦА</h2>
-          <p>Эти направления могут быть коммерчески интересны, но относятся к другим продуктам, партнерствам или будущим версиям</p>
+          <h2>География</h2>
+          <p>Для presale важно разделять географию криптоактивности, географию B2B-продаж, регуляторные хабы и карту конкурентных сигналов</p>
         </div>
-        <span class="badge red">Отсечение</span>
       </div>
       <div class="grid grid-2">
-        <div class="chart-card compact">
-          <h3 class="chart-title">Прямая ЦА vs нецелевые запросы</h3>
-          <p class="chart-desc">Условная оценка близости к текущему продукту</p>
-          <div id="targetFit" class="plot compact"></div>
+        <div class="chart-card"><h3 class="chart-title">Спрос по географическому анализу</h3><p class="chart-desc">Где вероятнее появляются токен-команды, капитал, разработчики и запуск токенов</p><div id="demandMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Приоритет B2B-продаж</h3><p class="chart-desc">Где выше шанс платежеспособного B2B-клиента и подготовленного запуска</p><div id="b2bMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Post-sale и regulated-ready потенциал</h3><p class="chart-desc">Где сильнее подходят клейм, вестинг, инвесторский портал и раскрытия</p><div id="postSaleMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Регуляторные ограничения</h3><p class="chart-desc">Чем темнее, тем важнее юридическая проверка до продажи решения</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">География конкурентных сигналов</h3>
+          <p class="chart-desc">Точки показывают страны и регионы, где в анализе конкурентов проявились платформы, поставщики или публичные token sale примеры</p>
+          <div id="competitorCaseMap" class="plot map"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="markets">
+      <div class="section-header">
         <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Запрос</th>
-                <th>Почему не фокус</th>
-                <th>Куда относить</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Только маркетинг токена</strong></td><td>Нет технологической продажи</td><td>Маркетинговое агентство</td></tr>
-              <tr><td><strong>Только выпуск токена</strong></td><td>Нет управляемого токенсейла</td><td>Token factory</td></tr>
-              <tr><td><strong>KYC / AML only</strong></td><td>Нужны проверки без продажи</td><td>Compliance-модуль</td></tr>
-              <tr><td><strong>Криптоплатежи без токенсейла</strong></td><td>Нужны платежи, статусы и возвраты</td><td>Криптопроцессинг</td></tr>
-              <tr><td><strong>Полный launchpad</strong></td><td>Нужны витрина, база участников и много проектов</td><td>Отдельная launchpad-платформа</td></tr>
-              <tr><td><strong>STO / regulated offering</strong></td><td>Нужны лицензии и investor eligibility</td><td>Regulated offering stack</td></tr>
-              <tr><td><strong>Сложный аукцион</strong></td><td>Нужны CCA / LBP / price discovery</td><td>Аукционный модуль</td></tr>
-            </tbody>
-          </table>
+          <h2>Рыночные направления</h2>
+          <p>Рынки не повторяют ICP. Они показывают, из какой рыночной логики возникает спрос на presale-платформу</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Карта рыночных направлений</h3>
+          <p class="chart-desc">Прямые, близкие, модульные, стратегические и смежные рынки</p>
+          <div id="marketTreemap" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Рынок → спрос → продукт</h3>
+          <p class="chart-desc">Как рыночные направления превращаются в продуктовые форматы</p>
+          <div id="marketSankey" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Близость рынка к продукту</h3>
+          <p class="chart-desc">Качественная карта без точных значений</p>
+          <div id="marketQuadrant" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Что усиливает спрос</h3>
+          <p class="chart-desc">Повторяющиеся драйверы в исследовании</p>
+          <div id="marketDrivers" class="plot tall"></div>
         </div>
       </div>
     </section>
   </main>
 
 <script>
-const config = {displayModeBar: false, responsive: true};
+const config = {responsive: true, displayModeBar: false};
+const font = {family: 'Inter, Arial, sans-serif', color: '#111827'};
 const layoutBase = {
-  font: {family: 'Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif', color: '#111827'},
-  paper_bgcolor: 'rgba(0,0,0,0)',
-  plot_bgcolor: 'rgba(0,0,0,0)',
-  margin: {l: 42, r: 20, t: 20, b: 42},
-  hoverlabel: {bgcolor: '#111827', font: {color: '#fff'}},
-  colorway: ['#1f6feb', '#12b76a', '#f79009', '#7a5af8', '#f04438', '#98a2b3']
+  paper_bgcolor: 'white',
+  plot_bgcolor: 'white',
+  font,
+  margin: {l: 42, r: 24, t: 22, b: 48},
+  xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
+  yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
+};
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) { console.warn('Не найден контейнер диаграммы:', divId); return Promise.resolve(); }
+  return _plotlyNewPlot(divId, data, layout, config);
 };
 
-Plotly.newPlot('priorityBar', [{
-  type:'bar', orientation:'h',
-  y:['Token projects перед TGE','Инфраструктурные token projects','Агентства запуска','Post-sale команды','Launchpads / инкубаторы','Мем-токены / community','Gaming / loyalty','DAO / governance','Биржи / кошельки','RWA / private markets','STO / securities'],
-  x:[96,91,89,84,78,66,62,58,54,50,24],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#f04438','#f79009','#f79009','#98a2b3','#98a2b3','#f04438']},
-  text:['P1','P2','P3','P4','P5','P6','P7','P8','Стратегия','Стратегия','Не фокус'],
-  textposition:'outside',
-  hovertemplate:'%{y}<br>Приоритет: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:230,r:42,t:18,b:36}, xaxis:{range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+function hideNumericAxis(axisTitle) {
+  return {title: axisTitle, showticklabels:false, showgrid:false, zeroline:false};
+}
 
-Plotly.newPlot('fitPotential', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [94, 86, 88, 72, 76, 64, 60, 56, 48, 44, 28],
-  y: [96, 91, 87, 86, 76, 66, 62, 58, 54, 50, 24],
-  text: ['Token<br>projects', 'Infra<br>tokens', 'Launch<br>agencies', 'Post-sale<br>portal', 'Launchpads', 'Memecoin<br>community', 'Gaming /<br>loyalty', 'DAO /<br>governance', 'Exchange /<br>wallet', 'RWA / private<br>markets', 'STO<br>only'],
-  textposition: 'top center',
-  marker: {size: [36,34,34,30,31,26,24,23,22,22,18], color: ['#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#f04438','#f79009','#f79009','#98a2b3','#98a2b3','#f04438'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Fit с продуктом: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Fit с текущим продуктом', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
-
-Plotly.newPlot('painBars', [{
-  type:'bar', orientation:'h',
-  y:['Быстрый запуск перед TGE','Доверие покупателей','Клейм и вестинг','Юридические раскрытия','Owner-функции и безопасность','Фазы и лимиты','Повторяемость для агентств','Возвраты / soft cap','Подготовка к листингу','Рефералы без абуза','Multi-project для launchpad','Платежи разными активами'],
-  x:[96,94,92,90,89,86,88,84,82,78,80,74],
-  text:[96,94,92,90,89,86,88,84,82,78,80,74],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#7a5af8','#98a2b3','#f04438','#12b76a','#12b76a','#f79009','#98a2b3','#f79009','#f79009','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:235,r:34,t:20,b:36}, xaxis:{title:'Индекс влияния', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-const segs = ['Token projects','Agencies','Infra tokens','Launchpads','Post-sale','Memecoin','RWA'];
-const reqs = ['Скорость','Trust layer','Клейм / вестинг','KYC / AML','Multi-project','Рефералы','Legal pack','Аудит'];
-const z = [
-  [10,9,10,7,3,7,8,9],
-  [10,8,8,6,7,9,6,7],
-  [8,10,10,9,5,6,10,10],
-  [8,10,9,10,10,7,10,9],
-  [7,8,10,6,2,3,6,7],
-  [10,8,8,5,2,10,5,7],
-  [5,10,8,10,6,3,10,9]
-];
-Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:reqs, y:segs, z:z,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:105,r:20,t:20,b:120}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('packageSankey', [{
-  type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['Token projects','Infra tokens','Agencies','Launchpads','Post-sale teams','Memecoin / community','Exchange / RWA','White-label token sale','Managed sale + trust','Agency presale-kit','Multi-project version','Post-sale portal','Fast community sale','Corporate module'], color:['#eef5ff','#eef5ff','#ecfdf3','#fffaeb','#f4f3ff','#fef3f2','#f7f8fa','#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#f04438','#98a2b3']},
-  link:{source:[0,1,2,3,4,5,6], target:[7,8,9,10,11,12,13], value:[10,8,9,7,8,6,5], color:['rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(18,183,106,.18)','rgba(247,144,9,.18)','rgba(122,90,248,.18)','rgba(240,68,56,.18)','rgba(102,112,133,.18)']}
+Plotly.newPlot('productComposition', [{
+  type:'treemap',
+  labels:['Текущий продукт','Продажа токена','Брендированная страница','WalletConnect','USDT / USDC / ETH','Фазы и лимиты','Post-sale','Клейм','Вестинг','Стейкинг','Награды','Рост комьюнити','Рефералы','Список лидеров','FAQ','Управление','Пауза','Owner-функции','Адрес сбора','Trust layer','Вайтлист','Блэклист','Санкционный режим','Голосование','Snapshot','Сила голоса'],
+  parents:['','Текущий продукт','Продажа токена','Продажа токена','Продажа токена','Продажа токена','Текущий продукт','Post-sale','Post-sale','Post-sale','Post-sale','Текущий продукт','Рост комьюнити','Рост комьюнити','Рост комьюнити','Текущий продукт','Управление','Управление','Управление','Текущий продукт','Trust layer','Trust layer','Trust layer','Текущий продукт','Голосование','Голосование'],
+  values:[0,0,9,8,8,8,0,9,8,7,6,0,7,6,5,0,7,8,6,0,7,6,6,0,5,5],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fff1f1',colors.red,colors.red,colors.red,'#f4f3ff',colors.purple,colors.purple]},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('featureBars', [{
-  type:'bar',
-  x:['Фазы','WalletConnect','USDT/USDC/ETH','Клейм','Вестинг','Стейкинг','Рефералы','Вайтлист','Санкц. режим','FAQ / terms','Аудит / badges','Multi-project','Refund logic'],
-  y:[10,9,9,10,10,8,8,8,7,9,9,7,8],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#7a5af8','#7a5af8','#7a5af8','#f79009','#12b76a','#98a2b3','#98a2b3','#f04438','#f79009','#f79009']},
-  hovertemplate:'%{x}: %{y}/10<extra></extra>'
-}], {...layoutBase, margin:{l:42,r:20,t:20,b:125}, yaxis:{title:'Критичность', range:[0,10]}, xaxis:{tickangle:-35}}, config);
+Plotly.newPlot('researchBoundary', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчики','Управляемый token sale','Post-sale портал','Enterprise / regulated слой','Смежные услуги','Целевой анализ','Модульный анализ','Стратегический анализ','Вне основного фокуса'], color:[colors.gray,colors.blue,colors.green,colors.purple,colors.gray,colors.blue,colors.green,colors.purple,colors.gray]},
+  link:{source:[0,0,0,0,1,2,3,4], target:[1,2,3,4,5,6,7,8], value:[9,7,6,5,9,7,6,5], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.18)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.20)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('leadFunnel', [{
-  type: 'funnel',
-  y: ['Есть токен или токен клиента','Нужна брендированная продажа','Нужны фазы / лимиты / условия','Нужны клейм / вестинг / стейкинг','Есть бюджет и legal readiness','Подходит presale-платформа'],
-  x: [100, 88, 76, 68, 52, 42],
-  textinfo: 'value+percent initial',
-  marker: {color: ['#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#12b76a']},
-  hovertemplate: '%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:30}}, config);
-
-Plotly.newPlot('targetFit', [{
+Plotly.newPlot('productLayers', [{
   type:'bar', orientation:'h',
-  y:['Прямой токенсейл','Post-sale portal','Agency kit','Launchpad platform','RWA / regulated','Auction sale','Marketing only','Token factory','KYC / AML only','Crypto payments'],
-  x:[96,86,88,62,50,44,22,20,18,16],
-  marker:{color:['#1f6feb','#7a5af8','#12b76a','#f79009','#98a2b3','#98a2b3','#f04438','#f04438','#f04438','#f04438']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:160,r:20,t:12,b:34}, xaxis:{range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+  y:['Брендированная продажа','Кошелек и оплата','Фазы и лимиты','Клейм','Вестинг','Стейкинг','Рефералы','Голосование','Риск-контроль','Owner-функции'],
+  x:[96,92,88,90,86,74,70,56,76,84],
+  marker:{color:[colors.blue,colors.blue,colors.blue,colors.green,colors.green,colors.green,colors.amber,colors.purple,colors.red,colors.purple]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:185,r:24,t:20,b:36}, xaxis:hideNumericAxis('роль в продукте'), yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('valueTreemap', [{
+  type:'treemap',
+  labels:['Ценность','Запуск','Быстрый старт','Бренд клиента','Контрактная покупка','Доверие','Условия продажи','Вестинг','Ограничения стран','Операции','Клейм','Стейкинг','Экспорт','Рост','Рефералы','Leaderboard','Комьюнити','Контроль','Пауза','Параметры','Списки'],
+  parents:['','Ценность','Запуск','Запуск','Запуск','Ценность','Доверие','Доверие','Доверие','Ценность','Операции','Операции','Операции','Ценность','Рост','Рост','Рост','Ценность','Контроль','Контроль','Контроль'],
+  values:[0,0,9,8,8,0,8,8,6,0,9,7,6,0,7,6,6,0,7,8,7],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#fff1f1',colors.red,colors.red,colors.red,'#ecfdf3',colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,8,7,8,7,9], theta:['скорость','бренд','рост','post-sale','trust','контроль'], fill:'toself', name:'токен-проект', line:{color:colors.blue}},
+  {type:'scatterpolar', r:[9,9,8,7,6,8], theta:['скорость','бренд','рост','post-sale','trust','контроль'], fill:'toself', name:'агентство', line:{color:colors.green}},
+  {type:'scatterpolar', r:[6,7,5,8,10,9], theta:['скорость','бренд','рост','post-sale','trust','контроль'], fill:'toself', name:'regulated / enterprise', line:{color:colors.purple}}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:40,r:40,t:20,b:20}, showlegend:true}, config);
+
+Plotly.newPlot('segmentSunburst', [{
+  type:'sunburst',
+  labels:['Сегменты','Основной коммерческий фокус','Токен-проекты перед TGE','Инфраструктурные проекты','Агентства запуска','Повторяемая B2B-модель','Площадки запусков','Инкубаторы','Венчурные студии','Модульная продажа','Post-sale команды','Claim + vesting','Стейкинг после продажи','Средний и осторожный фокус','Комьюнити / мем-токены','Игры / consumer','DAO','Стратегические','Биржи / кошельки','RWA / regulated sale','Не прямой фокус','Маркетинг','Token factory','KYC only','Платежи'],
+  parents:['','Сегменты','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','Сегменты','Повторяемая B2B-модель','Повторяемая B2B-модель','Повторяемая B2B-модель','Сегменты','Модульная продажа','Модульная продажа','Модульная продажа','Сегменты','Средний и осторожный фокус','Средний и осторожный фокус','Средний и осторожный фокус','Сегменты','Стратегические','Стратегические','Сегменты','Не прямой фокус','Не прямой фокус','Не прямой фокус','Не прямой фокус'],
+  values:[0,0,10,9,9,0,8,7,7,0,8,8,7,0,6,5,4,0,7,6,0,3,3,3,3],
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]},
+  textinfo:'label',
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('segmentRoles', [{
+  type:'bar', orientation:'h',
+  y:['собственный TGE','инфраструктурный запуск','агентский presale-kit','мультипроектная площадка','post-sale портал','ранний доступ в приложении','regulated sale layer','комьюнити-запуск','игровая экономика'],
+  x:[95,92,88,82,80,74,70,62,58],
+  marker:{color:[colors.green,colors.green,colors.green,colors.blue,colors.purple,colors.purple,colors.red,colors.amber,colors.amber]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:215,r:30,t:20,b:36}, xaxis:hideNumericAxis('роль'), yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('hypothesisSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Страница продажи','WalletConnect','USDT / USDC / ETH','Фазы','Рефералы','Leaderboard','Клейм','Вестинг','Стейкинг','Голосование','Вайтлист / блэклист','Пауза / owner-функции','Токен-проекты','Инфраструктурные проекты','Агентства','Launchpads','Post-sale команды','Комьюнити / мем','Биржи / кошельки','RWA / regulated'], color:[colors.blue,colors.blue,colors.blue,colors.blue,colors.amber,colors.amber,colors.green,colors.green,colors.green,colors.purple,colors.red,colors.purple,colors.green,colors.green,colors.green,colors.blue,colors.purple,colors.amber,colors.purple,colors.red]},
+  link:{source:[0,1,2,3,6,7,11,0,3,6,7,8,9,10,0,4,5,11,0,3,6,7,10,6,7,8,0,4,5,10,0,1,2,6,7,10,0,7,10,11], target:[12,12,12,12,12,12,12,13,13,13,13,13,13,13,14,14,14,14,15,15,15,15,15,16,16,16,17,17,17,17,18,18,18,18,18,18,19,19,19,19], value:[8,7,8,8,8,8,7,7,7,8,8,6,5,5,7,8,7,6,7,8,7,7,8,9,9,7,7,8,8,6,7,6,7,6,6,8,6,7,9,8], color:Array(40).fill('rgba(31,111,235,.13)')}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{
+  type:'treemap',
+  labels:['Функции','Продажа','страница','кошелек','покупка','фазы','Post-sale','клейм','вестинг','стейкинг','награды','Рост','рефералы','список лидеров','FAQ','Риск','санкционный режим','включение / исключение','пауза','Enterprise','KYC / KYB','отчеты','журнал действий','мультипроектность'],
+  parents:['','Функции','Продажа','Продажа','Продажа','Продажа','Функции','Post-sale','Post-sale','Post-sale','Post-sale','Функции','Рост','Рост','Рост','Функции','Риск','Риск','Риск','Функции','Enterprise','Enterprise','Enterprise','Enterprise'],
+  values:[0,0,9,8,8,8,0,9,8,7,6,0,7,6,5,0,7,6,6,0,7,7,6,7],
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,colors.red,'#f4f3ff',colors.purple,colors.purple,colors.purple,colors.purple]},
+  textinfo:'label',
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('presaleMatrix', [{
+  type:'scatter', mode:'markers+text',
+  x:[90,86,82,78,70,62,48,36,30,24,18,12],
+  y:[90,84,80,74,70,64,44,36,30,25,20,16],
+  text:['managed<br>sale','TGE<br>package','claim +<br>vesting','agency<br>kit','multi-project<br>engine','enterprise<br>launch','payment<br>module','KYC<br>only','token<br>factory','marketing<br>only','listing<br>only','STO без<br>legal'],
+  textposition:'middle center',
+  marker:{size:[48,44,44,42,40,40,32,31,30,30,30,30], color:[colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.purple,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray,colors.red], opacity:.16, line:{color:[colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.purple,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray,colors.red], width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase,
+  xaxis:{title:'управляемая продажа токена', range:[0,100], tickvals:[0,50,100], ticktext:['нет','частично','да'], gridcolor:'#eef1f5'},
+  yaxis:{title:'клейм / вестинг / аллокации', range:[0,100], tickvals:[0,50,100], ticktext:['нет','частично','да'], gridcolor:'#eef1f5'},
+  shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]
+}, config);
+
+Plotly.newPlot('presaleFitBars', [
+  {type:'bar', name:'Остается в presale', x:['Покупка токена','Фазы','Аллокации','Клейм','Вестинг','Post-sale'], y:[9,9,8,9,8,8], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'},
+  {type:'bar', name:'Смежный запрос', x:['Маркетинг','Листинг','Token factory','KYC only','Оплата','Аудит'], y:[5,4,4,5,5,5], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}
+], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:100}, yaxis:{title:'связь со сценарием', range:[0,10], tickvals:[0,5,10], ticktext:['низкая','средняя','высокая']}, xaxis:{tickangle:-35}}, config);
+
+Plotly.newPlot('painHeatmap', [{
+  type:'heatmap',
+  x:['скорость','доверие','post-sale','юридический риск','кастомизация','повторяемость','поддержка'],
+  y:['токен-проекты','инфраструктурные','агентства','launchpads','post-sale','комьюнити','enterprise'],
+  z:[[9,8,8,7,7,5,7],[7,9,8,8,7,5,8],[9,6,7,5,9,9,6],[6,9,8,9,8,9,8],[5,7,10,6,6,7,8],[9,8,6,7,6,4,5],[5,10,8,10,8,8,9]],
+  colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]],
+  colorbar:{tickvals:[2,5,8,10], ticktext:['низко','средне','выше','высоко'], title:'сила'},
+  hovertemplate:'%{y}<br>%{x}<extra></extra>'
+}], {...layoutBase, margin:{l:135,r:20,t:20,b:90}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[9,8,8,7,7,8], theta:['сроки','trust','post-sale','legal','интеграция','операции'], fill:'toself', name:'основные ICP', line:{color:colors.blue}},
+  {type:'scatterpolar', r:[9,8,6,6,5,5], theta:['сроки','trust','post-sale','legal','интеграция','операции'], fill:'toself', name:'комьюнити', line:{color:colors.amber}},
+  {type:'scatterpolar', r:[5,10,8,10,9,9], theta:['сроки','trust','post-sale','legal','интеграция','операции'], fill:'toself', name:'enterprise', line:{color:colors.purple}}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
+
+Plotly.newPlot('rareQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[64,58,55,50,46,40,35,30,24],
+  y:[70,66,62,58,54,50,44,40,34],
+  text:['trust<br>infrastructure','research<br>tokens','regional<br>launches','DAO<br>sale','gaming<br>tokens','loyalty<br>tokens','fair<br>launch','investor<br>portal','science<br>projects'],
+  textposition:'top center',
+  marker:{size:[28,27,26,25,24,23,22,21,20], color:[colors.purple,colors.purple,colors.amber,colors.green,colors.amber,colors.amber,colors.gray,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'понятность спроса', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','проверка','выше']}, yaxis:{title:'связь с продуктом', range:[0,100], tickvals:[0,50,100], ticktext:['слабая','средняя','сильная']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('rareTreemap', [{
+  type:'treemap',
+  labels:['Нишевые направления','Дополнительный фокус','технологические токены','идентификация / доверие','regional launches','Быстрый фокус','агентства','комьюнити','мем-токены','Модульная продажа','claim portal','vesting portal','staking portal','Стратегические','RWA','частные рынки','биржевой ранний доступ','Нишевые проверки','DAO','научные проекты','fair launch'],
+  parents:['','Нишевые направления','Дополнительный фокус','Дополнительный фокус','Дополнительный фокус','Нишевые направления','Быстрый фокус','Быстрый фокус','Быстрый фокус','Нишевые направления','Модульная продажа','Модульная продажа','Модульная продажа','Нишевые направления','Стратегические','Стратегические','Стратегические','Нишевые направления','Нишевые проверки','Нишевые проверки','Нишевые проверки'],
+  values:[0,0,8,7,5,0,8,6,5,0,8,8,6,0,6,5,7,0,4,3,4],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#fffaeb',colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title){
+  Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[15,50,85], ticktext:['низко','средне','высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}, hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
+const demandMapData = [{"iso": "USA", "name": "США", "v": 94, "note": "Web3-команды, капитал, зрелые token sale проекты"}, {"iso": "CAN", "name": "Канада", "v": 70, "note": "часть зрелого рынка Web3-команд и капитала"}, {"iso": "GBR", "name": "Великобритания", "v": 86, "note": "финтех, токен-проекты, юридическая инфраструктура"}, {"iso": "DEU", "name": "Германия", "v": 76, "note": "европейский рынок с требованиями к раскрытиям"}, {"iso": "FRA", "name": "Франция", "v": 74, "note": "европейский рынок цифровых активов"}, {"iso": "CHE", "name": "Швейцария", "v": 92, "note": "Crypto Valley, фонды, зрелые Web3-команды"}, {"iso": "LIE", "name": "Лихтенштейн", "v": 84, "note": "цифровые активы и понятная правовая среда"}, {"iso": "ARE", "name": "ОАЭ", "v": 90, "note": "хаб crypto-компаний, агентств и международных структур"}, {"iso": "SGP", "name": "Сингапур", "v": 90, "note": "регулируемый хаб для digital assets и tokenization"}, {"iso": "HKG", "name": "Гонконг", "v": 88, "note": "регулируемый хаб и рынок цифровых активов"}, {"iso": "MYS", "name": "Малайзия", "v": 76, "note": "сигналы по digital token offering и операторам запусков"}, {"iso": "THA", "name": "Таиланд", "v": 74, "note": "сигналы по регулируемым token offering операторам"}, {"iso": "IND", "name": "Индия", "v": 78, "note": "разработчики, агентства, early-stage Web3-команды"}, {"iso": "VNM", "name": "Вьетнам", "v": 66, "note": "команды и криптоактивность, нужна правовая проверка"}, {"iso": "PHL", "name": "Филиппины", "v": 64, "note": "APAC-команды и community-сценарии"}, {"iso": "IDN", "name": "Индонезия", "v": 62, "note": "проверяемый рынок команд и локальных запусков"}, {"iso": "BRA", "name": "Бразилия", "v": 68, "note": "криптоактивность и проверяемый спрос через партнеров"}, {"iso": "NGA", "name": "Нигерия", "v": 64, "note": "высокая криптоактивность, но B2B-платежеспособность нужно проверять"}, {"iso": "ZAF", "name": "ЮАР", "v": 62, "note": "digital assets и проверяемые B2B-сценарии"}, {"iso": "TUR", "name": "Турция", "v": 66, "note": "криптоактивность, но высокий фильтр регулирования"}];
+const b2bMapData = [{"iso": "USA", "name": "США", "v": 96, "note": "стратегический рынок зрелых token sale и enterprise-клиентов"}, {"iso": "GBR", "name": "Великобритания", "v": 88, "note": "B2B-продажи через финтех, фонды, агентства и Web3-команды"}, {"iso": "CHE", "name": "Швейцария", "v": 94, "note": "B2B-хаб для инфраструктурных и регулируемых запусков"}, {"iso": "LIE", "name": "Лихтенштейн", "v": 86, "note": "B2B-хаб цифровых активов"}, {"iso": "ARE", "name": "ОАЭ", "v": 92, "note": "рынок агентств, студий, международных токен-команд"}, {"iso": "SGP", "name": "Сингапур", "v": 90, "note": "регулируемый B2B-хаб"}, {"iso": "HKG", "name": "Гонконг", "v": 88, "note": "регулируемые digital asset компании и tokenization"}, {"iso": "DEU", "name": "Германия", "v": 80, "note": "европейские regulated-ready клиенты"}, {"iso": "FRA", "name": "Франция", "v": 78, "note": "европейские клиенты с требованиями к раскрытиям"}, {"iso": "NLD", "name": "Нидерланды", "v": 74, "note": "европейская цифровая инфраструктура"}, {"iso": "MYS", "name": "Малайзия", "v": 72, "note": "операторы цифровых предложений"}, {"iso": "THA", "name": "Таиланд", "v": 70, "note": "операторы launch / offering продуктов"}, {"iso": "IND", "name": "Индия", "v": 70, "note": "агентства, разработческие студии, подрядчики запуска"}];
+const regMapData = [{"iso": "USA", "name": "США", "v": 86, "note": "сложная квалификация токена и юридическая проверка"}, {"iso": "CAN", "name": "Канада", "v": 72, "note": "требуется проверка ценных бумаг и правил продажи"}, {"iso": "GBR", "name": "Великобритания", "v": 78, "note": "отдельная регуляторная траектория"}, {"iso": "DEU", "name": "Германия", "v": 82, "note": "MiCA, раскрытия, ограничения участников"}, {"iso": "FRA", "name": "Франция", "v": 82, "note": "MiCA и требования к публичным предложениям"}, {"iso": "ITA", "name": "Италия", "v": 80, "note": "MiCA и европейский режим"}, {"iso": "ESP", "name": "Испания", "v": 80, "note": "MiCA и требования к раскрытиям"}, {"iso": "CHE", "name": "Швейцария", "v": 68, "note": "понятнее для подготовленных проектов, но требует legal pack"}, {"iso": "LIE", "name": "Лихтенштейн", "v": 64, "note": "понятная рамка, но без самодеятельного запуска"}, {"iso": "SGP", "name": "Сингапур", "v": 76, "note": "регулируемый хаб с высокой планкой"}, {"iso": "HKG", "name": "Гонконг", "v": 76, "note": "регулируемый хаб цифровых активов"}, {"iso": "ARE", "name": "ОАЭ", "v": 70, "note": "нужна локальная правовая модель"}, {"iso": "CHN", "name": "Китай", "v": 98, "note": "не использовать без отдельной юридической проверки"}, {"iso": "KOR", "name": "Южная Корея", "v": 78, "note": "строгие требования к цифровым активам"}, {"iso": "JPN", "name": "Япония", "v": 76, "note": "высокая регуляторная планка"}, {"iso": "TUR", "name": "Турция", "v": 74, "note": "нужна отдельная проверка статуса token sale"}];
+const postSaleMapData = [{"iso": "USA", "name": "США", "v": 90, "note": "много зрелых проектов и внешних продаж"}, {"iso": "CHE", "name": "Швейцария", "v": 88, "note": "подготовленные проекты с post-sale операциями"}, {"iso": "SGP", "name": "Сингапур", "v": 86, "note": "post-sale для regulated-ready проектов"}, {"iso": "HKG", "name": "Гонконг", "v": 84, "note": "regulated-ready post-sale и investor portal"}, {"iso": "ARE", "name": "ОАЭ", "v": 82, "note": "агентства и международные token ops команды"}, {"iso": "GBR", "name": "Великобритания", "v": 78, "note": "post-sale portal для проектов с юридической структурой"}, {"iso": "DEU", "name": "Германия", "v": 72, "note": "клейм, вестинг и раскрытия для европейских клиентов"}, {"iso": "IND", "name": "Индия", "v": 68, "note": "агентства и технические команды"}, {"iso": "BRA", "name": "Бразилия", "v": 60, "note": "проверяемый рынок через партнеров"}, {"iso": "NGA", "name": "Нигерия", "v": 58, "note": "проверяемый рынок, лучше через локальных партнеров"}];
+drawMap('demandMap', demandMapData, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'спрос');
+drawMap('b2bMap', b2bMapData, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'B2B');
+drawMap('postSaleMap', postSaleMapData, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'post-sale');
+drawMap('restrictionMap', regMapData, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'ограничения');
+
+const competitorCases = [{"name": "CoinList", "loc": "США", "lat": 37.77, "lon": -122.42, "type": "Платформа продаж токенов", "weight": "Высокий"}, {"name": "Coinbase Token Sales", "loc": "США", "lat": 37.4, "lon": -122.08, "type": "Ранний доступ внутри криптоприложения", "weight": "Высокий"}, {"name": "Kraken / token sales", "loc": "США", "lat": 37.79, "lon": -122.4, "type": "Биржа и раскрытия для токенов", "weight": "Высокий"}, {"name": "Republic", "loc": "США", "lat": 40.71, "lon": -74.0, "type": "Регулируемые и частные предложения", "weight": "Высокий"}, {"name": "Tally", "loc": "США", "lat": 38.9, "lon": -77.03, "type": "Платформа token sales / governance", "weight": "Высокий"}, {"name": "Uniswap / Aztec CCA", "loc": "США", "lat": 40.73, "lon": -73.93, "type": "On-chain продажа инфраструктурного проекта", "weight": "Высокий"}, {"name": "Legion", "loc": "Великобритания", "lat": 51.5, "lon": -0.12, "type": "Платформа запуска и аллокаций", "weight": "Высокий"}, {"name": "idOS", "loc": "Европа / Швейцария", "lat": 46.82, "lon": 8.23, "type": "Инфраструктурный token sale и раскрытия", "weight": "Высокий"}, {"name": "DAO Maker", "loc": "Европа", "lat": 50.11, "lon": 8.68, "type": "Площадка запуска и роста проектов", "weight": "Средний"}, {"name": "MoonSale", "loc": "Европа", "lat": 52.52, "lon": 13.4, "type": "Self-service presale", "weight": "Средний"}, {"name": "Onchain", "loc": "Румыния", "lat": 45.94, "lon": 24.97, "type": "Launchpad development", "weight": "Средний"}, {"name": "Maticz", "loc": "Индия", "lat": 13.08, "lon": 80.27, "type": "White-label launchpad development", "weight": "Средний"}, {"name": "Appinop", "loc": "Индия", "lat": 26.91, "lon": 75.79, "type": "ICO / launchpad development", "weight": "Средний"}, {"name": "Oodles", "loc": "Индия", "lat": 28.46, "lon": 77.03, "type": "Presale / launchpad development", "weight": "Средний"}, {"name": "BlockchainX", "loc": "Индия", "lat": 11.02, "lon": 76.96, "type": "Solana launchpad development", "weight": "Средний"}, {"name": "Dappsfirm", "loc": "Индия", "lat": 12.97, "lon": 77.59, "type": "White-label ICO/IDO/IEO/IFO", "weight": "Средний"}, {"name": "Quecko", "loc": "Глобально", "lat": 1.35, "lon": 103.82, "type": "Конструктор площадки запуска", "weight": "Средний"}, {"name": "TokenKickstarter", "loc": "Глобально", "lat": 25.2, "lon": 55.27, "type": "Self-service presale", "weight": "Средний"}, {"name": "PinkSale", "loc": "Глобально", "lat": 14.6, "lon": 120.98, "type": "Self-service token launch", "weight": "Средний"}, {"name": "PresaleWidget", "loc": "Глобально", "lat": 52.37, "lon": 4.9, "type": "Виджет пресейла и кабинет инвестора", "weight": "Средний"}];
+function drawCompetitorCaseMap() {
+  const groups = [
+    {name:'поставщики / self-service', key:'Средний', size:10, color:colors.green},
+    {name:'сильные платформы / публичные продажи', key:'Высокий', size:13, color:colors.blue},
+    {name:'сложные regulated-сигналы', key:'Сложный', size:12, color:colors.red}
+  ];
+  const traces = groups.map(group => {
+    const rows = competitorCases.filter(d => d.weight === group.key);
+    return {
+      type:'scattergeo',
+      mode:'markers',
+      name:group.name,
+      lat:rows.map(d => d.lat),
+      lon:rows.map(d => d.lon),
+      text:rows.map(d => d.name),
+      customdata:rows.map(d => [d.loc, d.type]),
+      marker:{size:group.size, color:group.color, opacity:0.78, line:{color:'#ffffff', width:1.4}},
+      hovertemplate:'<b>%{text}</b><br>География: %{customdata[0]}<br>%{customdata[1]}<extra></extra>'
+    };
+  });
+  Plotly.newPlot('competitorCaseMap', traces, {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h', x:0.02, y:0.02, bgcolor:'rgba(255,255,255,0.72)', bordercolor:'#e8ebef', borderwidth:1, font:{size:11}}}, config);
+}
+drawCompetitorCaseMap();
+
+Plotly.newPlot('marketTreemap', [{
+  type:'treemap',
+  labels:['Рынки','Прямые','управляемые токен-запуски','инфраструктурные token launches','agent presale kits','Близкие','repeatable launch as service','post-sale infrastructure','community launch','Стратегические','early access inside apps','regulated sale technology','RWA / private markets','Смежные','payment layer','KYC only','token factory','marketing / listing'],
+  parents:['','Рынки','Прямые','Прямые','Прямые','Рынки','Близкие','Близкие','Близкие','Рынки','Стратегические','Стратегические','Стратегические','Рынки','Смежные','Смежные','Смежные','Смежные'],
+  values:[0,0,9,9,8,0,8,8,6,0,7,6,6,0,4,3,3,3],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Управляемые запуски','Инфраструктурные проекты','Агентский запуск','Повторяемые запуски','Post-sale','Комьюнити-запуски','Enterprise / regulated','Платежи / KYC / token factory','Managed token sale','Presale-kit','Multi-project engine','Claim + vesting portal','Community launch kit','Enterprise module','Regulated tech layer','Смежные модули'], color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.amber,colors.red,colors.gray,colors.blue,colors.green,colors.green,colors.purple,colors.amber,colors.red,colors.purple,colors.gray]},
+  link:{source:[0,1,2,3,4,5,6,6,7], target:[8,8,9,10,11,12,13,14,15], value:[9,8,8,8,8,6,7,6,4], color:['rgba(31,111,235,.16)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(247,144,9,.16)','rgba(244,67,54,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.20)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[90,86,82,76,74,68,62,54,42,30],
+  y:[90,86,84,82,78,72,66,58,44,30],
+  text:['managed<br>token sale','infrastructure<br>launches','agency<br>launch','multi-project<br>engine','post-sale<br>portal','enterprise<br>launch','regulated<br>sale layer','community<br>launch','payment<br>module','marketing<br>only'],
+  textposition:'top center',
+  marker:{size:[32,30,30,29,28,27,26,25,23,22], color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.purple,colors.red,colors.amber,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'близость к продукту', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, yaxis:{title:'коммерческая значимость', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{
+  type:'bar', orientation:'h',
+  y:['быстрый запуск','управление участниками','доверие','клейм и вестинг','повторяемость','юридическая готовность','интеграция с платформой','комьюнити-рост','отчеты и экспорт'],
+  x:[90,86,88,84,82,78,74,68,72],
+  marker:{color:[colors.blue,colors.blue,colors.red,colors.green,colors.purple,colors.red,colors.purple,colors.amber,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:210,r:25,t:20,b:35}, xaxis:hideNumericAxis('драйвер'), yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
