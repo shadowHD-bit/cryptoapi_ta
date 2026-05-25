@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд анализа ЦА - вайтлейбл криптообменник</title>
+  <title>Анализ ЦА WL криптообменника</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,13 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 460px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -147,10 +149,40 @@
       font-size: 14px;
     }
 
-    .grid { display: grid; gap: 16px; }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .metric-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .metric-title {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .metric-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
 
     .chart-card {
       border: 1px solid var(--border);
@@ -159,8 +191,6 @@
       overflow: hidden;
       min-height: 380px;
     }
-
-    .chart-card.compact { min-height: 230px; }
 
     .chart-title {
       padding: 16px 18px 0;
@@ -175,18 +205,63 @@
       margin: 0;
     }
 
-    .plot { width: 100%; height: 350px; }
-    .plot.tall { height: 470px; }
-    .plot.short { height: 230px; }
-    .plot.mid { height: 380px; }
+    .plot {
+      width: 100%;
+      height: 350px;
+    }
 
+    .plot.tall { height: 470px; }
+    .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
+
+    .note {
+      border: 1px solid #d8e8ff;
+      background: var(--accent-soft);
+      color: #184a90;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .segment-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       background: #fff;
-      min-height: 245px;
     }
 
     .segment-top {
@@ -207,13 +282,7 @@
     .segment-meta {
       color: var(--muted);
       font-size: 12px;
-      margin-bottom: 0;
-    }
-
-    .segment-card p {
-      color: #344054;
-      font-size: 13px;
-      margin: 0 0 12px;
+      margin-bottom: 12px;
     }
 
     .badge {
@@ -227,11 +296,13 @@
     .badge.primary { background: #ecfdf3; color: #027a48; }
     .badge.medium { background: #eff4ff; color: #3538cd; }
     .badge.check { background: #fffaeb; color: #b54708; }
+    .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
     .kv {
       display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 7px 10px;
+      grid-template-columns: 112px 1fr;
+      gap: 8px 12px;
       font-size: 12px;
       margin-top: 10px;
     }
@@ -239,25 +310,27 @@
     .kv .k { color: var(--muted); }
     .kv .v { color: #344054; }
 
-    .mini-meter {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      overflow: hidden;
-      margin: 10px 0 12px;
+      border: 1px solid var(--border);
+      color: #344054;
+      font-size: 12px;
     }
 
-    .mini-meter span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: var(--accent);
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
     }
-
-    .mini-meter.green span { background: var(--green); }
-    .mini-meter.purple span { background: var(--purple); }
-    .mini-meter.amber span { background: var(--amber); }
 
     .footer {
       margin-top: 24px;
@@ -266,11 +339,21 @@
       text-align: center;
     }
 
+
+    .micro-grid { display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .micro-card { padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); min-height: 104px; }
+    .micro-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .micro-value { font-size: 15px; line-height:1.25; font-weight: 750; letter-spacing:-0.02em; }
+    .tiny { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .card-row { display:flex; flex-wrap:wrap; gap:8px; margin-top: 10px; }
+    .compact-section { margin-top: 18px; }
+    @media (max-width: 980px) { .micro-grid { grid-template-columns: 1fr; } }
+
     @media (max-width: 980px) {
       .topbar { flex-direction: column; }
       .nav { justify-content: flex-start; max-width: none; }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .plot, .plot.tall { height: 360px; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
   </style>
@@ -279,228 +362,162 @@
   <main class="page">
     <header class="topbar">
       <div>
-        <h1>Анализ ЦА криптообменника</h1>
-        <p class="subtitle">Дэшборд по итоговой модели B2B-сегментов для вайтлейбл криптообменника</p>
+        <h1>Анализ ЦА WL криптообменника</h1>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории готового брендированного обменного пути: актив, сеть, курс, заявка, реквизиты, статус и история операции</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - внешний обменный путь</span>
-          <span class="pill">B2B</span>
+          <span class="pill accent">B2B</span>
           <span class="pill">Вайтлейбл</span>
-          <span class="pill">No-registration</span>
-          <span class="pill green">3 основных ICP</span>
-          <span class="pill amber">2 смежных слоя</span>
+          <span class="pill">Криптообмен</span>
+          <span class="pill green">ICP</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Отсечение</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#overview">Обзор</a>
-        <a href="#segments">Сегменты</a>
-        <a href="#fit">Соответствие</a>
+        <a href="#scope">Продукт</a>
+        <a href="#result">Итог</a>
+        <a href="#segments">ICP</a>
+        <a href="#fit">Границы</a>
         <a href="#pains">Боли</a>
-        <a href="#formats">Форматы</a>
-        <a href="#sources">Сигналы</a>
+        <a href="#geo">География</a>
+        <a href="#markets">Рынки</a>
+        <a href="#packages">Упаковка</a>
       </nav>
     </header>
 
-    <section class="section" id="overview">
+    <div class="warn standalone-warn">Диаграммы показывают качественную силу сигналов по итогам анализа. Числа используются только как условные веса визуализации, не как рыночная статистика</div>
+
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Обзор модели</h2>
-          <p>Распределение спроса и приоритет сегментов</p>
+          <h2>Продукт и границы</h2>
+          <p>Продукт - обменник под брендом клиента. Не полная биржа, не платежный шлюз и не децентрализованная маршрутизация</p>
         </div>
       </div>
-
-      <div class="grid grid-4" style="margin-bottom:16px">
-        <div class="chart-card compact"><h3 class="chart-title">Основной ICP</h3><div id="indIcp" class="plot short"></div></div>
-        <div class="chart-card compact"><h3 class="chart-title">Смежный фокус</h3><div id="indAdjacent" class="plot short"></div></div>
-        <div class="chart-card compact"><h3 class="chart-title">Проверяемый слой</h3><div id="indCheck" class="plot short"></div></div>
-        <div class="chart-card compact"><h3 class="chart-title">Вне фокуса</h3><div id="indOut" class="plot short"></div></div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Брендированный обменный путь: выбор актива и сети, курс, заявка, реквизиты, статус, история</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>Страницы пар, локализация, комиссия, отчеты, события аналитики, ограничения стран, поддержка операций</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне фокуса</div><p>Полная биржа, платежный шлюз, фиатный вход, мосты, децентрализованный обмен и только проверки рисков</p></div>
       </div>
-
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Распределение найденного спроса</h3>
-          <p class="chart-desc">Что относится к обменнику, а что уходит в смежные продукты</p>
-          <div id="demandSplit" class="plot"></div>
+        <div class="chart-card"><h3 class="chart-title">Состав продукта</h3><p class="chart-desc">Базовый обменный путь и усиливающие слои</p><div id="productComposition" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Границы продукта</h3><p class="chart-desc">Что остается в текущем продукте, а что уходит в смежные решения</p><div id="productBoundary" class="plot tall"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="result">
+      <div class="section-header">
+        <div>
+          <h2>Итоговая модель</h2>
+          <p>Рынок не формирует один спрос на “обменник для всех”. Спрос распадается на несколько сценариев</p>
         </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Коммерческий потенциал и соответствие продукту</p>
-          <div id="priorityBubble" class="plot"></div>
-        </div>
+      </div>
+      <div class="micro-grid">
+        <div class="micro-card"><div class="micro-title">Основной рынок</div><div class="micro-value">Локальный быстрый обмен</div><div class="tiny">бренд, домен, язык</div></div>
+        <div class="micro-card"><div class="micro-title">Коммерческий рынок</div><div class="micro-value">Монетизация крипто-аудитории</div><div class="tiny">медиа, сайты, сообщества</div></div>
+        <div class="micro-card"><div class="micro-title">Сквозной драйвер</div><div class="micro-value">Обмен через USDT / USDC</div><div class="tiny">пары и популярные сети</div></div>
+        <div class="micro-card"><div class="micro-title">Близкий рынок</div><div class="micro-value">Обмен внутри продукта</div><div class="tiny">кошельки, приложения</div></div>
+        <div class="micro-card"><div class="micro-title">Отсечение</div><div class="micro-value">Биржа, платежи, мосты</div><div class="tiny">другие продукты</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Типы спроса</h3><p class="chart-desc">Что ближе к текущему продукту</p><div id="demandTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">От продукта к покупателю</h3><p class="chart-desc">Как функции переходят в ICP-сегменты</p><div id="productToICP" class="plot tall"></div></div>
       </div>
     </section>
 
     <section class="section" id="segments">
       <div class="section-header">
         <div>
-          <h2>Итоговая карта сегментов</h2>
-          <p>Основные, смежные и проверяемые группы</p>
+          <h2>Основные ICP-сегменты</h2>
+          <p>Главный критерий - клиенту нужен собственный обменный путь и готовность отвечать за аудиторию, поддержку и ограничения</p>
         </div>
       </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Иерархия сегментов</h3>
-          <p class="chart-desc">Условная сила сегментов по итогам анализа</p>
-          <div id="segmentTreemap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сила связи с вайтлейбл обменником</h3>
-          <p class="chart-desc">Чем выше значение, тем ближе сегмент к текущему продукту</p>
-          <div id="segmentFitBars" class="plot tall"></div>
-        </div>
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="chart-card"><h3 class="chart-title">Структура ICP</h3><p class="chart-desc">Основной, смежный, проверяемый и стратегический фокус</p><div id="icpSunburst" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Близость сегмента к продукту</h3><p class="chart-desc">Качественная карта без точных метрик</p><div id="icpQuadrant" class="plot tall"></div></div>
       </div>
-
-      <div class="grid grid-3" style="margin-top:16px">
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Региональные операторы</div><div class="segment-meta">Локальный обменник под брендом</div></div>
-            <span class="badge primary">ICP-1</span>
-          </div>
-          <div class="mini-meter"><span style="width:90%"></span></div>
-          <p>Клиенту нужен быстрый запуск локального обменника с языком, доменом, поддержкой и понятной зоной ответственности</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">WL SaaS / self-host</div><div class="k">Функции</div><div class="v">Котировка, QR, история, статусы, 14 сетей</div><div class="k">Роли</div><div class="v">Основатель, операции, CTO, комплаенс</div></div>
-        </div>
-
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Обменные платформы</div><div class="segment-meta">Расширение exchange-контура</div></div>
-            <span class="badge primary">ICP-2</span>
-          </div>
-          <div class="mini-meter"><span style="width:94%"></span></div>
-          <p>Клиент уже работает с обменами и хочет расширить активы, курсы, поставщиков, виджет, API или новый frontend</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">WL / API / self-host</div><div class="k">Функции</div><div class="v">Курсы, лимиты, статусы, история, отчеты</div><div class="k">Роли</div><div class="v">Основатель, продукт, CTO, поддержка</div></div>
-        </div>
-
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Крипто-трафик и медиа</div><div class="segment-meta">Монетизация аудитории</div></div>
-            <span class="badge primary">ICP-3</span>
-          </div>
-          <div class="mini-meter"><span style="width:84%"></span></div>
-          <p>Клиент хочет превратить аудиторию в обменные операции под своим брендом, а не отправлять ее на чужой сайт</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">WL SaaS / домен клиента</div><div class="k">Функции</div><div class="v">Комиссия, отчеты, GA4, SEO, страницы пар</div><div class="k">Роли</div><div class="v">Основатель, рост, SEO, партнерства</div></div>
-        </div>
-
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Кошельки и портфели</div><div class="segment-meta">Встроенный обмен</div></div>
-            <span class="badge medium">Смежный</span>
-          </div>
-          <div class="mini-meter green"><span style="width:72%"></span></div>
-          <p>Спрос на обмен подтвержден кейсами, но таким клиентам чаще нужен API, виджет или embedded exchange внутри кошелька</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">API / widget / embedded</div><div class="k">Функции</div><div class="v">Deep links, статусы, комиссии, отчеты</div><div class="k">Роли</div><div class="v">Продукт, CTO, партнерства</div></div>
-        </div>
-
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Token / TON / Telegram</div><div class="segment-meta">Страница входа в актив</div></div>
-            <span class="badge medium">Точечно</span>
-          </div>
-          <div class="mini-meter purple"><span style="width:66%"></span></div>
-          <p>Обменник нужен как страница токена, страница пары или мобильный путь для сообщества</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">Страница пары / mini app</div><div class="k">Функции</div><div class="v">Social preview, TON / USDT, QR, языки</div><div class="k">Роли</div><div class="v">Founder, community, маркетинг</div></div>
-        </div>
-
-        <div class="segment-card">
-          <div class="segment-top">
-            <div><div class="segment-name">Малые команды</div><div class="segment-meta">MVP-обменник</div></div>
-            <span class="badge check">Проверка</span>
-          </div>
-          <div class="mini-meter amber"><span style="width:55%"></span></div>
-          <p>Команда хочет быстро проверить обменную нишу, но бюджет, поддержка и юридическая готовность нестабильны</p>
-          <div class="kv"><div class="k">Формат</div><div class="v">Легкий SaaS-пакет</div><div class="k">Функции</div><div class="v">Готовый UI, QR, история, языки</div><div class="k">Роли</div><div class="v">Основатель, партнер по трафику</div></div>
-        </div>
+      <div class="grid grid-3">
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Региональные операторы</div><div class="segment-meta">локальный обмен под бренд</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Нужен отдельный обменник под страну, язык, домен и поддержку</p><div class="mini-list"><span>бренд</span><span>домен</span><span>язык</span><span>статусы</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Владельцы трафика</div><div class="segment-meta">монетизация аудитории</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Медиа, сайты и сообщества хотят зарабатывать на обменах</p><div class="mini-list"><span>комиссия</span><span>страницы пар</span><span>отчеты</span><span>аналитика</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Обменные платформы</div><div class="segment-meta">новый бренд или расширение</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Уже понимают курсы, статусы, поставщиков и поддержку операций</p><div class="mini-list"><span>котировка</span><span>сети</span><span>история</span><span>поддержка</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Кошельки и приложения</div><div class="segment-meta">обмен внутри продукта</div></div><span class="badge medium">Смежный</span></div><p class="compact-copy">Чаще нужен встроенный модуль, а не отдельный обменный сайт</p><div class="mini-list"><span>модуль</span><span>виджет</span><span>статусы</span><span>история</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">MVP-команды</div><div class="segment-meta">быстрая проверка ниши</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Дают быстрые пилоты, но требуют проверки бюджета и поддержки</p><div class="mini-list"><span>легкий запуск</span><span>трафик</span><span>пилот</span><span>ограничения</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Токен-сообщества</div><div class="segment-meta">страница токена или пары</div></div><span class="badge check">Точечно</span></div><p class="compact-copy">Нужен простой путь входа в конкретный актив или сеть</p><div class="mini-list"><span>страница пары</span><span>FAQ</span><span>Telegram</span><span>TON</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Регулируемые операторы</div><div class="segment-meta">высокий чек и сложность</div></div><span class="badge purple">Стратегический</span></div><p class="compact-copy">Нужны проверки, ограничения стран, юридические тексты и размещение</p><div class="mini-list"><span>проверки</span><span>размещение</span><span>правила</span><span>исходники</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Не прямой фокус</div><div class="segment-meta">другой продуктовый класс</div></div><span class="badge api">Отсекать</span></div><p class="compact-copy">Полная биржа, платежный шлюз, фиатный вход, мосты, проверки без обменника</p><div class="mini-list"><span>биржа</span><span>платежи</span><span>мосты</span><span>AML-only</span></div></div>
       </div>
     </section>
 
     <section class="section" id="fit">
       <div class="section-header">
         <div>
-          <h2>Соответствие продукту</h2>
-          <p>Отделение вайтлейбл обменника от API, виджета, полной биржи и платежного шлюза</p>
+          <h2>Что остается в фокусе, а что отсекается</h2>
+          <p>Критерий - нужен ли собственный обменный путь под брендом клиента</p>
         </div>
       </div>
-
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Матрица сценариев</h3>
-          <p class="chart-desc">Ось X - нужен ли внешний интерфейс, ось Y - нужна ли операционная зона обмена</p>
-          <div id="productFitMatrix" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Продуктовые контуры</h3>
-          <p class="chart-desc">Куда распределяется найденный спрос</p>
-          <div id="productContours" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Фокус продукта</h3><p class="chart-desc">Интерфейс, бренд и операционный контур</p><div id="fitMatrix" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Запросы на отсечение</h3><p class="chart-desc">Что уводит клиента в другой продукт</p><div id="cutoffBars" class="plot tall"></div></div>
       </div>
     </section>
 
     <section class="section" id="pains">
       <div class="section-header">
         <div>
-          <h2>Карта B2B-болей</h2>
-          <p>Боли покупки, внедрения и эксплуатации</p>
+          <h2>Боли и барьеры покупки</h2>
+          <p>Главная сложность - не сама страница обмена, а ответственность за операцию</p>
         </div>
       </div>
-
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Условная оценка выраженности боли по каждому сегменту</p>
-          <div id="painHeatmap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Ключевые барьеры сделки</h3>
-          <p class="chart-desc">Факторы, которые чаще всего влияют на покупку и запуск</p>
-          <div id="painReasons" class="plot tall"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Боли по сегментам</h3><p class="chart-desc">Сила боли по итогам таблицы и выводов</p><div id="painHeatmap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Почему покупка сложная</h3><p class="chart-desc">Ключевые барьеры внедрения</p><div id="painRadar" class="plot tall"></div></div>
       </div>
     </section>
 
-    <section class="section" id="formats">
+    <section class="section" id="geo">
       <div class="section-header">
         <div>
-          <h2>Форматы решения</h2>
-          <p>Какой формат подходит разным сегментам</p>
+          <h2>География</h2>
+          <p>География спроса и география B2B-продаж не совпадают</p>
         </div>
       </div>
-
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Сегмент → формат поставки</h3>
-          <p class="chart-desc">Основные маршруты продуктовой упаковки</p>
-          <div id="formatSankey" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Функциональный вес</h3>
-          <p class="chart-desc">Какие функции сильнее влияют на соответствие сегментам</p>
-          <div id="featureBars" class="plot tall"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Спрос на простой обмен</h3><p class="chart-desc">Стейблкоины, мобильность, переводы</p><div id="demandMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">B2B-продажи</h3><p class="chart-desc">Платежеспособные клиенты и зрелость рынка</p><div id="salesMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Стейблкоин-обмен</h3><p class="chart-desc">USDT / USDC как сквозной сценарий</p><div id="stableMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Ограничения</h3><p class="chart-desc">Регулирование, санкции, зона ответственности</p><div id="riskMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column:1 / -1"><h3 class="chart-title">География конкурентных сигналов</h3><p class="chart-desc">Точки показывают публичные кейсы и близкие рыночные сигналы</p><div id="caseMap" class="plot map"></div></div>
       </div>
     </section>
 
-    <section class="section" id="sources">
+    <section class="section" id="markets">
       <div class="section-header">
         <div>
-          <h2>Источник сигналов</h2>
-          <p>Какие типы источников повлияли на итоговую модель</p>
+          <h2>Рыночные направления</h2>
+          <p>Рынки не повторяют названия ЦА: они показывают, где возникает спрос</p>
         </div>
       </div>
-
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Типы источников</h3>
-          <p class="chart-desc">Рыночные, конкурентные, регуляторные и пользовательские сигналы</p>
-          <div id="sourceTypes" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сигналы по сегментам</h3>
-          <p class="chart-desc">Условная сила подтверждения по итогам анализа</p>
-          <div id="signalBars" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Карта рынков</h3><p class="chart-desc">Основные, близкие, проверяемые и отсекаемые направления</p><div id="marketTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Рынок → продуктовая упаковка</h3><p class="chart-desc">Как спрос превращается в конкретный пакет</p><div id="marketSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Близость рынков</h3><p class="chart-desc">Качественная карта фокуса продаж</p><div id="marketQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Драйверы спроса</h3><p class="chart-desc">Что чаще всего усиливает интерес к продукту</p><div id="drivers" class="plot tall"></div></div>
       </div>
     </section>
 
+    <section class="section" id="packages">
+      <div class="section-header">
+        <div>
+          <h2>Итоговая упаковка продукта</h2>
+          <p>Нужна не одна презентация, а несколько пакетов под разные сценарии</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Пакеты продаж</h3><p class="chart-desc">Что показывать разным клиентам</p><div id="packageTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Пакет → сегмент</h3><p class="chart-desc">Связь упаковки с ICP</p><div id="packageSankey" class="plot tall"></div></div>
+      </div>
+    </section>
   </main>
 
 <script>
@@ -514,150 +531,174 @@ const layoutBase = {
   xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
   yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
 };
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) { console.warn('Не найден контейнер диаграммы:', divId); return Promise.resolve(); }
+  return _plotlyNewPlot(divId, data, layout, config);
+};
+function qAxis(title){return {title:title, range:[0,100], tickvals:[0,50,100], ticktext:['низко','средне','высоко'], gridcolor:'#eef1f5'};}
+function noNumAxis(){return {showticklabels:false, showgrid:false, zeroline:false};}
 
-function indicator(id, value, label, color) {
-  Plotly.newPlot(id, [{
-    type: 'indicator', mode: 'number', value: value,
-    number: {font: {size: 48, color: color}},
-    title: {text: label, font: {size: 12, color: '#667085'}}
-  }], {...layoutBase, margin: {l: 8, r: 8, t: 20, b: 8}}, config);
-}
-indicator('indIcp', 3, 'основных сегмента', '#1f6feb');
-indicator('indAdjacent', 2, 'средних слоя', '#12b76a');
-indicator('indCheck', 1, 'проверяемый сегмент', '#f79009');
-indicator('indOut', 6, 'направлений отсечения', '#98a2b3');
-
-Plotly.newPlot('demandSplit', [{
-  type: 'pie', hole: 0.62,
-  labels: ['Вайтлейбл обменник', 'Exchange API / embedded', 'Виджет / affiliate', 'Полная биржа', 'Фиат / платежи', 'DEX / bridge', 'AML-only'],
-  values: [32, 20, 14, 10, 11, 8, 5],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}<br>%{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb', '#12b76a', '#f79009', '#98a2b3', '#667085', '#7a5af8', '#f04438'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
-
-Plotly.newPlot('priorityBubble', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [92, 88, 82, 70, 62, 52, 34, 28, 22, 18],
-  y: [90, 94, 84, 72, 66, 55, 36, 30, 24, 18],
-  text: ['Обменные<br>платформы', 'Региональные<br>операторы', 'Крипто-трафик<br>и медиа', 'Кошельки', 'Token / TON<br>сообщества', 'Малые<br>команды', 'Полная<br>биржа', 'Фиат /<br>платежи', 'DEX /<br>bridge', 'AML-only'],
-  textposition: 'top center',
-  marker: {size: [34, 34, 31, 27, 24, 22, 18, 18, 18, 18], color: ['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Соответствие продукту: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Соответствие продукту', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
-
-Plotly.newPlot('segmentTreemap', [{
+Plotly.newPlot('productComposition', [{
   type:'treemap',
-  labels:['Все сегменты','Основной ICP','Региональные операторы','Обменные платформы и агрегаторы','Крипто-трафик и медиа','Средний / смежный','Кошельки и портфельные сервисы','Token / TON / Telegram','Проверяемый','Малые команды с трафиком','Вне фокуса','Полная биржа','Платежи / фиат','DEX / bridge','AML-only'],
-  parents:['','Все сегменты','Основной ICP','Основной ICP','Основной ICP','Все сегменты','Средний / смежный','Средний / смежный','Все сегменты','Проверяемый','Все сегменты','Вне фокуса','Вне фокуса','Вне фокуса','Вне фокуса'],
-  values:[0,0,28,30,24,0,18,14,0,12,0,8,9,7,5],
-  marker:{colors:['#ffffff','#eef5ff','#1f6feb','#1f6feb','#1f6feb','#ecfdf3','#12b76a','#7a5af8','#fffaeb','#f79009','#f7f8fa','#98a2b3','#98a2b3','#98a2b3','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Условная сила: %{value}<extra></extra>'
+  labels:['WL криптообменник','Базовый путь','Выбор актива','Выбор сети','Курс','Заявка','Реквизиты','Статус','История','Усилители','Страницы пар','Локализация','Комиссия','Аналитика','Ограничения','Операционный слой','Возвраты','Ошибки сети','Поддержка','Поставка','Размещение','Исходники интерфейса'],
+  parents:['','WL криптообменник','Базовый путь','Базовый путь','Базовый путь','Базовый путь','Базовый путь','Базовый путь','Базовый путь','WL криптообменник','Усилители','Усилители','Усилители','Усилители','Усилители','WL криптообменник','Операционный слой','Операционный слой','Операционный слой','WL криптообменник','Поставка','Поставка'],
+  values:[0,0,9,9,8,9,8,9,8,0,6,6,5,5,6,0,7,8,8,0,5,5],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple]},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('segmentFitBars', [{
-  type:'bar', orientation:'h',
-  y:['Обменные платформы и агрегаторы','Региональные операторы','Крипто-трафик и медиа','Кошельки и портфельные сервисы','Token / TON / Telegram','Малые команды с трафиком','Full exchange','Fiat / payments','DEX / bridge','AML-only'],
-  x:[94,90,84,72,66,55,36,30,24,18],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:230,r:24,t:20,b:36}, xaxis:{title:'Соответствие продукту', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('productFitMatrix', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [90, 86, 82, 60, 64, 52, 38, 24, 18, 15],
-  y: [88, 92, 80, 72, 64, 52, 70, 30, 22, 14],
-  text: ['Региональный<br>обменник','Обменная<br>платформа','Крипто-медиа','Кошелек<br>embedded','Token / TON<br>страница','Малый<br>MVP','Полная<br>биржа','Платежный<br>шлюз','DEX /<br>bridge','AML-only'],
-  textposition: 'middle center',
-  marker: {size: [42,42,38,35,32,30,28,26,26,24], color: ['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], opacity: 0.18, line: {color: ['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], width: 2}}
-}], {...layoutBase,
-  xaxis: {title: 'Нужен внешний интерфейс', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Нужен обменный контур', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'rect', x0:50, x1:100, y0:50, y1:100, fillcolor:'#eef5ff', opacity:0.45, line:{width:0}},
-    {type:'rect', x0:0, x1:50, y0:0, y1:50, fillcolor:'#f7f8fa', opacity:0.7, line:{width:0}},
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ],
-  annotations: [
-    {x:78, y:98, text:'Прямая зона WL-обменника', showarrow:false, font:{color:'#1f6feb', size:12}},
-    {x:26, y:8, text:'Другой продукт / отсечение', showarrow:false, font:{color:'#667085', size:12}}
-  ]
-}, config);
-
-Plotly.newPlot('productContours', [{
-  type:'bar', orientation:'h',
-  y:['Вайтлейбл обменник','Exchange API / embedded','Виджет / affiliate','Полная биржа','Криптопроцессинг','Fiat on-ramp','DEX / bridge','AML-only'],
-  x:[32,20,14,10,8,7,6,3],
-  marker:{color:['#1f6feb','#12b76a','#f79009','#98a2b3','#667085','#667085','#7a5af8','#f04438']},
-  hovertemplate:'%{y}: %{x}%<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Доля сигналов, %', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-const segments = ['Региональные операторы','Обменные платформы','Крипто-трафик / медиа','Кошельки','Token / TON','Малые команды'];
-const pains = ['Доверие','Курсы / резервы','Статусы','Поддержка','AML / право','Отчеты','Отличие от виджета','Тех. внедрение'];
-const painZ = [
-  [9,9,9,10,10,7,6,7],
-  [7,10,10,8,8,9,5,9],
-  [9,7,7,7,6,9,10,5],
-  [7,8,9,7,7,8,5,10],
-  [8,8,7,6,6,5,7,6],
-  [7,7,7,8,7,5,8,5]
-];
-Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:pains, y:segments, z:painZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:170,r:20,t:20,b:120}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('painReasons', [{
-  type:'bar', orientation:'h',
-  y:['Зависимость от API / резервов','Поддержка и возвраты','Юридическая роль и AML','Доверие к новому бренду','Отличие от виджета','Отчетность и комиссия','Размещение и исходники','Локализация и домены'],
-  x:[94,90,88,82,78,74,64,58],
-  text:[94,90,88,82,78,74,64,58],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#7a5af8','#12b76a','#f79009','#f79009','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:220,r:34,t:20,b:36}, xaxis:{title:'Условный индекс влияния', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('formatSankey', [{
+Plotly.newPlot('productBoundary', [{
   type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['Региональные операторы','Обменные платформы','Крипто-трафик / медиа','Кошельки','Token / TON','Малые команды','WL SaaS','Self-host','Exchange API','Виджет / embedded','Страница токена / пары','MVP-пакет'], color:['#eef5ff','#eef5ff','#eef5ff','#ecfdf3','#f4f3ff','#fffaeb','#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009']},
-  link:{source:[0,0,1,1,2,2,3,3,4,4,5], target:[6,7,7,8,6,9,8,9,10,9,11], value:[8,5,7,6,8,4,7,5,6,3,5], color:['rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(18,183,106,.18)','rgba(31,111,235,.18)','rgba(18,183,106,.18)','rgba(18,183,106,.18)','rgba(18,183,106,.18)','rgba(122,90,248,.18)','rgba(18,183,106,.18)','rgba(247,144,9,.18)']}
+  node:{pad:15, thickness:15, line:{color:'#e8ebef',width:1}, label:['Запрос клиента','Свой обменный путь','Встроенный обмен','Только подключение','Полная биржа','Платежи','Мосты / DEX','Основной продукт','Смежный модуль','Отсекать'], color:[colors.gray,colors.blue,colors.green,colors.gray,colors.red,colors.red,colors.red,colors.blue,colors.amber,colors.gray]},
+  link:{source:[0,0,0,0,0,0,1,2,3,4,5,6], target:[1,2,3,4,5,6,7,8,8,9,9,9], value:[9,7,5,4,4,4,9,7,5,4,4,4], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(152,162,179,.18)','rgba(240,68,56,.16)','rgba(240,68,56,.16)','rgba(240,68,56,.16)','rgba(31,111,235,.18)','rgba(247,144,9,.18)','rgba(247,144,9,.18)','rgba(152,162,179,.22)','rgba(152,162,179,.22)','rgba(152,162,179,.22)']}
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('featureBars', [{
-  type:'bar',
-  x:['Котировка','Статусы','История','QR / копирование','14 сетей','Языки','Отчеты','Комиссия','Self-host','SEO / GA4','Legal / AML'],
-  y:[10,10,9,8,8,7,8,8,6,6,9],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#12b76a','#12b76a','#f79009','#f79009','#98a2b3','#98a2b3','#7a5af8']},
-  hovertemplate:'%{x}: %{y}/10<extra></extra>'
-}], {...layoutBase, margin:{l:42,r:20,t:20,b:120}, yaxis:{title:'Функциональный вес', range:[0,10]}, xaxis:{tickangle:-35}}, config);
+Plotly.newPlot('demandTreemap', [{
+  type:'treemap',
+  labels:['Спрос','Прямой','свой обменник','обменник для трафика','стейблкоин-обмен','Близкий','обмен внутри продукта','страница токена','мобильный обмен','Не прямой','полная биржа','платежный шлюз','фиатный вход','мосты','только проверки'],
+  parents:['','Спрос','Прямой','Прямой','Прямой','Спрос','Близкий','Близкий','Близкий','Спрос','Не прямой','Не прямой','Не прямой','Не прямой','Не прямой'],
+  values:[0,0,10,9,9,0,8,5,5,0,4,4,4,3,2],
+  textinfo:'label',
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('sourceTypes', [{
-  type: 'pie', hole: 0.55,
-  labels: ['API / widget конкуренты','Кейсы внедрения','Регулирование и AML','Отзывы и боли','Рынок и adoption','SEO / аналитика','Смежные продукты'],
-  values: [29, 18, 24, 14, 9, 10, 16],
-  textinfo: 'label+percent',
-  marker: {colors: ['#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#667085','#f04438'], line:{color:'white', width:3}},
-  hovertemplate:'%{label}<br>%{value}<extra></extra>'
-}], {...layoutBase, margin:{l:10,r:10,t:18,b:18}, showlegend:false}, config);
+Plotly.newPlot('productToICP', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:15, thickness:15, line:{color:'#e8ebef',width:1}, label:['Бренд','Домен / язык','Статусы','История','Комиссия','Страницы пар','Встроенный обмен','Ограничения','Региональные операторы','Владельцы трафика','Обменные платформы','Кошельки / приложения','Токен-сообщества','Регулируемые'], color:[colors.blue,colors.blue,colors.amber,colors.amber,colors.green,colors.green,colors.purple,colors.red,colors.blue,colors.green,colors.green,colors.purple,colors.amber,colors.red]},
+  link:{source:[0,1,2,3,7,4,5,2,6,2,3,5,0,1,7], target:[8,8,8,8,8,9,9,9,11,11,10,12,13,13,13], value:[8,7,7,6,5,7,8,5,8,6,6,5,5,4,7], color:Array(15).fill('rgba(31,111,235,.14)')}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('signalBars', [{
+Plotly.newPlot('icpSunburst', [{
+  type:'sunburst',
+  labels:['ICP','Основной','региональные операторы','владельцы трафика','обменные платформы','Смежный','кошельки','криптоприложения','аппаратные кошельки','Проверяемый','MVP-команды','токен-сообщества','Telegram / TON','Стратегический','регулируемые операторы','Не фокус','биржа','платежи','фиат','DEX / мосты'],
+  parents:['','ICP','Основной','Основной','Основной','ICP','Смежный','Смежный','Смежный','ICP','Проверяемый','Проверяемый','Проверяемый','ICP','Стратегический','ICP','Не фокус','Не фокус','Не фокус','Не фокус'],
+  values:[0,0,10,9,9,0,8,7,6,0,5,5,4,0,7,0,4,4,4,3],
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]},
+  textinfo:'label', hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('icpQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[92,88,86,74,64,58,54,68,22,18,16,14],
+  y:[88,84,80,74,55,52,48,72,28,24,22,18],
+  text:['региональные<br>операторы','владельцы<br>трафика','обменные<br>платформы','кошельки /<br>приложения','MVP-<br>команды','токен-<br>сообщества','Telegram /<br>TON','регулируемые<br>операторы','полная<br>биржа','платежный<br>шлюз','фиатный<br>вход','DEX /<br>мосты'],
+  textposition:'top center',
+  marker:{size:[34,32,32,30,26,25,24,30,22,22,22,22], color:[colors.green,colors.green,colors.green,colors.blue,colors.amber,colors.amber,colors.amber,colors.purple,colors.gray,colors.gray,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qAxis('близость к продукту'), yaxis:qAxis('коммерческий потенциал'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('fitMatrix', [{
+  type:'scatter', mode:'markers+text',
+  x:[90,86,82,78,70,62,40,32,24,18,12], y:[88,82,80,76,70,64,45,38,30,24,18],
+  text:['свой<br>обменник','обменник<br>для трафика','стейблкоин<br>обмен','новый<br>бренд','страница<br>пары','встроенный<br>обмен','только<br>виджет','только<br>подключение','платежный<br>шлюз','полная<br>биржа','DEX /<br>мосты'],
+  textposition:'middle center',
+  marker:{size:[48,46,44,42,38,38,32,30,30,30,30], color:[colors.blue,colors.green,colors.green,colors.blue,colors.amber,colors.purple,colors.gray,colors.gray,colors.red,colors.red,colors.red], opacity:.16, line:{color:[colors.blue,colors.green,colors.green,colors.blue,colors.amber,colors.purple,colors.gray,colors.gray,colors.red,colors.red,colors.red], width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qAxis('бренд и контроль пути'), yaxis:qAxis('операционный контур'), shapes:[{type:'rect',x0:55,x1:100,y0:55,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:45,y0:0,y1:45,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]}, config);
+
+Plotly.newPlot('cutoffBars', [{
   type:'bar', orientation:'h',
-  y:['Обменные платформы','Региональные операторы','Крипто-трафик / медиа','Кошельки','Token / TON','Малые команды','Gaming / betting','Privacy / no-KYC','Агентства'],
-  x:[95,88,82,78,62,54,36,32,34],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Сила подтверждения', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+  y:['полная биржа','платежный шлюз','фиатный вход','DEX / мосты','только проверки','только виджет','только подключение'],
+  x:[90,84,78,76,70,58,54],
+  marker:{color:[colors.red,colors.red,colors.red,colors.red,colors.gray,colors.amber,colors.amber]}, hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:170,r:25,t:20,b:35}, xaxis:noNumAxis(), yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painHeatmap', [{
+  type:'heatmap',
+  x:['доверие','статусы','возвраты','ошибки сети','регулирование','поддержка','экономика'],
+  y:['региональные','трафик / медиа','платформы','кошельки','MVP','токены','регулируемые'],
+  z:[[8,8,8,8,7,8,6],[7,6,6,6,5,6,9],[8,9,8,8,7,8,8],[7,8,7,8,6,7,7],[5,5,5,6,4,4,6],[6,5,5,5,4,5,5],[9,9,9,9,10,9,7]],
+  colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]],
+  colorbar:{tickvals:[2,5,8,10], ticktext:['низко','средне','выше','высоко'], title:'сила', thickness:12},
+  hovertemplate:'%{y}<br>%{x}<extra></extra>'
+}], {...layoutBase, margin:{l:130,r:20,t:20,b:80}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[8,9,8,7,6,7], theta:['статусы','ошибки','возвраты','проверки','комиссия','поддержка'], fill:'toself', name:'основные ICP', line:{color:colors.blue}},
+  {type:'scatterpolar', r:[6,6,5,4,8,5], theta:['статусы','ошибки','возвраты','проверки','комиссия','поддержка'], fill:'toself', name:'трафик / MVP', line:{color:colors.amber}},
+  {type:'scatterpolar', r:[9,9,9,10,7,9], theta:['статусы','ошибки','возвраты','проверки','комиссия','поддержка'], fill:'toself', name:'регулируемые', line:{color:colors.purple}}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
+
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title){
+  Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[15,50,85], ticktext:['низко','средне','высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}, hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
+const demandMap = [{iso:'IND',name:'Индия',v:94,note:'массовый криптоспрос'},{iso:'VNM',name:'Вьетнам',v:92,note:'мобильные обменные сценарии'},{iso:'PAK',name:'Пакистан',v:88,note:'переводы и стейблкоины'},{iso:'PHL',name:'Филиппины',v:86,note:'переводы и мобильность'},{iso:'IDN',name:'Индонезия',v:82,note:'развивающийся рынок'},{iso:'NGA',name:'Нигерия',v:90,note:'USDT и переводы'},{iso:'BRA',name:'Бразилия',v:88,note:'стейблкоины и финтех'},{iso:'TUR',name:'Турция',v:84,note:'валютный спрос'},{iso:'ARG',name:'Аргентина',v:82,note:'цифровой доллар'},{iso:'MEX',name:'Мексика',v:78,note:'переводные коридоры'},{iso:'ZAF',name:'ЮАР',v:74,note:'финтех и обмен'}];
+const salesMap = [{iso:'USA',name:'США',v:92,note:'крупные клиенты и приложения'},{iso:'GBR',name:'Великобритания',v:86,note:'финтех и регулирование'},{iso:'DEU',name:'Германия',v:80,note:'рынок ЕС'},{iso:'FRA',name:'Франция',v:76,note:'зрелый рынок'},{iso:'ARE',name:'ОАЭ',v:90,note:'B2B-хаб'},{iso:'SGP',name:'Сингапур',v:88,note:'регулируемый хаб'},{iso:'HKG',name:'Гонконг',v:86,note:'азиатский хаб'},{iso:'KOR',name:'Южная Корея',v:80,note:'кошельки и торговые продукты'},{iso:'JPN',name:'Япония',v:78,note:'зрелый и сложный рынок'},{iso:'CHE',name:'Швейцария',v:82,note:'цифровые активы'}];
+const stableGeo = [{iso:'BRA',name:'Бразилия',v:94,note:'USDT / USDC и обмен'},{iso:'ARG',name:'Аргентина',v:92,note:'цифровой доллар'},{iso:'MEX',name:'Мексика',v:84,note:'переводы'},{iso:'NGA',name:'Нигерия',v:96,note:'USDT-сценарии'},{iso:'TUR',name:'Турция',v:90,note:'стейблкоины'},{iso:'PAK',name:'Пакистан',v:86,note:'переводы и фриланс'},{iso:'PHL',name:'Филиппины',v:84,note:'переводы'},{iso:'ZAF',name:'ЮАР',v:80,note:'финтех'},{iso:'VNM',name:'Вьетнам',v:78,note:'обмен и мобильность'}];
+const riskGeo = [{iso:'CHN',name:'Китай',v:96,note:'ограничения'},{iso:'KWT',name:'Кувейт',v:94,note:'высокий риск'},{iso:'USA',name:'США',v:78,note:'сложная правовая модель'},{iso:'DEU',name:'Германия',v:70,note:'требования ЕС'},{iso:'FRA',name:'Франция',v:70,note:'требования ЕС'},{iso:'GBR',name:'Великобритания',v:68,note:'формирующаяся рамка'},{iso:'KOR',name:'Южная Корея',v:74,note:'строгий рынок'},{iso:'JPN',name:'Япония',v:72,note:'строгий рынок'},{iso:'TUR',name:'Турция',v:70,note:'риски и требования'},{iso:'NGA',name:'Нигерия',v:62,note:'неоднозначная среда'},{iso:'ARE',name:'ОАЭ',v:58,note:'лицензии'},{iso:'SGP',name:'Сингапур',v:60,note:'строгие правила'}];
+drawMap('demandMap', demandMap, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'спрос');
+drawMap('salesMap', salesMap, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'B2B');
+drawMap('stableMap', stableGeo, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'стейблкоины');
+drawMap('riskMap', riskGeo, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'ограничения');
+
+const casePoints = [
+  {client:'NGRAVE', loc:'Бельгия', lat:50.85, lon:4.35, weight:'Высокий', type:'обмен в кошельке'},
+  {client:'Trezor', loc:'Чехия', lat:49.8, lon:15.5, weight:'Высокий', type:'аппаратный кошелек'},
+  {client:'Ballet', loc:'США', lat:39.5, lon:-98.3, weight:'Высокий', type:'companion app'},
+  {client:'CoolWallet', loc:'Тайвань', lat:23.7, lon:121.0, weight:'Высокий', type:'обмен в кошельке'},
+  {client:'D’Cent', loc:'Южная Корея', lat:36.4, lon:127.8, weight:'Высокий', type:'аппаратный кошелек'},
+  {client:'ApeSpace', loc:'Испания', lat:40.4, lon:-3.7, weight:'Средний', type:'криптоприложение'},
+  {client:'TRON DAO / SwapSpace', loc:'глобально', lat:18.2, lon:-66.5, weight:'Средний', type:'экосистема / обмен'},
+  {client:'MyTonWallet', loc:'TON / Telegram', lat:42.7, lon:12.5, weight:'Средний', type:'TON-аудитория'},
+  {client:'Bitcoin.com Wallet', loc:'глобально', lat:1.35, lon:103.8, weight:'Высокий', type:'кошелек'},
+  {client:'Exodus', loc:'глобально', lat:52.5, lon:13.4, weight:'Высокий', type:'кошелек'}
+];
+function drawCaseMap(){
+  const groups = [{key:'Средний', name:'Средний вес', size:10, color:colors.green},{key:'Высокий', name:'Высокий вес', size:13, color:colors.blue}];
+  const traces = groups.map(g => {
+    const rows = casePoints.filter(d => d.weight === g.key);
+    return {type:'scattergeo', mode:'markers', name:g.name, lat:rows.map(d=>d.lat), lon:rows.map(d=>d.lon), text:rows.map(d=>d.client), customdata:rows.map(d=>[d.loc,d.type]), marker:{size:g.size, color:g.color, opacity:.78, line:{color:'#fff',width:1.4}}, hovertemplate:'<b>%{text}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>'};
+  });
+  Plotly.newPlot('caseMap', traces, {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h',x:0.02,y:0.02,bgcolor:'rgba(255,255,255,.72)',bordercolor:'#e8ebef',borderwidth:1,font:{size:11}}}, config);
+}
+drawCaseMap();
+
+Plotly.newPlot('marketTreemap', [{
+  type:'treemap',
+  labels:['Рынки','Основные','локальный быстрый обмен','брендированный путь','монетизация трафика','стейблкоин-обмен','Близкие','обмен внутри продукта','страница токена','mobile / Telegram','Стратегические','регулируемый обмен','размещение у клиента','Отсекать','полная биржа','платежный шлюз','фиат','DEX / мосты'],
+  parents:['','Рынки','Основные','Основные','Основные','Основные','Рынки','Близкие','Близкие','Близкие','Рынки','Стратегические','Стратегические','Рынки','Отсекать','Отсекать','Отсекать','Отсекать'],
+  values:[0,0,10,9,9,8,0,8,5,4,0,7,6,0,4,4,3,3],
+  textinfo:'label',
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:15, thickness:15, line:{color:'#e8ebef',width:1}, label:['локальный спрос','крипто-аудитория','USDT / USDC','кошельки','токены','регулирование','локальный обменник','обменник для трафика','стейблкоин-пакет','встроенный обмен','страница пары','регулируемый пакет'], color:[colors.green,colors.green,colors.purple,colors.blue,colors.amber,colors.red,colors.green,colors.green,colors.purple,colors.blue,colors.amber,colors.red]},
+  link:{source:[0,1,2,3,4,5,2,5], target:[6,7,8,9,10,11,6,9], value:[9,8,8,7,5,7,5,4], color:['rgba(18,183,106,.18)','rgba(18,183,106,.18)','rgba(122,90,248,.18)','rgba(31,111,235,.18)','rgba(247,144,9,.18)','rgba(240,68,56,.18)','rgba(122,90,248,.14)','rgba(240,68,56,.14)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[92,88,84,76,62,58,66,20,18,16,14], y:[88,82,80,76,56,52,70,24,22,20,18],
+  text:['локальный<br>обмен','обменник<br>для трафика','стейблкоин<br>обмен','встроенный<br>обмен','страница<br>токена','mobile /<br>Telegram','регулируемый<br>обмен','полная<br>биржа','платежный<br>шлюз','фиатный<br>вход','DEX /<br>мосты'],
+  textposition:'top center', marker:{size:[34,32,30,30,24,24,30,22,22,22,22], color:[colors.green,colors.green,colors.purple,colors.blue,colors.amber,colors.amber,colors.purple,colors.gray,colors.gray,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}}, hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qAxis('близость к текущему продукту'), yaxis:qAxis('приоритет продаж'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('drivers', [{
+  type:'bar', orientation:'h',
+  y:['свой бренд','локальный язык','USDT / USDC','удержание пользователя','монетизация трафика','статусы операций','возвраты и ошибки','регулирование','страницы пар'],
+  x:[88,82,90,76,84,80,78,70,66],
+  marker:{color:[colors.blue,colors.blue,colors.green,colors.purple,colors.green,colors.amber,colors.amber,colors.red,colors.gray]}, hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:190,r:25,t:20,b:35}, xaxis:noNumAxis(), yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('packageTreemap', [{
+  type:'treemap',
+  labels:['Упаковка','Локальный обменник','бренд / домен','язык','статусы','юридические тексты','Обменник для трафика','страницы пар','комиссия','отчеты','аналитика','Стейблкоин-пакет','USDT / USDC','популярные сети','курс / статус','Встроенный обмен','модуль','виджет','интеграция','Страница токена','пара','FAQ','социальные теги','Регулируемый пакет','ограничения стран','правила возврата','размещение'],
+  parents:['','Упаковка','Локальный обменник','Локальный обменник','Локальный обменник','Локальный обменник','Упаковка','Обменник для трафика','Обменник для трафика','Обменник для трафика','Обменник для трафика','Упаковка','Стейблкоин-пакет','Стейблкоин-пакет','Стейблкоин-пакет','Упаковка','Встроенный обмен','Встроенный обмен','Встроенный обмен','Упаковка','Страница токена','Страница токена','Страница токена','Упаковка','Регулируемый пакет','Регулируемый пакет','Регулируемый пакет'],
+  values:[0,0,7,6,7,5,0,8,7,6,6,0,8,7,7,0,6,6,7,0,5,4,4,0,6,6,5],
+  textinfo:'label', marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fffaeb',colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,colors.red]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('packageSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:15, thickness:15, line:{color:'#e8ebef',width:1}, label:['локальный обменник','обменник для трафика','стейблкоин-пакет','встроенный обмен','страница токена','регулируемый пакет','региональные операторы','владельцы трафика','обменные платформы','кошельки / приложения','токен-сообщества','регулируемые операторы'], color:[colors.green,colors.blue,colors.purple,colors.amber,colors.amber,colors.red,colors.green,colors.blue,colors.green,colors.purple,colors.amber,colors.red]},
+  link:{source:[0,1,2,3,4,5,0,2,3], target:[6,7,6,9,10,11,8,8,8], value:[9,8,7,7,5,7,5,5,4], color:Array(9).fill('rgba(31,111,235,.14)')}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 </script>
 </body>
 </html>
