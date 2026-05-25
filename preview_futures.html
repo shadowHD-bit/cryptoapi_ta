@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд анализа ЦА - DEX Futures</title>
+  <title>Анализ ЦА DEX Futures</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,14 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .pill.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 460px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -171,9 +172,9 @@
     }
 
     .metric-value {
-      font-size: 32px;
+      font-size: 24px;
       font-weight: 750;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.03em;
       margin-bottom: 6px;
     }
 
@@ -211,6 +212,7 @@
 
     .plot.tall { height: 470px; }
     .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
 
     .note {
       border: 1px solid #d8e8ff;
@@ -219,6 +221,40 @@
       border-radius: 18px;
       padding: 16px 18px;
       font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
     }
 
     .segment-card {
@@ -261,7 +297,7 @@
     .badge.medium { background: #eff4ff; color: #3538cd; }
     .badge.check { background: #fffaeb; color: #b54708; }
     .badge.api { background: #fef3f2; color: #b42318; }
-    .badge.pro { background: #f4f3ff; color: #5925dc; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
     .kv {
       display: grid;
@@ -274,32 +310,27 @@
     .kv .k { color: var(--muted); }
     .kv .v { color: #344054; }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      font-size: 13px;
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    th, td {
-      text-align: left;
-      vertical-align: top;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      font-size: 12px;
+      border: 1px solid var(--border);
       color: #344054;
-      font-weight: 700;
+      font-size: 12px;
     }
 
-    tr:last-child td { border-bottom: none; }
-    td { color: #344054; }
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .footer {
       margin-top: 24px;
@@ -312,7 +343,7 @@
       .topbar { flex-direction: column; }
       .nav { justify-content: flex-start; max-width: none; }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .plot, .plot.tall { height: 360px; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
   </style>
@@ -322,69 +353,99 @@
     <header class="topbar">
       <div>
         <h1>Анализ ЦА DEX Futures</h1>
-        <p class="subtitle">Дэшборд по итоговой модели B2B-аудитории для white-label / self-host / source-based платформы бессрочных фьючерсов</p>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории для запуска брендированной площадки бессрочных фьючерсов</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - собственная Perp DEX площадка</span>
-          <span class="pill">B2B</span>
-          <span class="pill">White-label</span>
-          <span class="pill">Self-host</span>
-          <span class="pill green">3 основных ICP</span>
-          <span class="pill amber">Профессиональный LP-сегмент</span>
-          <span class="pill red">Отсечение API-only / Spot / CEX</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">Вайтлейбл</span>
+          <span class="pill">Фьючерсная площадка</span>
+          <span class="pill green">Ликвидность</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Риск</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Обзор</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
-        <a href="#boundaries">DEX Futures vs другое</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#dex-boundary">DEX vs смежное</a>
         <a href="#pains">Боли</a>
-        <a href="#formats">Пакеты</a>
-        <a href="#cases">Кейсы</a>
-        <a href="#rare">Ниши</a>
+        <a href="#rare">Редкие</a>
+        <a href="#geo">География</a>
+        <a href="#markets">Рынки</a>
       </nav>
     </header>
 
-    <section class="section" id="summary">
+    <div class="warn standalone-warn">Диаграммы показывают качественные веса и связи по результатам исследования. Точные количественные параметры не отображаются</div>
+
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Краткий результат</h2>
-          <p>Спрос разделен на запуск собственной фьючерсной площадки, add-on к существующему продукту, экосистемный продукт, профессиональную ликвидность и смежные инфраструктурные контуры</p>
+          <h2>Продукт и границы исследования</h2>
+          <p>Текущий продукт - готовая основа для запуска собственной площадки торговли бессрочными фьючерсами под брендом клиента</p>
         </div>
       </div>
 
-      <div class="grid grid-4">
-        <div class="metric-card">
-          <div class="metric-title">Основной коммерческий фокус</div>
-          <div class="metric-value">3</div>
-          <p class="metric-caption">DeFi / DEX, экосистемы, биржи / кошельки / trading apps</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Средний и профессиональный фокус</div>
-          <div class="metric-value">2</div>
-          <p class="metric-caption">трейдерские сообщества, маркет-мейкеры и LP</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Нишевые и проверяемые сегменты</div>
-          <div class="metric-value">5</div>
-          <p class="metric-caption">DAO, token perps, RWA / FX / stock, реселлеры, no-registration</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Не прямой фокус</div>
-          <div class="metric-value">7</div>
-          <p class="metric-caption">spot DEX, обменник, CEX, liquidity-only, API, data, AML-only</p>
-        </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Торговый веб-терминал, подключение кошелька, маржа, ордера, позиции, ликвидации, залог, история и управление рынками</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>Ликвидность, оракулы, риск-панель, отчеты, админка, сетевой перенос, роли, аудит и юридический пакет</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне фокуса</div><p>Только спотовый обмен, только графики, только ликвидность, только оракулы, брокерская CRM, full CEX и AML-only</p></div>
       </div>
 
-      <div class="grid grid-2" style="margin-top:16px">
+      <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Распределение найденного спроса</h3>
-          <p class="chart-desc">Условная карта типов спроса по документу</p>
-          <div id="demandSplit" class="plot short"></div>
+          <h3 class="chart-title">Состав текущего продукта</h3>
+          <p class="chart-desc">Торговый интерфейс, контрактная логика, риск и ликвидность</p>
+          <div id="productComposition" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Сила связи с DEX Futures и коммерческая привлекательность</p>
-          <div id="priorityBubble" class="plot short"></div>
+          <h3 class="chart-title">Границы исследования</h3>
+          <p class="chart-desc">Что относится к DEX Futures, а что уходит в смежные продукты</p>
+          <div id="researchBoundary" class="plot tall"></div>
+        </div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Роль продуктовых слоев</h3>
+          <p class="chart-desc">Базовая ценность, обязательные слои и усилители продаж</p>
+          <div id="productLayers" class="plot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="value">
+      <div class="section-header">
+        <div>
+          <h2>Результаты ценности для клиента</h2>
+          <p>Главная ценность - запустить собственный фьючерсный рынок без разработки торговой и контрактной логики с нуля</p>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="metric-card">
+          <div class="metric-title">Базовая ценность</div>
+          <div class="metric-value">Запуск рынка</div>
+          <p class="metric-caption">терминал, позиции, ордера, история и залог</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">B2B-ценность</div>
+          <div class="metric-value">Бренд + контроль</div>
+          <p class="metric-caption">своя площадка, свои рынки, свой торговый путь</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Критичный слой</div>
+          <div class="metric-value">Риск + ликвидность</div>
+          <p class="metric-caption">без этого продукт остается интерфейсом, а не рынком</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Карта ценности</h3>
+          <p class="chart-desc">Какие блоки формируют покупаемую ценность</p>
+          <div id="valueTreemap" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Ценность по типу клиента</h3>
+          <p class="chart-desc">Разные клиенты покупают разные слои продукта</p>
+          <div id="valueRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -393,75 +454,72 @@
       <div class="section-header">
         <div>
           <h2>Итоговая модель сегментов</h2>
-          <p>Сегменты сгруппированы по роли DEX Futures в бизнес-модели клиента</p>
+          <p>Сегменты сгруппированы по тому, какую роль DEX Futures играет в продукте клиента</p>
         </div>
       </div>
-
       <div class="grid grid-2" style="margin-bottom:16px">
         <div class="chart-card">
-          <h3 class="chart-title">Сила сегментов по типу</h3>
-          <p class="chart-desc">Иерархия основных, профессиональных, стратегических и проверяемых сегментов</p>
-          <div id="segmentTreemap" class="plot"></div>
+          <h3 class="chart-title">Итоговая структура сегментов</h3>
+          <p class="chart-desc">Основной, стратегический, проверяемый и смежный фокус</p>
+          <div id="segmentSunburst" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Роль DEX Futures в сегменте</h3>
-          <p class="chart-desc">Какую задачу продукт закрывает для клиента</p>
-          <div id="roleBars" class="plot"></div>
+          <h3 class="chart-title">Роль продукта в сегментах</h3>
+          <p class="chart-desc">Площадка, модуль, экосистемный продукт или профессиональный слой</p>
+          <div id="segmentRoles" class="plot tall"></div>
         </div>
       </div>
-
       <div class="grid grid-3">
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">DeFi-команды и DEX-продукты</div><div class="segment-meta">Собственная perp-площадка</div></div><span class="badge primary">ICP-1</span></div>
-          <p>Команды со спотовым DEX или Web3-аудиторией, которым нужно добавить фьючерсы, маржу, ордера и ликвидации</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">DEX Futures Launch</div><div class="k">Фокус</div><div class="v">Терминал, контракты, риск, ликвидность</div><div class="k">Риск</div><div class="v">Аудит, оракулы, LP, keepers</div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">DeFi-команды и DEX</div><div class="segment-meta">Собственная фьючерсная площадка</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Запуск торгового продукта с маржой, ордерами и управлением рынками</p><div class="mini-list"><span>Терминал</span><span>Позиции</span><span>Рынки</span><span>Риск</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Блокчейн-экосистемы</div><div class="segment-meta">Флагманский торговый продукт</div></div><span class="badge primary">Стратегический</span></div><p class="compact-copy">Удержание ликвидности, трейдеров и активности внутри сети</p><div class="mini-list"><span>Перенос сети</span><span>Мосты</span><span>Стимулы</span><span>Оракулы</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Биржи и торговые приложения</div><div class="segment-meta">Фьючерсный раздел</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Добавление некастодиальных фьючерсов к существующему продукту</p><div class="mini-list"><span>UX</span><span>Отчеты</span><span>Графики</span><span>Доступ</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Трейдерские сообщества</div><div class="segment-meta">Комьюнити-площадка</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Монетизация аудитории через торговый продукт и кампании</p><div class="mini-list"><span>Рефералы</span><span>Турниры</span><span>Мобильность</span><span>Поддержка</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Маркет-мейкеры и LP</div><div class="segment-meta">Профессиональная ликвидность</div></div><span class="badge purple">Проф.</span></div><p class="compact-copy">Контроль ликвидности, комиссий, экспозиции и параметров риска</p><div class="mini-list"><span>API</span><span>Лимиты</span><span>Отчеты</span><span>Экспозиция</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Брокеры и финтехи</div><div class="segment-meta">Регулируемые деривативы</div></div><span class="badge purple">Сложный</span></div><p class="compact-copy">Нужны роли, журналы, контроль доступа и юридическая упаковка</p><div class="mini-list"><span>Комплаенс</span><span>Роли</span><span>Отчеты</span><span>Ограничения</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">DAO и token-проекты</div><div class="segment-meta">Нишевые рынки</div></div><span class="badge medium">Нишевый</span></div><p class="compact-copy">Фьючерсы на собственный токен или активы экосистемы</p><div class="mini-list"><span>Новые рынки</span><span>Оракулы</span><span>Лимиты</span><span>Риск</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Интеграторы</div><div class="segment-meta">Канал внедрения</div></div><span class="badge medium">Канал</span></div><p class="compact-copy">Перепродажа, настройка и внедрение для конечного оператора рынка</p><div class="mini-list"><span>Исходники</span><span>Документация</span><span>Развертывание</span><span>Поддержка</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Агрегаторы и data-only</div><div class="segment-meta">Смежный спрос</div></div><span class="badge api">Не основной</span></div><p class="compact-copy">Если нет собственной площадки, запрос ближе к API, данным или маршрутизации</p><div class="mini-list"><span>Данные</span><span>Маршруты</span><span>Оракулы</span><span>AML</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="hypothesis">
+      <div class="section-header">
+        <div>
+          <h2>Результаты гипотезной сегментации</h2>
+          <p>Функции DEX Futures дают разную ценность разным типам B2B-клиентов</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Блокчейн-экосистемы</div><div class="segment-meta">Флагманский DeFi-продукт</div></div><span class="badge primary">ICP-2</span></div>
-          <p>L1 / L2 сети и фонды экосистем, которым нужно удержать трейдеров, ликвидность и активность внутри сети</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">Ecosystem Perps</div><div class="k">Фокус</div><div class="v">Перенос на сеть, стимулы, публичные метрики</div><div class="k">Риск</div><div class="v">Polygon-only, bridges, grants</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Связь функций и сегментов</h3>
+          <p class="chart-desc">Sankey показывает, какие слои продукта усиливают сегменты</p>
+          <div id="hypothesisSankey" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Биржи, кошельки, trading apps</div><div class="segment-meta">Perps add-on</div></div><span class="badge primary">ICP-3</span></div>
-          <p>Продукты с аудиторией и торговым путем, которые хотят добавить некастодиальный futures-раздел</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">Exchange / Wallet Perps Add-on</div><div class="k">Фокус</div><div class="v">UX, отчеты, риск, compliance</div><div class="k">Риск</div><div class="v">Регулирование, support, CEX-ожидания</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Трейдерские сообщества</div><div class="segment-meta">Монетизация аудитории</div></div><span class="badge medium">Средний</span></div>
-          <p>Крипто-медиа, Telegram / Discord сообщества и инфлюенсерские команды с trading-аудиторией</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">Community Perps</div><div class="k">Фокус</div><div class="v">Рефералы, турниры, mobile UX</div><div class="k">Риск</div><div class="v">Нет ликвидности, слабая поддержка</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Маркет-мейкеры и LP</div><div class="segment-meta">Liquidity-owned venue</div></div><span class="badge pro">Проф.</span></div>
-          <p>Профессиональные команды, которые хотят контролировать ликвидность, комиссии, экспозицию и риск-параметры</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">Liquidity-owned Venue</div><div class="k">Фокус</div><div class="v">API, отчеты, хеджирование, риск-панель</div><div class="k">Риск</div><div class="v">Базового web-интерфейса мало</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div><div class="segment-name">Брокеры и CFD</div><div class="segment-meta">Regulated-ready extension</div></div><span class="badge check">Сложный</span></div>
-          <p>Платежеспособный сегмент, но требует KYC, AML, роли, отчеты, back office, CRM и юридическую модель</p>
-          <div class="kv"><div class="k">Пакет</div><div class="v">Regulated-ready Extension</div><div class="k">Фокус</div><div class="v">Market surveillance, SLA, reporting</div><div class="k">Риск</div><div class="v">Длинная продажа и enterprise-требования</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Функциональные слои</h3>
+          <p class="chart-desc">Базовые функции формируют рынок, усилители уточняют продажу</p>
+          <div id="functionLayers" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="boundaries">
+    <section class="section" id="dex-boundary">
       <div class="section-header">
         <div>
-          <h2>DEX Futures vs смежные продукты</h2>
-          <p>Главный фильтр - нужен ли клиенту собственный фьючерсный торговый продукт, а не отдельный слой API, данных, ликвидности или compliance</p>
+          <h2>Что остается в DEX Futures, а что не относится к нему</h2>
+          <p>Критерий - нужен ли клиенту собственный фьючерсный рынок с маржой, ордерами, ликвидациями и управлением риском</p>
         </div>
       </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Матрица соответствия продукту</h3>
-          <p class="chart-desc">Высоко справа - прямой фокус DEX Futures</p>
-          <div id="fitMatrix" class="plot"></div>
+          <h3 class="chart-title">DEX Futures и смежная инфраструктура</h3>
+          <p class="chart-desc">Если нет фьючерсного рынка, это скорее данные, риск, AML, ликвидность или брокерская система</p>
+          <div id="dexMatrix" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Продуктовые контуры спроса</h3>
-          <p class="chart-desc">Условное распределение сигналов по направлениям</p>
-          <div id="productContours" class="plot"></div>
+          <h3 class="chart-title">Критерии попадания в продукт</h3>
+          <p class="chart-desc">По каким признакам сценарий остается в DEX Futures</p>
+          <div id="dexFitBars" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -469,43 +527,20 @@
     <section class="section" id="pains">
       <div class="section-header">
         <div>
-          <h2>Карта B2B-болей</h2>
-          <p>Главные барьеры внедрения DEX Futures - ликвидность, риск, оракулы, аудит, регулирование и операции после запуска</p>
+          <h2>Боли клиентов</h2>
+          <p>Клиент покупает не страницу торговли, а способность запустить работающий рынок</p>
         </div>
       </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Качественная оценка выраженности болей по итогам документа</p>
+          <h3 class="chart-title">Карта болей по сегментам</h3>
+          <p class="chart-desc">Качественная сила болей без точных значений</p>
           <div id="painHeatmap" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Причины сложности покупки</h3>
-          <p class="chart-desc">Что чаще всего повышает сложность сделки и запуска</p>
-          <div id="painReasons" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="formats">
-      <div class="section-header">
-        <div>
-          <h2>Пакеты и форматы решения</h2>
-          <p>Один продукт нужно упаковывать по-разному для разных групп клиентов</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Связь сегментов и пакетов</h3>
-          <p class="chart-desc">Какой формат лучше подходит каждому сегменту</p>
-          <div id="formatSankey" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Критичные продуктовые слои</h3>
-          <p class="chart-desc">Что важно показывать в коммерческой упаковке</p>
-          <div id="featureBars" class="plot tall"></div>
+          <h3 class="chart-title">Причины сложности внедрения</h3>
+          <p class="chart-desc">Главные барьеры покупки и эксплуатации</p>
+          <div id="painRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -513,30 +548,75 @@
     <section class="section" id="rare">
       <div class="section-header">
         <div>
-          <h2>Нишевые и проверяемые направления</h2>
-          <p>Нестандартные направления стоит держать как пилоты, но не ставить выше основного ICP</p>
+          <h2>Нишевые и редкие сегменты</h2>
+          <p>Здесь не повторяются основные ICP. Это наблюдаемые сценарии и будущие направления</p>
         </div>
       </div>
-
-      <div class="note" style="margin-bottom:14px">
-        Коэффициенты на графиках подобраны для визуализации итоговой модели и не являются точными рыночными метриками
-      </div>
-
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Ниши по связи с DEX Futures и сложности</h3>
-          <p class="chart-desc">Чем выше точка - тем выше соответствие продукту, чем правее - тем сложнее запуск</p>
-          <div id="nicheQuadrant" class="plot"></div>
+          <h3 class="chart-title">Редкие направления</h3>
+          <p class="chart-desc">Чем выше и правее - тем ближе к проверяемому сценарию</p>
+          <div id="rareQuadrant" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Редкие сценарии применения</h3>
-          <p class="chart-desc">Направления для проверки, пилотов или отдельной упаковки</p>
-          <div id="rareTreemap" class="plot"></div>
+          <h3 class="chart-title">Наблюдаемые ниши</h3>
+          <p class="chart-desc">Ниши отслеживаются, но не расширяют основной фокус продаж</p>
+          <div id="rareTreemap" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <div class="footer">Дэшборд построен по документу анализа ЦА DEX Futures</div>
+    <section class="section" id="geo">
+      <div class="section-header">
+        <div>
+          <h2>География</h2>
+          <p>Для DEX Futures география состоит из стран спроса, B2B-хабов, регуляторных ограничений и сетевых экосистем</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Спрос по географическому анализу</h3><p class="chart-desc">Трейдерская и DeFi-активность, стейблкоины и фьючерсный интерес</p><div id="demandMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Приоритет B2B-продаж</h3><p class="chart-desc">Платежеспособные клиенты, регулируемые хабы и инфраструктура</p><div id="b2bMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Сетевые экосистемы</h3><p class="chart-desc">Сети, где запуск может быть отдельным коммерческим аргументом</p><div id="networkMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Регуляторные ограничения</h3><p class="chart-desc">Барьеры для розничного доступа, рекламы и деривативов</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Конкуренты по географии и сетям</h3>
+          <p class="chart-desc">Точки показывают страны, регионы и сетевые экосистемы, которые проявились в анализе конкурентов</p>
+          <div id="competitorCaseMap" class="plot map"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="markets">
+      <div class="section-header">
+        <div>
+          <h2>Рыночные направления</h2>
+          <p>Рынки не повторяют ICP. Они показывают, почему возникает спрос на DEX Futures и смежные форматы</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Карта рыночных направлений</h3>
+          <p class="chart-desc">Прямые, близкие, смежные и проверяемые рынки</p>
+          <div id="marketTreemap" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Рынок → спрос → продукт</h3>
+          <p class="chart-desc">Как рыночные направления превращаются в продуктовые упаковки</p>
+          <div id="marketSankey" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Близость рынка к продукту</h3>
+          <p class="chart-desc">Качественная карта без точных значений</p>
+          <div id="marketQuadrant" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Что усиливает спрос</h3>
+          <p class="chart-desc">Повторяющиеся драйверы в исследовании</p>
+          <div id="marketDrivers" class="plot tall"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
 <script>
@@ -550,141 +630,222 @@ const layoutBase = {
   xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
   yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
 };
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
 
-Plotly.newPlot('demandSplit', [{
-  type: 'pie',
-  hole: 0.62,
-  labels: ['Собственная DEX Futures', 'Perps add-on', 'Ecosystem Perps', 'LP / professional', 'Ниши', 'Другой продукт'],
-  values: [30, 21, 18, 12, 9, 10],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}<br>%{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb', '#12b76a', '#7a5af8', '#f79009', '#98a2b3', '#f04438'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) {
+    console.warn('Не найден контейнер диаграммы:', divId);
+    return Promise.resolve();
+  }
+  return _plotlyNewPlot(divId, data, layout, config);
+};
 
-Plotly.newPlot('priorityBubble', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [90, 88, 82, 68, 66, 58, 48, 42, 34, 24],
-  y: [94, 90, 84, 70, 76, 58, 52, 48, 40, 26],
-  text: ['DeFi /<br>DEX', 'L1 / L2<br>ecosystem', 'Биржи /<br>wallets', 'Trading<br>communities', 'LP / MM', 'Брокеры<br>CFD', 'DAO /<br>token', 'RWA / FX<br>perps', 'No-reg<br>venue', 'API-only'],
-  textposition: 'top center',
-  marker: {size: [34, 33, 30, 25, 26, 23, 21, 20, 18, 18], color: ['#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#f79009','#98a2b3','#f79009','#f04438'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Связь с DEX Futures: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Связь с DEX Futures', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
+function noAxisLayout(extra) {
+  return {...layoutBase, ...extra, xaxis: {showticklabels:false, showgrid:false, zeroline:false}, yaxis: {showticklabels:false, showgrid:false, zeroline:false}};
+}
+function qualitativeAxis(title){ return {title:title, tickvals:[0,50,100], ticktext:['Низко','Средне','Высоко'], gridcolor:'#eef1f5', zeroline:false}; }
 
-Plotly.newPlot('segmentTreemap', [{
+Plotly.newPlot('productComposition', [{
   type:'treemap',
-  labels:['Все сегменты','Основной фокус','DeFi / DEX','L1 / L2 экосистемы','Биржи / кошельки / apps','Средний фокус','Trading communities','Крипто-медиа','Профессиональный фокус','Маркет-мейкеры','LP / prop teams','Стратегические ниши','Брокеры / CFD','DAO / token','RWA / FX / stock','Проверяемые','Реселлеры','No-registration','Telegram / mobile'],
-  parents:['','Все сегменты','Основной фокус','Основной фокус','Основной фокус','Все сегменты','Средний фокус','Средний фокус','Все сегменты','Профессиональный фокус','Профессиональный фокус','Все сегменты','Стратегические ниши','Стратегические ниши','Стратегические ниши','Все сегменты','Проверяемые','Проверяемые','Проверяемые'],
-  values:[0,0,28,26,23,0,15,11,0,15,12,0,11,9,8,0,7,6,6],
-  marker:{colors:['#ffffff','#eef5ff','#1f6feb','#1f6feb','#12b76a','#fffaeb','#f79009','#f79009','#f4f3ff','#7a5af8','#7a5af8','#f7f8fa','#98a2b3','#f79009','#98a2b3','#fef3f2','#98a2b3','#f04438','#f79009']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Условная сила: %{value}<extra></extra>'
+  labels:['Текущий продукт','Торговая площадка','Веб-терминал','Подключение кошелька','Позиции и история','Фьючерсная логика','Маржа','Ордера','Ставка финансирования','Риск','Ликвидации','Страховой фонд','Ограничения рынков','Ликвидность','vAMM','Пулы','Комиссии LP','Данные','Оракулы','Графики','Индексы','Поставка','Вайтлейбл','Размещение у клиента','Исходный код'],
+  parents:['','Текущий продукт','Торговая площадка','Торговая площадка','Торговая площадка','Текущий продукт','Фьючерсная логика','Фьючерсная логика','Фьючерсная логика','Текущий продукт','Риск','Риск','Риск','Текущий продукт','Ликвидность','Ликвидность','Ликвидность','Текущий продукт','Данные','Данные','Данные','Текущий продукт','Поставка','Поставка','Поставка'],
+  values:[0,0,9,8,8,0,9,8,7,0,9,8,7,0,8,7,6,0,8,7,7,0,8,6,6],
+  textinfo:'label',
+  marker:{colors:['#ffffff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#fff1f1',colors.red,colors.red,colors.red,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa','#667085','#667085','#667085']},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('roleBars', [{
-  type:'bar', orientation:'h',
-  y:['Собственный рынок perps','Флагманский DeFi-продукт','Фьючерсный раздел','Монетизация аудитории','Контроль ликвидности','Regulated extension','Токеновый рынок'],
-  x:[95,92,84,68,76,58,50],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#f79009']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Условная релевантность', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('researchBoundary', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчики','Собственная DEX Futures-площадка','Фьючерсный модуль','Профессиональная инфраструктура','Смежные запросы','Целевой анализ','Близкий анализ','Модульная продажа','Вне основного фокуса'], color:[colors.gray,colors.blue,colors.green,colors.purple,colors.gray,colors.blue,colors.green,colors.purple,colors.gray]},
+  link:{source:[0,0,0,0,1,2,3,4], target:[1,2,3,4,5,6,7,8], value:[9,8,7,5,9,8,7,5], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.18)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(152,162,179,.20)']},
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('fitMatrix', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [90, 86, 82, 72, 70, 58, 44, 36, 30, 24, 18, 14],
-  y: [92, 90, 84, 72, 78, 58, 46, 38, 30, 24, 18, 14],
-  text: ['DEX<br>Launch', 'Ecosystem<br>Perps', 'Perps<br>Add-on', 'Community<br>Perps', 'LP-owned<br>Venue', 'Broker<br>Extension', 'Token<br>Perps', 'Trading<br>Aggregator', 'Liquidity<br>only', 'Risk / Oracle', 'Spot<br>DEX', 'Full<br>CEX'],
-  textposition: 'middle center',
-  marker: {size: [44,42,40,36,38,34,32,30,28,28,26,26], color: ['#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#f79009','#98a2b3','#f04438','#f04438','#f04438','#f04438'], opacity: 0.18, line: {color: ['#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#f79009','#98a2b3','#f04438','#f04438','#f04438','#f04438'], width: 2}}
+Plotly.newPlot('productLayers', [{
+  type:'bar', orientation:'h',
+  y:['Торговый терминал','Смарт-контракты','Маржа и залог','Ордера','Ликвидации','Страховой фонд','Ликвидность','Оракулы','Админка и отчеты','Юридический пакет'],
+  x:[92,90,88,82,86,78,88,84,70,72],
+  marker:{color:[colors.blue,colors.blue,colors.green,colors.green,colors.red,colors.red,colors.purple,colors.amber,colors.gray,colors.purple]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:165,r:24,t:20,b:36}, xaxis:{showticklabels:false, showgrid:false, zeroline:false}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('valueTreemap', [{
+  type:'treemap',
+  labels:['Ценность','Запуск рынка','Брендированный терминал','Фьючерсная логика','Готовый путь трейдера','Контроль','Рынки','Параметры риска','Комиссии','Устойчивость','Ликвидации','Страховой фонд','Оракулы','Рост','Ликвидность','Сетевой запуск','Торговые кампании','Enterprise','Размещение у клиента','Исходники','Отчеты'],
+  parents:['','Ценность','Запуск рынка','Запуск рынка','Запуск рынка','Ценность','Контроль','Контроль','Контроль','Ценность','Устойчивость','Устойчивость','Устойчивость','Ценность','Рост','Рост','Рост','Ценность','Enterprise','Enterprise','Enterprise'],
+  values:[0,0,9,9,8,0,8,9,7,0,9,8,8,0,8,7,6,0,7,7,7],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#fff1f1',colors.red,colors.red,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,8,8,9,7,7], theta:['Запуск','Бренд','UX','Риск','Комплаенс','Сеть'], fill:'toself', name:'DEX-команды', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[7,7,8,9,9,6], theta:['Запуск','Бренд','UX','Риск','Комплаенс','Сеть'], fill:'toself', name:'регулируемые', line:{color:colors.purple}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,8,7,7,5,9], theta:['Запуск','Бренд','UX','Риск','Комплаенс','Сеть'], fill:'toself', name:'экосистемы', line:{color:colors.green}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:40,r:40,t:20,b:20}, showlegend:true}, config);
+
+Plotly.newPlot('segmentSunburst', [{
+  type:'sunburst',
+  labels:['Сегменты','Основной коммерческий фокус','DeFi-команды и DEX','Биржи и торговые приложения','Блокчейн-экосистемы','Стратегический фокус','Брокеры и финтехи','Маркет-мейкеры и LP','Институциональные команды','Проверяемые','Трейдерские сообщества','Региональные площадки','DAO и token-проекты','Смежный фокус','Интеграторы','Агрегаторы','Data-only / risk-only'],
+  parents:['','Сегменты','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','Сегменты','Стратегический фокус','Стратегический фокус','Стратегический фокус','Сегменты','Проверяемые','Проверяемые','Проверяемые','Сегменты','Смежный фокус','Смежный фокус','Смежный фокус'],
+  values:[0,0,9,8,8,0,7,7,6,0,5,5,4,0,4,3,3],
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray]},
+  textinfo:'label', hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('segmentRoles', [{
+  type:'bar', orientation:'h',
+  y:['собственная площадка','фьючерсный модуль','экосистемный продукт','профессиональная ликвидность','регулируемый контур','комьюнити-запуск','нишевые рынки','партнерский канал','смежный API'],
+  x:[92,86,84,78,76,58,48,42,35],
+  marker:{color:[colors.blue,colors.green,colors.green,colors.purple,colors.purple,colors.amber,colors.amber,colors.gray,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:205,r:30,t:20,b:36}, xaxis:{showticklabels:false, showgrid:false, zeroline:false}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('hypothesisSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1},
+    label:['Терминал','Смарт-контракты','Маржа','Ордера','Ликвидации','Ликвидность','Оракулы','Риск-панель','Админка','Комплаенс','DEX-команды','Экосистемы','Биржи / приложения','Маркет-мейкеры','Брокеры','Комьюнити'],
+    color:[colors.blue,colors.blue,colors.green,colors.green,colors.red,colors.purple,colors.amber,colors.red,colors.gray,colors.purple,colors.green,colors.green,colors.blue,colors.purple,colors.purple,colors.amber]},
+  link:{source:[0,1,2,3,4,5,6,7,0,1,5,6,0,2,3,5,7,8,9,5,7,8,9,0,3,5,6,7,0,3,5], target:[10,10,10,10,10,10,10,10,11,11,11,11,12,12,12,12,12,12,12,13,13,13,14,14,14,14,14,14,15,15,15], value:[8,8,8,7,8,8,7,7,7,7,8,7,7,7,8,8,7,6,6,8,8,6,6,6,6,7,6,7,5,5,5], color:Array(31).fill('rgba(31,111,235,.13)')},
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{
+  type:'treemap',
+  labels:['Функции','Базовый рынок','Терминал','Позиции','История','Контрактная логика','Маржа','Залог','Funding','Ордера','Рыночные','Лимитные','Стоп','Риск','Ликвидации','Страховой фонд','Пауза рынка','Ликвидность','vAMM','Пулы','LP-комиссии','Данные','Оракулы','Графики','Индексы','Поставка','Вайтлейбл','Self-hosted','Full Source'],
+  parents:['','Функции','Базовый рынок','Базовый рынок','Базовый рынок','Функции','Контрактная логика','Контрактная логика','Контрактная логика','Функции','Ордера','Ордера','Ордера','Функции','Риск','Риск','Риск','Функции','Ликвидность','Ликвидность','Ликвидность','Функции','Данные','Данные','Данные','Функции','Поставка','Поставка','Поставка'],
+  values:[0,0,9,8,7,0,9,8,7,0,8,8,7,0,9,8,7,0,8,7,6,0,8,7,7,0,8,7,7],
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fff1f1',colors.red,colors.red,colors.red,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray]},
+  textinfo:'label', hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('dexMatrix', [{
+  type:'scatter', mode:'markers+text',
+  x:[88,82,78,74,68,58,42,36,30,24,18],
+  y:[90,82,76,72,66,60,48,40,34,28,22],
+  text:['DEX Futures<br>Launch','Perps<br>Add-on','Ecosystem<br>Perps','Liquidity<br>Package','Risk<br>Operations','Self-hosted<br>Sandbox','Trading<br>Aggregator','Market<br>Data','Risk-only','AML-only','Spot DEX'],
+  textposition:'middle center',
+  marker:{size:[50,46,44,42,42,38,34,32,30,30,30], color:[colors.blue,colors.green,colors.green,colors.purple,colors.red,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], opacity:.16, line:{color:[colors.blue,colors.green,colors.green,colors.purple,colors.red,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], width:2}},
+  hovertemplate:'%{text}<extra></extra>'
 }], {...layoutBase,
-  xaxis: {title: 'Нужен собственный торговый продукт', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Нужны маржа / риск / ликвидации', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'rect', x0:55, x1:100, y0:55, y1:100, fillcolor:'#eef5ff', opacity:0.45, line:{width:0}},
-    {type:'rect', x0:0, x1:55, y0:0, y1:55, fillcolor:'#f7f8fa', opacity:0.7, line:{width:0}}
-  ],
-  annotations: [
-    {x:78, y:98, text:'DEX Futures', showarrow:false, font:{color:'#1f6feb', size:12}},
-    {x:27, y:8, text:'Смежные продукты', showarrow:false, font:{color:'#667085', size:12}}
-  ]
+  xaxis:{title:'собственный рынок', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'},
+  yaxis:{title:'маржа / ордера / ликвидации', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'},
+  shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]
 }, config);
 
-Plotly.newPlot('productContours', [{
-  type:'bar', orientation:'h',
-  y:['DEX Futures Launch','Perps add-on','Ecosystem Perps','Community Perps','Liquidity-owned venue','Risk / oracle / data','Spot DEX / обменник','Full CEX / broker stack'],
-  x:[24,18,17,10,9,8,7,7],
-  marker:{color:['#1f6feb','#12b76a','#1f6feb','#f79009','#7a5af8','#98a2b3','#f04438','#f04438']},
-  hovertemplate:'%{y}: %{x}%<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:{title:'Доля сигналов, %', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('dexFitBars', [
+  {type:'bar', name:'Остается в DEX Futures', x:['Фьючерсный рынок','Маржа','Ордера','Ликвидации','Залог','Управление рынками'], y:[9,9,9,9,8,8], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'},
+  {type:'bar', name:'Смежный контур', x:['Только данные','Только AML','Только ликвидность','Только графики','Spot DEX','Брокерская CRM'], y:[5,4,5,4,5,4], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}
+], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:120}, yaxis:{title:'Связь со сценарием', range:[0,10], tickvals:[0,5,10], ticktext:['Низкая','Средняя','Высокая']}, xaxis:{tickangle:-35}}, config);
 
-const segments = ['DeFi / DEX','L1 / L2','Биржи / wallets','Trading community','LP / MM','Брокеры / CFD','DAO / token'];
-const pains = ['Ликвидность','Риск-модель','Оракулы','Аудит','Юридика','Операции','API / отчеты','Мультисеть'];
-const painZ = [
-  [10,9,9,10,6,8,6,7],
-  [9,8,9,9,7,8,6,10],
-  [9,9,8,9,10,10,9,8],
-  [10,7,7,7,8,9,5,5],
-  [9,10,8,8,6,8,10,6],
-  [8,9,8,8,10,10,10,6],
-  [10,10,10,8,8,7,5,5]
-];
+const painSegments = ['DEX-команды','экосистемы','биржи','брокеры','LP / MM','комьюнити','регулируемые'];
+const painTypes = ['Ликвидность','Риск','Оракулы','UX','Комплаенс','Операции','Аудит'];
+const painZ = [[9,9,8,7,5,7,8],[8,8,8,6,6,7,8],[8,8,8,9,8,8,8],[7,9,8,8,10,9,9],[10,9,7,6,6,8,7],[8,7,6,8,5,7,5],[8,10,9,8,10,10,9]];
 Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:pains, y:segments, z:painZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:145,r:20,t:20,b:120}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
+  type:'heatmap', x:painTypes, y:painSegments, z:painZ,
+  colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]],
+  showscale:false,
+  hovertemplate:'%{y}<br>%{x}<extra></extra>'
+}], {...layoutBase, margin:{l:125,r:20,t:20,b:90}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('painReasons', [{
-  type:'bar', orientation:'h',
-  y:['Ликвидность и market makers','Риск-модель и bad debt','Оракулы и price integrity','Аудит смарт-контрактов','Регулирование деривативов','Операции после запуска','API / отчеты / админка','Polygon-only / мультисеть','Конкуренция с CEX / клонами'],
-  x:[96,94,92,90,88,84,78,72,70],
-  text:[96,94,92,90,88,84,78,72,70],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#f04438']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:235,r:34,t:20,b:36}, xaxis:{title:'Условный индекс влияния', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[9,9,8,8,8,7], theta:['Ликвидность','Риск','Оракулы','Аудит','Операции','UX'], fill:'toself', name:'DEX / экосистемы', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,10,9,9,10,8], theta:['Ликвидность','Риск','Оракулы','Аудит','Операции','UX'], fill:'toself', name:'regulated', line:{color:colors.purple}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,7,6,5,7,9], theta:['Ликвидность','Риск','Оракулы','Аудит','Операции','UX'], fill:'toself', name:'community', line:{color:colors.amber}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
 
-Plotly.newPlot('formatSankey', [{
-  type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['DeFi / DEX','L1 / L2','Биржи / wallets','Trading community','LP / MM','Брокеры / CFD','Интеграторы','DEX Futures Launch','Ecosystem Perps','Perps Add-on','Community Perps','Liquidity-owned Venue','Regulated-ready','Source / Self-hosted'], color:['#eef5ff','#eef5ff','#eef5ff','#fffaeb','#f4f3ff','#f7f8fa','#f7f8fa','#1f6feb','#1f6feb','#12b76a','#f79009','#7a5af8','#98a2b3','#667085']},
-  link:{source:[0,1,2,3,4,5,6], target:[7,8,9,10,11,12,13], value:[9,9,8,6,6,5,4], color:['rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(18,183,106,.18)','rgba(247,144,9,.18)','rgba(122,90,248,.18)','rgba(102,112,133,.18)','rgba(102,112,133,.18)']}
-}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
-
-Plotly.newPlot('featureBars', [{
-  type:'bar',
-  x:['Ликвидность','Risk engine','Оракулы','Ликвидации','Insurance fund','Ордера','Admin / ops','Аудит','API','Multi-chain','Compliance'],
-  y:[10,10,9,9,8,8,8,9,7,7,7],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#12b76a','#12b76a','#f79009','#7a5af8','#98a2b3','#98a2b3','#f04438']},
-  hovertemplate:'%{x}: %{y}/10<extra></extra>'
-}], {...layoutBase, margin:{l:42,r:20,t:20,b:120}, yaxis:{title:'Критичность', range:[0,10]}, xaxis:{tickangle:-35}}, config);
-
-Plotly.newPlot('nicheQuadrant', [{
+Plotly.newPlot('rareQuadrant', [{
   type:'scatter', mode:'markers+text',
-  x:[62,70,78,84,58,66,55,72,60,76],
-  y:[68,62,54,50,60,56,52,44,46,40],
-  text:['Telegram<br>community','Token<br>perps','RWA / stock<br>perps','Institutional<br>sandbox','DAO<br>market','LP-owned<br>venue','Trading<br>academy','Regional<br>no-reg','Resellers','Prediction /<br>social trading'],
+  x:[68,62,56,50,46,42,36,32,28],
+  y:[72,66,61,58,54,49,43,38,34],
+  text:['LP-owned<br>venue','Stock / FX<br>perps','Token<br>perps','Institutional<br>sandbox','Telegram<br>trading','White-label<br>reseller','Prediction<br>markets','Regional<br>no-KYC','Aggregator<br>layer'],
   textposition:'top center',
-  marker:{size:[26,24,24,24,23,26,20,22,20,20], color:['#f79009','#f79009','#98a2b3','#98a2b3','#f79009','#7a5af8','#98a2b3','#f04438','#98a2b3','#f04438'], opacity:.86, line:{color:'white',width:2}},
-  hovertemplate:'Сложность запуска: %{x}<br>Связь с DEX Futures: %{y}<extra></extra>'
-}], {...layoutBase, xaxis:{title:'Сложность запуска', range:[0,100]}, yaxis:{title:'Связь с DEX Futures', range:[0,100]}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+  marker:{size:[28,27,26,25,24,23,22,22,21], color:[colors.purple,colors.amber,colors.amber,colors.purple,colors.green,colors.gray,colors.red,colors.amber,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'понятность спроса', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','проверка','выше']}, yaxis:{title:'связь с продуктом', range:[0,100], tickvals:[0,50,100], ticktext:['слабая','средняя','сильная']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
 
 Plotly.newPlot('rareTreemap', [{
   type:'treemap',
-  labels:['Ниши','Token perps','Telegram / mobile','LP-owned venue','DAO market','RWA / stock / FX','Institutional sandbox','Resellers','Regional no-registration','Trading academy','Aggregator','Prediction / social trading'],
-  parents:['','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши'],
-  values:[0,18,16,15,13,12,10,8,8,6,6,4],
-  marker:{colors:['#ffffff','#f79009','#f79009','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#f04438','#98a2b3','#98a2b3','#f04438']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Вес проверки: %{value}<extra></extra>'
+  labels:['Нишевые направления','Профессиональные','LP-owned venue','Prop / quant','Institutional sandbox','Новые рынки','Token perps','Stock / FX perps','RWA perps','Комьюнити','Telegram / mobile','Regional no-registration','Trading media','Партнерские','White-label resellers','System integrators','Смежные','Aggregators','Prediction / social'],
+  parents:['','Нишевые направления','Профессиональные','Профессиональные','Профессиональные','Нишевые направления','Новые рынки','Новые рынки','Новые рынки','Нишевые направления','Комьюнити','Комьюнити','Комьюнити','Нишевые направления','Партнерские','Партнерские','Нишевые направления','Смежные','Смежные'],
+  values:[0,0,7,6,6,0,6,6,4,0,5,5,4,0,4,4,0,4,3],
+  textinfo:'label',
+  marker:{colors:['#fff','#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#f7f8fa',colors.gray,colors.gray,'#fff1f1',colors.red,colors.red]},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title){
+  Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[15,50,85], ticktext:['Низко','Средне','Высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}, hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
+const demand = [{iso:'USA',name:'США',v:92,note:'стратегический рынок деривативов и институционального участия'},{iso:'IND',name:'Индия',v:90,note:'массовая крипто- и DeFi-активность'},{iso:'VNM',name:'Вьетнам',v:86,note:'трейдерская и криптоактивность'},{iso:'PAK',name:'Пакистан',v:84,note:'криптоактивность и стейблкоиновый спрос'},{iso:'BRA',name:'Бразилия',v:82,note:'крупный рынок активности и проверяемый спрос'},{iso:'NGA',name:'Нигерия',v:80,note:'активный рынок, но с риск-фильтром'},{iso:'TUR',name:'Турция',v:78,note:'рынок спроса с повышенной регуляторной чувствительностью'},{iso:'UKR',name:'Украина',v:70,note:'высокая активность, но требует проверки B2B-сделок'},{iso:'KOR',name:'Южная Корея',v:74,note:'зрелая торговая активность'},{iso:'JPN',name:'Япония',v:68,note:'зрелый и требовательный рынок'},{iso:'ARE',name:'ОАЭ',v:76,note:'B2B-хаб и рынок инфраструктурных клиентов'},{iso:'SGP',name:'Сингапур',v:72,note:'регулируемый хаб'},{iso:'HKG',name:'Гонконг',v:72,note:'регулируемый хаб'},{iso:'GBR',name:'Великобритания',v:74,note:'зрелый рынок с ограничениями для retail-перпов'},{iso:'DEU',name:'Германия',v:70,note:'Европейский регулируемый рынок'},{iso:'FRA',name:'Франция',v:66,note:'зрелый рынок с жестким режимом по деривативам'}];
+const b2b = [{iso:'USA',name:'США',v:94,note:'биржи, брокеры, фонды, инфраструктурные клиенты'},{iso:'ARE',name:'ОАЭ',v:92,note:'регулируемый хаб для цифровых активов'},{iso:'SGP',name:'Сингапур',v:90,note:'финансовый и regulated hub'},{iso:'HKG',name:'Гонконг',v:88,note:'торговые платформы и лицензированные клиенты'},{iso:'GBR',name:'Великобритания',v:84,note:'стратегический рынок, но с ограничениями retail-доступа'},{iso:'DEU',name:'Германия',v:78,note:'регулируемый европейский рынок'},{iso:'FRA',name:'Франция',v:74,note:'важен комплаенс и маркетинговые ограничения'},{iso:'CAN',name:'Канада',v:72,note:'зрелый рынок инфраструктурных клиентов'},{iso:'KOR',name:'Южная Корея',v:74,note:'зрелая торговая активность'},{iso:'JPN',name:'Япония',v:72,note:'сложный, но стратегический рынок'},{iso:'BRA',name:'Бразилия',v:66,note:'проверяемый рынок B2B и trading-приложений'},{iso:'ZAF',name:'ЮАР',v:64,note:'более зрелая география Африки'}];
+const networks = [{iso:'USA',name:'США / Ethereum ecosystem',v:86,note:'институциональная и экосистемная инфраструктура'},{iso:'IND',name:'Индия / Polygon',v:82,note:'базовая сеть продукта и EVM-направление'},{iso:'SGP',name:'Сингапур / EVM и фонды',v:80,note:'хаб для инфраструктурных партнерств'},{iso:'ARE',name:'ОАЭ / криптохаб',v:78,note:'регулируемый центр цифровых активов'},{iso:'HKG',name:'Гонконг / Asia hub',v:76,note:'регулируемые цифровые активы'},{iso:'CAN',name:'Канада / trading teams',v:72,note:'инфраструктурные и торговые команды'},{iso:'DEU',name:'Германия / EU',v:70,note:'европейские regulated-запуски'},{iso:'BRA',name:'Бразилия / LATAM',v:66,note:'региональный trading-сценарий'},{iso:'NGA',name:'Нигерия / Africa',v:62,note:'рынок спроса и партнерской проверки'},{iso:'JPN',name:'Япония / APAC',v:64,note:'требовательный регулируемый рынок'}];
+const restrictions = [{iso:'GBR',name:'Великобритания',v:92,note:'retail crypto derivatives - высокий барьер'},{iso:'FRA',name:'Франция',v:90,note:'авторизация и ограничения маркетинга'},{iso:'USA',name:'США',v:88,note:'деривативы, collateral, clearing и risk controls'},{iso:'SGP',name:'Сингапур',v:84,note:'деривативы на payment tokens - отдельная правовая зона'},{iso:'HKG',name:'Гонконг',v:82,note:'платформы и маркетинг на инвесторов требуют контроля'},{iso:'ARE',name:'ОАЭ',v:78,note:'VARA / зоны регулирования'},{iso:'TUR',name:'Турция',v:74,note:'спрос высокий, но риск-фильтр обязателен'},{iso:'NGA',name:'Нигерия',v:68,note:'нужна проверка правил и AML'},{iso:'BRA',name:'Бразилия',v:62,note:'нужна проверка деривативной модели'},{iso:'IND',name:'Индия',v:66,note:'B2B-продажа требует локальной юридической проверки'}];
+drawMap('demandMap', demand, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'спрос');
+drawMap('b2bMap', b2b, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'B2B');
+drawMap('networkMap', networks, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'сети');
+drawMap('restrictionMap', restrictions, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'барьер');
+
+const competitorCases = [
+  {label:'Orderly / WOOFi / BTSE', loc:'Глобально / EVM-сети', lat:10, lon:0, type:'торговая инфраструктура', weight:'Высокий', color:colors.blue},
+  {label:'QuickSwap QuickPerps', loc:'Polygon', lat:20, lon:78, type:'DEX на Polygon добавляет фьючерсы', weight:'Высокий', color:colors.blue},
+  {label:'LogX / LogX Pro', loc:'Arbitrum / EVM', lat:39, lon:-98, type:'агрегатор и профессиональный trading-продукт', weight:'Высокий', color:colors.green},
+  {label:'Drift / Pyth', loc:'Solana', lat:37, lon:-122, type:'оракулы для фьючерсного продукта', weight:'Средний', color:colors.purple},
+  {label:'GMX / Chainlink / Chaos', loc:'Arbitrum / Avalanche', lat:45, lon:-75, type:'оракулы, риск и данные', weight:'Средний', color:colors.purple},
+  {label:'Jupiter / Gauntlet', loc:'Solana', lat:1.3, lon:103.8, type:'риск-настройки и устойчивость', weight:'Средний', color:colors.purple},
+  {label:'B2BROKER / Shift / AlphaPoint', loc:'Глобально', lat:51.5, lon:-0.1, type:'ожидания зрелых B2B-клиентов', weight:'Смежный', color:colors.gray},
+  {label:'VARA / regulated signals', loc:'ОАЭ', lat:24.4, lon:54.4, type:'регулируемая упаковка', weight:'Регуляторный', color:colors.red},
+  {label:'EU / regulated signals', loc:'Европа', lat:50.1, lon:9.6, type:'комплаенс и отчетность', weight:'Регуляторный', color:colors.red},
+  {label:'UK / derivatives restrictions', loc:'Великобритания', lat:54.5, lon:-2.5, type:'ограничения retail-доступа', weight:'Ограничение', color:colors.red}
+];
+Plotly.newPlot('competitorCaseMap', [{
+  type:'scattergeo', mode:'markers+text',
+  lat:competitorCases.map(d=>d.lat), lon:competitorCases.map(d=>d.lon), text:competitorCases.map(d=>d.label),
+  customdata:competitorCases.map(d=>[d.loc,d.type,d.weight]),
+  textposition:'top center', textfont:{size:10,color:'#344054'},
+  marker:{size:competitorCases.map(d=>d.weight==='Высокий'?13:d.weight==='Средний'?11:10), color:competitorCases.map(d=>d.color), opacity:.8, line:{color:'#fff',width:1.4}},
+  hovertemplate:'<b>%{text}</b><br>%{customdata[0]}<br>%{customdata[1]}<br>%{customdata[2]}<extra></extra>'
+}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+
+Plotly.newPlot('marketTreemap', [{
+  type:'treemap',
+  labels:['Рынки','Прямые','Ончейн-фьючерсные площадки','Вайтлейбл-запуск','Фьючерсный модуль','Стратегические','Экосистемные перпы','Регулируемые криптодеривативы','Self-hosted песочница','Обязательные слои','Ликвидность и исполнение','Риск-операции','Оракулы и данные','Проверяемые','Комьюнити-трейдинг','Token / synthetic perps','Regional no-registration','Смежные','Агрегаторы','Data-only / risk-only'],
+  parents:['','Рынки','Прямые','Прямые','Прямые','Рынки','Стратегические','Стратегические','Стратегические','Рынки','Обязательные слои','Обязательные слои','Обязательные слои','Рынки','Проверяемые','Проверяемые','Проверяемые','Рынки','Смежные','Смежные'],
+  values:[0,0,9,8,8,0,8,7,6,0,8,8,7,0,5,5,4,0,4,3],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.gray,'#ecfdf3',colors.green,colors.red,colors.amber,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['Ончейн-фьючерсы','Вайтлейбл запуск','Perps add-on','Экосистемы','Ликвидность','Риск','Оракулы','Регулируемые деривативы','DEX Futures Launch','Perps Add-on','Ecosystem Perps','Liquidity Package','Risk Operations','Oracle / Data','Regulated-ready','Community Perps'], color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.red,colors.amber,colors.purple,colors.blue,colors.green,colors.green,colors.purple,colors.red,colors.amber,colors.purple,colors.amber]},
+  link:{source:[0,1,2,3,4,5,6,7,0,2,3,4,5,6,7], target:[8,8,9,10,11,12,13,14,15,15,15,8,8,8,8], value:[8,7,8,8,7,7,7,7,4,4,4,4,4,4,4], color:['rgba(31,111,235,.16)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(240,68,56,.16)','rgba(247,144,9,.16)','rgba(122,90,248,.16)','rgba(247,144,9,.16)','rgba(247,144,9,.16)','rgba(247,144,9,.16)','rgba(31,111,235,.12)','rgba(31,111,235,.12)','rgba(31,111,235,.12)','rgba(31,111,235,.12)']},
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[90,84,80,76,72,68,60,52,42,35,30],
+  y:[88,82,84,78,76,72,58,52,44,38,32],
+  text:['Ончейн<br>фьючерсы','Perps<br>add-on','Ecosystem<br>Perps','Ликвидность','Риск-<br>операции','Regulated<br>ready','Community<br>Perps','Token<br>Perps','Агрегатор','Data-only','AML-only'],
+  textposition:'top center',
+  marker:{size:[32,30,30,28,28,27,24,24,22,21,21], color:[colors.blue,colors.green,colors.green,colors.purple,colors.red,colors.purple,colors.amber,colors.amber,colors.gray,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'близость к продукту', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, yaxis:{title:'коммерческая значимость', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{
+  type:'bar', orientation:'h',
+  y:['Запуск быстрее разработки','Собственный торговый бренд','Ликвидность','Качество исполнения','Риск-модель','Оракулы и данные','Регуляторная упаковка','Сетевой запуск','Профессиональный API'],
+  x:[88,82,90,84,88,82,78,76,70],
+  marker:{color:[colors.blue,colors.blue,colors.purple,colors.green,colors.red,colors.amber,colors.purple,colors.green,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:220,r:25,t:20,b:35}, xaxis:{showticklabels:false, showgrid:false, zeroline:false}, yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
