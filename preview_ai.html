@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд результатов ЦА - AI Call Center</title>
+  <title>Анализ ЦА AI Call Center</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,15 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .pill.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
-    .pill.purple { background: #f4f3ff; color: #5925dc; border-color: #e9d7fe; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 520px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -145,15 +145,18 @@
     .section-header p {
       color: var(--muted);
       margin-bottom: 0;
-      max-width: 900px;
+      max-width: 860px;
       font-size: 14px;
     }
 
-    .grid { display: grid; gap: 16px; }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .metric-card {
       padding: 18px;
@@ -162,9 +165,24 @@
       background: var(--surface);
     }
 
-    .metric-title { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-    .metric-value { font-size: 28px; font-weight: 760; letter-spacing: -0.04em; margin-bottom: 6px; line-height: 1.05; }
-    .metric-caption { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+    .metric-title {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .metric-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
 
     .chart-card {
       border: 1px solid var(--border);
@@ -173,9 +191,6 @@
       overflow: hidden;
       min-height: 380px;
     }
-
-    .chart-card.compact { min-height: 280px; }
-    .chart-card.tall { min-height: 460px; }
 
     .chart-title {
       padding: 16px 18px 0;
@@ -187,189 +202,251 @@
       padding: 4px 18px 0;
       color: var(--muted);
       font-size: 12px;
-      margin-bottom: 0;
+      margin: 0;
     }
 
-    .plot { width: 100%; height: 330px; }
-    .plot.compact { height: 240px; }
-    .plot.tall { height: 410px; }
+    .plot {
+      width: 100%;
+      height: 350px;
+    }
+
+    .plot.tall { height: 470px; }
+    .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
+
+    .note {
+      border: 1px solid #d8e8ff;
+      background: var(--accent-soft);
+      color: #184a90;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
+    }
 
     .segment-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       background: #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 190px;
     }
 
     .segment-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .segment-name { font-size: 15px; font-weight: 750; line-height: 1.25; }
-    .segment-desc { font-size: 12px; color: var(--muted); margin-bottom: 0; }
-    .segment-meta { display: grid; gap: 6px; margin-top: auto; }
-    .segment-meta div { font-size: 12px; color: #344054; }
-    .segment-meta strong { color: #111827; }
+    .segment-name {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .segment-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 8px;
+      padding: 6px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 650;
       white-space: nowrap;
-      background: var(--surface-soft);
-      color: var(--muted);
-      border: 1px solid var(--border);
     }
 
-    .badge.blue { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
-    .badge.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
-    .badge.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
-    .badge.red { background: #fef3f2; color: #b42318; border-color: #fee4e2; }
-    .badge.purple { background: #f4f3ff; color: #5925dc; border-color: #e9d7fe; }
+    .badge.primary { background: #ecfdf3; color: #027a48; }
+    .badge.medium { background: #eff4ff; color: #3538cd; }
+    .badge.check { background: #fffaeb; color: #b54708; }
+    .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      border-spacing: 0;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-soft);
-      font-size: 12px;
-      color: #344054;
-      font-weight: 750;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-    td { color: #344054; }
-
-    .flow-grid {
+    .kv {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: 112px 1fr;
+      gap: 8px 12px;
+      font-size: 12px;
+      margin-top: 10px;
     }
 
-    .flow-step {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+    .kv .k { color: var(--muted); }
+    .kv .v { color: #344054; }
+
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
       background: var(--surface-soft);
-      min-height: 108px;
-    }
-
-    .flow-step strong { display: block; font-size: 13px; margin-bottom: 6px; }
-    .flow-step span { color: var(--muted); font-size: 12px; display: block; }
-
-    .callout {
-      border: 1px solid #d8e8ff;
-      background: #f8fbff;
+      border: 1px solid var(--border);
       color: #344054;
-      border-radius: var(--radius);
-      padding: 16px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    @media (max-width: 1100px) {
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .footer {
+      margin-top: 24px;
+      color: var(--muted-2);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
       .topbar { flex-direction: column; }
-      .nav { justify-content: flex-start; max-width: 100%; }
-      .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { justify-content: flex-start; max-width: none; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
-
-    @media (max-width: 640px) {
-      .page { padding: 16px; }
-      .topbar, .section { padding: 18px; border-radius: 20px; }
-      h1 { font-size: 28px; }
-      .flow-grid { grid-template-columns: 1fr; }
-      table { display: block; overflow-x: auto; white-space: nowrap; }
-    }
+  
   </style>
 </head>
 <body>
   <main class="page">
-    <section class="topbar">
+    <header class="topbar">
       <div>
-        <h1>Дэшборд результатов ЦА<br>AI Call Center</h1>
-        <p class="subtitle">Итоговая модель по документу: кому продавать white-label платформу голосовых ИИ-кампаний, какие сегменты являются прямой ЦА, где нужны вертикальные упаковки, а какие запросы нужно отсекать</p>
+        <h1>Анализ ЦА AI Call Center</h1>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории white-label платформы для голосовых ИИ-звонков, кампаний, записей, транскрипций и CRM-результата</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - управляемые ИИ-звонки</span>
-          <span class="pill green">P1 - агентства и VoIP / MSP</span>
-          <span class="pill purple">Сильная связка - звонок → итог → CRM</span>
-          <span class="pill red">Enterprise CX - только после доработок</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">White-label</span>
+          <span class="pill">Голосовой ИИ</span>
+          <span class="pill green">Сегменты</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Ограничения звонков</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Структура</a>
-        <a href="#model">Модель ЦА</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#boundary">AI Call Center vs смежное</a>
         <a href="#pains">Боли</a>
-        <a href="#qualification">Квалификация</a>
-        <a href="#not-target">Не ЦА</a>
+        <a href="#rare">Редкие</a>
+        <a href="#geo">География</a>
+        <a href="#markets">Рынки</a>
       </nav>
-    </section>
+    </header>
 
-    <section class="section" id="summary">
+    <div class="warn standalone-warn">Диаграммы отражают качественные уровни и связи по результатам исследования. Числа в расчетах используются только для построения визуализаций и не выводятся как рыночные метрики</div>
+
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Структура итоговой модели</h2>
-          <p>Дэшборд показывает распределение ЦА по приоритетам и типам сценариев: основной фокус, вертикальные упаковки, стратегические сегменты, осторожные ниши и нецелевые запросы</p>
+          <h2>Продукт и границы исследования</h2>
+          <p>Текущий продукт - B2B-платформа для запуска голосовых ИИ-кампаний: база контактов, агент, сценарий, звонок, запись, транскрипция, итог и действие в CRM</p>
         </div>
-        <span class="badge blue">Итоговая модель</span>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Управляемый ИИ-звонок с кампанией, агентом, записью, транскрипцией, итогом и CRM-результатом</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>White-label, клиентские кабинеты, роли, лимиты, телефония, отчеты, интеграции, compliance-слой</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне базового фокуса</div><p>Только телефония, только чат-бот, только аналитика звонков, полная CCaaS-платформа без ИИ-кампаний</p></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Состав текущего продукта</h3>
+          <p class="chart-desc">Кампании, агент, звонок, данные разговора, CRM и модель поставки</p>
+          <div id="productComposition" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Границы исследования</h3>
+          <p class="chart-desc">Что остается AI Call Center, а что относится к смежным рынкам</p>
+          <div id="researchBoundary" class="plot tall"></div>
+        </div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Роль продуктовых слоев</h3>
+          <p class="chart-desc">Базовая ценность - управляемый голосовой процесс с измеримым результатом</p>
+          <div id="productLayers" class="plot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="value">
+      <div class="section-header">
+        <div>
+          <h2>Результаты ценности для клиента</h2>
+          <p>Клиент покупает не “говорящего бота”, а повторяемый звонковый процесс: запуск, контроль, доказуемый результат и интеграцию в рабочую систему</p>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="metric-card">
+          <div class="metric-title">Базовая ценность</div>
+          <div class="metric-value">ИИ-звонок</div>
+          <p class="metric-caption">кампания, агент, сценарий, звонок, итог</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">B2B-ценность</div>
+          <div class="metric-value">Бренд + контроль</div>
+          <p class="metric-caption">white-label, кабинеты, роли, лимиты, исходники</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Операционная ценность</div>
+          <div class="metric-value">Данные звонка</div>
+          <p class="metric-caption">запись, транскрипция, итог, QA, отчетность</p>
+        </div>
       </div>
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Распределение сегментов по роли</h3>
-          <p class="chart-desc">Какие группы входят в итоговую модель и насколько они близки к текущему продукту</p>
-          <div id="segmentMix" class="plot"></div>
+          <h3 class="chart-title">Карта ценности</h3>
+          <p class="chart-desc">Какие блоки формируют ценность для B2B-клиента</p>
+          <div id="valueTreemap" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Типы спроса вокруг продукта</h3>
-          <p class="chart-desc">Что остается прямой ЦА, а что уходит в смежные продуктовые контуры</p>
-          <div id="demandTypes" class="plot"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="model">
-      <div class="section-header">
-        <div>
-          <h2>Итоговая модель ЦА</h2>
-          <p>Стартовый фокус - агентства, VoIP / MSP, BPO и outbound sales. Enterprise CX подтвержден спросом, но требует отдельного уровня продукта</p>
-        </div>
-        <span class="badge blue">Результаты</span>
-      </div>
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Чем выше значение, тем ближе сегмент к текущей конфигурации продукта</p>
-          <div id="priorityBar" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Fit vs коммерческий потенциал</h3>
-          <p class="chart-desc">Положение сегмента в итоговой модели, не карта источников</p>
-          <div id="fitPotential" class="plot"></div>
+          <h3 class="chart-title">Ценность по типу клиента</h3>
+          <p class="chart-desc">Партнеры, BPO, sales-команды и enterprise покупают разные слои</p>
+          <div id="valueRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -377,56 +454,73 @@
     <section class="section" id="segments">
       <div class="section-header">
         <div>
-          <h2>Описание выделенных сегментов</h2>
-          <p>Кратко: кто клиент, зачем ему AI Call Center и где основной риск</p>
+          <h2>Итоговая модель сегментов</h2>
+          <p>Сегменты сгруппированы по роли ИИ-звонка в бизнесе клиента: перепродажа, телефония, сервисные операции, лиды, CRM и регулируемые вертикали</p>
         </div>
-        <span class="badge green">Сегменты</span>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="chart-card">
+          <h3 class="chart-title">Итоговая структура сегментов</h3>
+          <p class="chart-desc">Основной коммерческий фокус, стратегические и проверяемые направления</p>
+          <div id="segmentSunburst" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Роль ИИ-звонка в сегментах</h3>
+          <p class="chart-desc">Звонок как продукт, модуль, сервисный слой или вертикальный сценарий</p>
+          <div id="segmentRoles" class="plot tall"></div>
+        </div>
       </div>
       <div class="grid grid-3">
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Маркетинговые и лидогенерационные агентства</div><span class="badge blue">P1</span></div>
-          <p class="segment-desc">Агентства лидогенерации, performance, sales outsourcing и AI agencies</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> перепродавать ИИ-звонки клиентам</div><div><strong>Риск:</strong> биллинг, цена минуты, разделение клиентов</div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Партнеры по перепродаже</div><div class="segment-meta">AI calling под своим брендом</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Агентства, интеграторы и реселлеры продают ИИ-звонки клиентам</p><div class="mini-list"><span>White-label</span><span>Кабинеты</span><span>Отчеты</span><span>Биллинг</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Провайдеры телефонии</div><div class="segment-meta">ИИ-слой поверх номеров и SIP</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">VoIP, MSP и облачные АТС добавляют голосового ИИ к текущей услуге</p><div class="mini-list"><span>SIP</span><span>Номера</span><span>Маршруты</span><span>Caller ID</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">BPO и сервисные операции</div><div class="segment-meta">Объем звонков и контроль качества</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Автоматизация повторяемых звонков, отчетов, QA и обработки пиков</p><div class="mini-list"><span>QA</span><span>Роли</span><span>Handoff</span><span>Отчеты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Быстрый контакт с заявкой</div><div class="segment-meta">Квалификация и CRM-результат</div></div><span class="badge primary">MVP</span></div><p class="compact-copy">Звонок по лиду, назначение встречи, статус и сделка в CRM</p><div class="mini-list"><span>CRM</span><span>Перезвон</span><span>Скоринг</span><span>Календарь</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">CRM / SaaS-платформы</div><div class="segment-meta">Встроенный голосовой модуль</div></div><span class="badge purple">Стратегический</span></div><p class="compact-copy">Голосовой слой внутри CRM, SalesTech, MarTech или vertical SaaS</p><div class="mini-list"><span>API</span><span>Webhook</span><span>SDK</span><span>События</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Регулируемые вертикали</div><div class="segment-meta">Медицина, страхование, финансы</div></div><span class="badge medium">Сценарный</span></div><p class="compact-copy">Звонки с согласиями, раскрытием ИИ, записью и аудитом</p><div class="mini-list"><span>Consent</span><span>DNC</span><span>Opt-out</span><span>Audit</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">ИИ-секретарь и запись</div><div class="segment-meta">Входящие и after-hours</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Прием звонков, FAQ, запись на прием, передача оператору</p><div class="mini-list"><span>Inbound</span><span>Календарь</span><span>Филиалы</span><span>Handoff</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Рекрутинг и образование</div><div class="segment-meta">Скрининг и прием заявок</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Первичный контакт, вопросы, напоминания, запись на интервью или консультацию</p><div class="mini-list"><span>ATS</span><span>Скрипты</span><span>CRM</span><span>Календарь</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Смежные запросы</div><div class="segment-meta">Не прямой фокус</div></div><span class="badge api">Отсекать</span></div><p class="compact-copy">Только телефония, чат-бот, аналитика звонков или полный контакт-центр</p><div class="mini-list"><span>VoIP-only</span><span>Chatbot</span><span>Analytics</span><span>CCaaS</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="hypothesis">
+      <div class="section-header">
+        <div>
+          <h2>Результаты гипотезной сегментации</h2>
+          <p>Сегменты подтверждаются через связку функций: кампании, агент, телефония, записи, CRM, white-label и compliance</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">VoIP / облачная телефония / MSP</div><span class="badge blue">P2</span></div>
-          <p class="segment-desc">Провайдеры облачной телефонии, виртуальных АТС, telecom resellers</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> добавить ИИ поверх телефонии</div><div><strong>Риск:</strong> SIP/BYOC, номера, caller ID, routing</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Связь функций и сегментов</h3>
+          <p class="chart-desc">Sankey показывает, какие функции усиливают ценность сегментов</p>
+          <div id="hypothesisSankey" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">BPO и аутсорсинговые контакт-центры</div><span class="badge green">P3</span></div>
-          <p class="segment-desc">Call center outsourcing, сервисные центры, агентства телефонных продаж</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> снизить стоимость типовых звонков</div><div><strong>Риск:</strong> roles, handoff, SLA, QA</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Функциональные слои</h3>
+          <p class="chart-desc">Базовый слой формирует fit, дополнительные слои делают продажу зрелой</p>
+          <div id="functionLayers" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Outbound sales / SDR-команды</div><span class="badge green">P4</span></div>
-          <p class="segment-desc">B2B SaaS, брокеры, страховые продажи, образовательные продажи</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> быстро обзванивать и квалифицировать лиды</div><div><strong>Риск:</strong> качество базы, consent, CRM-интеграции</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="boundary">
+      <div class="section-header">
+        <div>
+          <h2>Что остается AI Call Center, а что не относится к нему</h2>
+          <p>Критерий - есть ли управляемый голосовой ИИ-процесс с результатом: звонок, запись, транскрипция, итог и действие в CRM</p>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Сервисные SMB и сети точек</div><span class="badge amber">P5</span></div>
-          <p class="segment-desc">Клиники, салоны, автосервисы, ремонтные службы, локальные сети</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> не терять звонки и записывать клиентов</div><div><strong>Риск:</strong> чаще покупают через агентства</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">AI Call Center и смежные рынки</h3>
+          <p class="chart-desc">Если нет голосового ИИ-звонка и результата, это скорее смежный рынок</p>
+          <div id="aiBoundaryMatrix" class="plot tall"></div>
         </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Healthcare / clinics / dental</div><span class="badge amber">Vertical</span></div>
-          <p class="segment-desc">Клиники, стоматологии, медицинские сети и сервисы записи</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> запись, напоминания, первичный прием</div><div><strong>Риск:</strong> данные, согласия, ограничения скрипта</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Недвижимость / страхование / ипотека</div><span class="badge amber">Vertical</span></div>
-          <p class="segment-desc">Брокеры, агентства, страховые продажи, mortgage / property teams</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> быстрый звонок по лиду и назначение встречи</div><div><strong>Риск:</strong> контроль обещаний и скрипта</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">Education / admissions</div><span class="badge amber">Vertical</span></div>
-          <p class="segment-desc">Онлайн-школы, курсы, университеты, приемные отделы</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> обзванивать заявки и напоминать о дедлайнах</div><div><strong>Риск:</strong> сезонность и качество базы</div></div>
-        </div>
-        <div class="segment-card">
-          <div class="segment-top"><div class="segment-name">CRM / SalesTech / MarTech платформы</div><span class="badge purple">Strategy</span></div>
-          <p class="segment-desc">CRM, sales engagement, marketing automation и vertical SaaS</p>
-          <div class="segment-meta"><div><strong>Зачем:</strong> встроить ИИ-звонки как модуль</div><div><strong>Риск:</strong> API, webhooks, SLA, billing, документация</div></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Критерии попадания в продукт</h3>
+          <p class="chart-desc">По каким признакам сценарий остается в прямом фокусе</p>
+          <div id="fitBars" class="plot tall"></div>
         </div>
       </div>
     </section>
@@ -434,203 +528,353 @@
     <section class="section" id="pains">
       <div class="section-header">
         <div>
-          <h2>Боли по результатам анализа</h2>
-          <p>Главные боли связаны со стоимостью операторов, скоростью реакции, контролем результата, CRM, телефонией и legal / compliance для outbound</p>
+          <h2>Боли клиентов</h2>
+          <p>Клиент оценивает не только голосового агента, но и запуск, качество базы, CRM-результат, юридическую допустимость и операционный контроль</p>
         </div>
-        <span class="badge amber">Pain map</span>
-      </div>
-      <div class="grid grid-2">
-        <div class="chart-card tall">
-          <h3 class="chart-title">Главные B2B-боли</h3>
-          <p class="chart-desc">Оценка влияния боли на покупку продукта</p>
-          <div id="painBars" class="plot tall"></div>
-        </div>
-        <div class="chart-card tall">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Матрица показывает, что важно каждому типу клиента</p>
-          <div id="painHeatmap" class="plot tall"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="qualification">
-      <div class="section-header">
-        <div>
-          <h2>Квалификация лида</h2>
-          <p>Короткий фильтр, чтобы отделять прямую ЦА AI Call Center от телефонии, чат-ботов, аналитики звонков и полного CCaaS</p>
-        </div>
-        <span class="badge green">Sales filter</span>
       </div>
       <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Воронка проверки лида</h3>
-          <p class="chart-desc">Если лид не проходит первые 3 вопроса, это обычно не AI Call Center</p>
-          <div id="leadFunnel" class="plot"></div>
+          <h3 class="chart-title">Карта болей по сегментам</h3>
+          <p class="chart-desc">Качественная сила болей без точных чисел</p>
+          <div id="painHeatmap" class="plot tall"></div>
         </div>
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Проверочный вопрос</th>
-                <th>Если да</th>
-                <th>Если нет</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Есть регулярные звонки клиентам или лидам?</td><td>Потенциальная ЦА</td><td>Нет базовой потребности</td></tr>
-              <tr><td>Есть база контактов или входящий поток звонков?</td><td>Можно запускать кампанию</td><td>Нужен другой продукт</td></tr>
-              <tr><td>Понятен итог звонка?</td><td>Есть измеримый результат</td><td>Ценность сложно доказать</td></tr>
-              <tr><td>Нужна CRM-передача результата?</td><td>Сильный fit</td><td>Нужна только телефония / аналитика</td></tr>
-              <tr><td>Нужен white-label или перепродажа?</td><td>Агентский / партнерский ICP</td><td>Может быть внутренний SDR-use case</td></tr>
-              <tr><td>Есть согласия и правила outbound?</td><td>Можно обсуждать запуск</td><td>Высокий legal risk</td></tr>
-            </tbody>
-          </table>
-          <div class="callout" style="margin-top:16px">Главный фильтр - повторяемый звонок + база + понятный итог + CRM. Без этого продукт превращается в “голосовой эксперимент”, а не B2B-решение</div>
+        <div class="chart-card">
+          <h3 class="chart-title">Причины сложности внедрения</h3>
+          <p class="chart-desc">Главные барьеры покупки и эксплуатации</p>
+          <div id="painRadar" class="plot tall"></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="not-target">
+    <section class="section" id="rare">
       <div class="section-header">
         <div>
-          <h2>Что не является прямой ЦА</h2>
-          <p>Эти направления могут быть коммерчески интересны, но относятся к другим продуктам, партнерствам или будущим версиям</p>
+          <h2>Нишевые и редкие сегменты</h2>
+          <p>Это наблюдаемые прикладные сценарии и будущие упаковки. Они не заменяют основной ICP</p>
         </div>
-        <span class="badge red">Отсечение</span>
       </div>
       <div class="grid grid-2">
-        <div class="chart-card compact">
-          <h3 class="chart-title">Прямая ЦА vs нецелевые запросы</h3>
-          <p class="chart-desc">Условная оценка близости к текущему продукту</p>
-          <div id="targetFit" class="plot compact"></div>
+        <div class="chart-card">
+          <h3 class="chart-title">Редкие направления</h3>
+          <p class="chart-desc">Чем выше и правее - тем ближе к проверяемому сценарию</p>
+          <div id="rareQuadrant" class="plot tall"></div>
         </div>
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Запрос</th>
-                <th>Почему не фокус</th>
-                <th>Куда относить</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Только телефония</strong></td><td>Нужны номера, SIP, АТС и маршрутизация без ИИ</td><td>VoIP / UCaaS</td></tr>
-              <tr><td><strong>Только чат-бот</strong></td><td>Нет голосового звонка и телефонии</td><td>AI chatbot / support automation</td></tr>
-              <tr><td><strong>Только аналитика звонков</strong></td><td>Нужны записи, транскрипты и QA без ИИ-обзвона</td><td>Conversation intelligence</td></tr>
-              <tr><td><strong>Полный enterprise contact center</strong></td><td>Нужны очереди, routing, SLA, омниканальность и workforce</td><td>CCaaS</td></tr>
-              <tr><td><strong>Только CRM</strong></td><td>Нет задачи автоматизировать звонки</td><td>CRM / SalesTech</td></tr>
-              <tr><td><strong>Операторский колл-центр</strong></td><td>Клиент хочет людей-операторов, а не автоматизацию</td><td>BPO / call center outsourcing</td></tr>
-            </tbody>
-          </table>
+        <div class="chart-card">
+          <h3 class="chart-title">Наблюдаемые ниши</h3>
+          <p class="chart-desc">Ниши отслеживаются как упаковки, но не расширяют основной фокус продаж</p>
+          <div id="rareTreemap" class="plot tall"></div>
         </div>
       </div>
     </section>
+
+    <section class="section" id="geo">
+      <div class="section-header">
+        <div>
+          <h2>География</h2>
+          <p>Географию нужно читать через две карты: где есть спрос на автоматизацию звонков и где юридически допустим конкретный сценарий звонка</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Спрос по анализу географии</h3><p class="chart-desc">Рынки, где повторяются сигналы по AI call center, BPO, продажам, поддержке и автоматизации звонков</p><div id="demandMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Регулирование и осторожность запуска</h3><p class="chart-desc">Чем темнее, тем важнее локальная проверка звонков, согласий, DNC, записи и раскрытия ИИ</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">BPO и партнерские хабы</h3><p class="chart-desc">Географии, где логичнее искать BPO, интеграторов и сервисных партнеров</p><div id="bpoMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Зрелые B2B-рынки</h3><p class="chart-desc">Географии с более высоким потенциалом enterprise, агентств, SaaS и VoIP / MSP</p><div id="b2bMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">География конкурентных кейсов</h3>
+          <p class="chart-desc">Точки показывают страны и регионы, где в анализе конкурентов найдены кейсы и сигналы. Размер точки - качественный вес кейса</p>
+          <div id="competitorCaseMap" class="plot map"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="markets">
+      <div class="section-header">
+        <div>
+          <h2>Рыночные направления</h2>
+          <p>Рынки не повторяют ICP. Они показывают, почему возникает спрос на AI Call Center и какие форматы продукта нужны</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3 class="chart-title">Карта рыночных направлений</h3>
+          <p class="chart-desc">Прямые, близкие, стратегические, регулируемые и смежные рынки</p>
+          <div id="marketTreemap" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Рынок → спрос → продукт</h3>
+          <p class="chart-desc">Как рыночные направления превращаются в продуктовые упаковки</p>
+          <div id="marketSankey" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Близость рынка к продукту</h3>
+          <p class="chart-desc">Ось без точных значений, только качественная карта</p>
+          <div id="marketQuadrant" class="plot tall"></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Что усиливает спрос</h3>
+          <p class="chart-desc">Повторяющиеся драйверы в исследовании</p>
+          <div id="marketDrivers" class="plot tall"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
 <script>
-const config = {displayModeBar: false, responsive: true};
+const config = {responsive: true, displayModeBar: false};
+const font = {family: 'Inter, Arial, sans-serif', color: '#111827'};
 const layoutBase = {
-  font: {family: 'Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif', color: '#111827'},
-  paper_bgcolor: 'rgba(0,0,0,0)',
-  plot_bgcolor: 'rgba(0,0,0,0)',
-  margin: {l: 42, r: 20, t: 20, b: 42},
-  hoverlabel: {bgcolor: '#111827', font: {color: '#fff'}},
-  colorway: ['#1f6feb', '#12b76a', '#f79009', '#7a5af8', '#f04438', '#98a2b3']
+  paper_bgcolor: 'white',
+  plot_bgcolor: 'white',
+  font,
+  margin: {l: 42, r: 24, t: 22, b: 48},
+  xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
+  yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
+};
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
+
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) {
+    console.warn('Не найден контейнер диаграммы:', divId);
+    return Promise.resolve();
+  }
+  return _plotlyNewPlot(divId, data, layout, config);
 };
 
+function qAxis(title) { return {title:title, tickvals:[0,33,66,100], ticktext:['Низко','Средне','Выше','Высоко']}; }
+function noNumbersAxis(title) { return {title:title, showticklabels:false, showgrid:false, zeroline:false}; }
 
-Plotly.newPlot('segmentMix', [{
-  type:'pie', hole:0.58,
-  labels:['Основной коммерческий фокус','Вертикальные упаковки','Средний / проверяемый фокус','Стратегический фокус','Осторожные ниши','Не прямой фокус'],
-  values:[4,5,4,4,3,5],
-  marker:{colors:['#1f6feb','#f79009','#12b76a','#7a5af8','#f04438','#98a2b3']},
-  textinfo:'label+percent',
-  hovertemplate:'%{label}: %{value} направлений<extra></extra>'
-}], {...layoutBase, margin:{l:20,r:20,t:20,b:20}, showlegend:false}, config);
+Plotly.newPlot('productComposition', [{
+  type:'treemap',
+  labels:['AI Call Center','Запуск кампаний','Кампания','Импорт базы','Сегменты','ИИ-агент','Сценарий','База знаний','Голос','Звонок','Телефония','Запись','Транскрипция','Результат','Итог','Статус','CRM-действие','Поставка','White-label','Исходники','Кабинеты','Ограничения','Consent / DNC','Раскрытие ИИ','Журнал'],
+  parents:['','AI Call Center','Запуск кампаний','Запуск кампаний','Запуск кампаний','AI Call Center','ИИ-агент','ИИ-агент','ИИ-агент','AI Call Center','Звонок','Звонок','Звонок','AI Call Center','Результат','Результат','Результат','AI Call Center','Поставка','Поставка','Поставка','AI Call Center','Ограничения','Ограничения','Ограничения'],
+  values:[0,0,9,8,7,0,9,8,7,0,8,8,8,0,9,8,8,0,9,7,7,0,8,7,7],
+  textinfo:'label',
+  marker:{colors:['#ffffff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa','#667085','#667085','#667085','#fff1f1',colors.red,colors.red,colors.red]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('demandTypes', [{
+Plotly.newPlot('researchBoundary', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчики','Управляемый ИИ-звонок','Партнерская поставка','Смежные запросы','Прямой анализ','Близкий анализ','Вне основного фокуса','Юридический фильтр'], color:[colors.gray,colors.blue,colors.green,colors.gray,colors.blue,colors.green,colors.gray,colors.red]},
+  link:{source:[0,0,0,1,2,3,1], target:[1,2,3,4,5,6,7], value:[8,7,5,8,7,5,6], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(152,162,179,.18)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(152,162,179,.20)','rgba(240,68,56,.16)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('productLayers', [{
   type:'bar', orientation:'h',
-  y:['ИИ-обзвон лидов','White-label сервис ИИ-звонков','ИИ-секретарь','Автоматизация BPO','Enterprise support','Аналитика звонков','Только телефония','Только чат'],
-  x:[96,94,76,82,52,34,24,20],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#98a2b3','#f04438','#f04438','#f04438']},
-  text:['Прямой','Прямой','Доработка','Сильный','Стратегия','Смежный','Смежный','Смежный'],
-  textposition:'outside',
-  hovertemplate:'%{y}<br>Близость: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:205,r:48,t:20,b:34}, xaxis:{range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+  y:['Кампании','ИИ-агент','Телефония','Запись и транскрипция','Итог звонка','CRM-действие','White-label','Роли и кабинеты','Compliance'],
+  x:[92,90,76,86,90,84,88,70,78],
+  marker:{color:[colors.blue,colors.green,colors.purple,colors.purple,colors.amber,colors.amber,colors.blue,colors.gray,colors.red]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:170,r:24,t:20,b:36}, xaxis:noNumbersAxis('Роль в продукте'), yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('priorityBar', [{
+Plotly.newPlot('valueTreemap', [{
+  type:'treemap',
+  labels:['Ценность','Запуск','Кампании','Импорт базы','Шаблоны','Бренд','White-label','Клиентские кабинеты','Исходники','Разговор','Голосовой агент','Запись','Транскрипция','Результат','Итог','Статус','CRM','Контроль','QA','Отчеты','Compliance','Consent','DNC','Раскрытие ИИ'],
+  parents:['','Ценность','Запуск','Запуск','Запуск','Ценность','Бренд','Бренд','Бренд','Ценность','Разговор','Разговор','Разговор','Ценность','Результат','Результат','Результат','Ценность','Контроль','Контроль','Ценность','Compliance','Compliance','Compliance'],
+  values:[0,0,9,8,6,0,9,7,6,0,9,8,8,0,9,8,8,0,7,7,0,8,7,7],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#ecfdf3',colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,'#fff1f1',colors.red,colors.red,colors.red]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,9,7,7,6,7], theta:['Запуск','Бренд','Телефония','CRM','Compliance','Отчеты'], fill:'toself', name:'партнеры', line:{color:colors.blue}, hovertemplate:'партнеры<extra></extra>'},
+  {type:'scatterpolar', r:[7,6,8,7,9,9], theta:['Запуск','Бренд','Телефония','CRM','Compliance','Отчеты'], fill:'toself', name:'BPO / сервис', line:{color:colors.green}, hovertemplate:'BPO / сервис<extra></extra>'},
+  {type:'scatterpolar', r:[8,5,6,9,7,7], theta:['Запуск','Бренд','Телефония','CRM','Compliance','Отчеты'], fill:'toself', name:'sales / лиды', line:{color:colors.amber}, hovertemplate:'sales / лиды<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:40,r:40,t:20,b:20}, showlegend:true}, config);
+
+Plotly.newPlot('segmentSunburst', [{
+  type:'sunburst',
+  labels:['Сегменты','Основной коммерческий фокус','Партнеры по перепродаже','Провайдеры телефонии','BPO и сервисные операции','Быстрый контакт с заявкой','Средний / стратегический фокус','CRM / SaaS','Enterprise support','Регулируемые сервисы','Вертикальные / проверяемые','Клиники и запись','Недвижимость / страхование','Образование','Рекрутинг','Сервисные SMB','Не прямой фокус','Только телефония','Только чат-бот','Только аналитика','Полный CCaaS','Взыскание без проверки'],
+  parents:['','Сегменты','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','Основной коммерческий фокус','Сегменты','Средний / стратегический фокус','Средний / стратегический фокус','Средний / стратегический фокус','Сегменты','Вертикальные / проверяемые','Вертикальные / проверяемые','Вертикальные / проверяемые','Вертикальные / проверяемые','Вертикальные / проверяемые','Сегменты','Не прямой фокус','Не прямой фокус','Не прямой фокус','Не прямой фокус','Не прямой фокус'],
+  values:[0,0,10,9,9,10,0,7,6,6,0,5,6,5,4,5,0,3,3,3,2,2],
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,colors.amber,colors.amber,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray,colors.red]},
+  textinfo:'label',
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('segmentRoles', [{
   type:'bar', orientation:'h',
-  y:['Агентства и лидогенерация','VoIP / облачная телефония / MSP','Outbound sales / SDR','BPO и контакт-центры','Bitrix-focused caller','Недвижимость / страхование','Healthcare / clinics','Education / admissions','Сервисные SMB','Recruitment / HR','CRM / SalesTech platforms','Enterprise support / CX','Collections / reminders'],
-  x:[96,93,88,84,82,78,74,70,68,62,58,48,42],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#f79009','#f79009','#f79009','#7a5af8','#98a2b3','#f04438']},
-  text:['P1','P2','P3','P4','Ниша','Vertical','Vertical','Vertical','Средний','Ниша','Стратегия','Доработка','Осторожно'],
-  textposition:'outside',
-  hovertemplate:'%{y}<br>Приоритет: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:235,r:42,t:18,b:36}, xaxis:{range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+  y:['продукт для перепродажи','модуль к телефонии','слой сервисных операций','первый звонок по заявке','встроенный модуль SaaS','регулируемый процесс','вертикальный пакет','смежный запрос'],
+  x:[94,88,86,92,76,70,64,35],
+  marker:{color:[colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.red,colors.amber,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:220,r:30,t:20,b:36}, xaxis:noNumbersAxis('Близость'), yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('fitPotential', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [92, 88, 78, 86, 68, 80, 76, 66, 70, 62, 90, 96, 72],
-  y: [95, 91, 88, 79, 82, 70, 74, 70, 66, 61, 58, 48, 42],
-  text: ['Agencies','VoIP /<br>MSP','SDR','BPO','Bitrix<br>caller','Healthcare','Real estate<br>/ insurance','Education','SMB<br>services','Recruiting','CRM /<br>SalesTech','Enterprise<br>CX','Collections'],
-  textposition: 'top center',
-  marker: {size: [36,34,32,34,28,30,30,26,27,24,30,34,22], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#f79009','#f79009','#f79009','#7a5af8','#98a2b3','#f04438'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Fit с текущим продуктом: %{y}<extra></extra>'
+Plotly.newPlot('hypothesisSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1},
+    label:['Кампании','База контактов','ИИ-агент','Телефония','Запись','Транскрипция','Итог','CRM','White-label','Роли / кабинеты','Compliance','Агентства','VoIP / MSP','BPO','Sales / SDR','CRM / SaaS','Регулируемые вертикали','SMB / запись'],
+    color:[colors.blue,colors.blue,colors.green,colors.purple,colors.purple,colors.purple,colors.amber,colors.amber,colors.blue,colors.gray,colors.red,colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.red,colors.amber]},
+  link:{
+    source:[0,1,2,5,6,7,8,9,10,2,3,4,6,8,0,2,4,5,6,9,10,0,1,2,6,7,10,2,7,8,10,0,2,3,4,6,10],
+    target:[11,11,11,11,11,11,11,11,11,12,12,12,12,12,13,13,13,13,13,13,13,14,14,14,14,14,14,15,15,15,15,16,16,16,16,16,16],
+    value:[8,7,8,7,8,8,9,7,6,8,9,6,7,7,9,8,6,7,9,5,7,9,8,8,9,8,7,7,7,8,7,7,7,6,6,6,8],
+    color:Array(37).fill('rgba(31,111,235,.13)')
+  },
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{
+  type:'treemap',
+  labels:['Функции','Базовый процесс','кампания','база контактов','агент','звонок','результат','CRM','Данные звонка','запись','транскрипция','summary','QA','Партнерский слой','white-label','клиентские кабинеты','роли','биллинг','Телефония','SIP','номера','caller ID','routing','Compliance','consent','DNC','opt-out','AI disclosure'],
+  parents:['','Функции','Базовый процесс','Базовый процесс','Базовый процесс','Базовый процесс','Базовый процесс','Базовый процесс','Функции','Данные звонка','Данные звонка','Данные звонка','Данные звонка','Функции','Партнерский слой','Партнерский слой','Партнерский слой','Партнерский слой','Функции','Телефония','Телефония','Телефония','Телефония','Функции','Compliance','Compliance','Compliance','Compliance'],
+  values:[0,0,9,8,9,8,9,8,0,8,8,7,7,0,9,8,7,6,0,7,7,6,6,0,8,8,7,7],
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,colors.purple,'#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,colors.amber,'#fff1f1',colors.red,colors.red,colors.red,colors.red]},
+  textinfo:'label',
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('aiBoundaryMatrix', [{
+  type:'scatter', mode:'markers+text',
+  x:[88,84,78,72,68,60,42,36,30,24,18],
+  y:[90,84,78,72,68,62,42,38,28,24,20],
+  text:['AI calling<br>platform','white-label<br>voice AI','AI lead<br>caller','BPO<br>automation','embedded<br>voice layer','AI<br>receptionist','voice<br>analytics','VoIP<br>only','chatbot<br>only','full<br>CCaaS','debt calls<br>без проверки'],
+  textposition:'middle center',
+  marker:{size:[50,48,46,44,42,40,34,32,30,30,32], color:[colors.blue,colors.green,colors.amber,colors.green,colors.purple,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.red], opacity:.16, line:{color:[colors.blue,colors.green,colors.amber,colors.green,colors.purple,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.red], width:2}},
+  hovertemplate:'%{text}<extra></extra>'
 }], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Fit с текущим продуктом', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
+  xaxis:{title:'голосовой ИИ-процесс', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'},
+  yaxis:{title:'измеримый итог / CRM', range:[0,100], tickvals:[0,50,100], ticktext:['Нет','Частично','Да'], gridcolor:'#eef1f5'},
+  shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]
 }, config);
 
-Plotly.newPlot('painBars', [{
-  type:'bar', orientation:'h',
-  y:['Дорогой ручной обзвон','Скорость реакции на лид','CRM-результат после звонка','Доказуемость результата','Контроль качества звонков','Юридические риски outbound','Раскрытие ИИ / disclosure','Записи и персональные данные','Телефония и номера','Многоклиентность для агентств','Цена минуты и маржа','Передача оператору','Шаблоны агентов','Качество базы контактов','Задержка и качество голоса'],
-  x:[96,94,93,92,90,89,86,85,84,82,81,78,76,74,72],
-  text:[96,94,93,92,90,89,86,85,84,82,81,78,76,74,72],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#12b76a','#f04438','#f04438','#98a2b3','#7a5af8','#1f6feb','#1f6feb','#f79009','#f79009','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:245,r:34,t:20,b:36}, xaxis:{title:'Индекс влияния', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+Plotly.newPlot('fitBars', [
+  {type:'bar', name:'Остается в AI Call Center', x:['ИИ-звонок','Кампания','Запись','Транскрипция','Итог','CRM','White-label'], y:[9,9,8,8,9,8,8], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'},
+  {type:'bar', name:'Смежный запрос', x:['Номера','SIP','Чат','Очереди','WFM','Аналитика','CCaaS'], y:[5,5,4,4,3,5,3], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}
+], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:120}, yaxis:{title:'Связь со сценарием', range:[0,10], tickvals:[0,5,10], ticktext:['Низкая','Средняя','Высокая']}, xaxis:{tickangle:-35}}, config);
 
-const segs = ['Agencies','VoIP/MSP','BPO','SDR','Healthcare','SMB services','CRM platforms','Enterprise CX'];
-const reqs = ['White-label','CRM','Телефония','QA','Compliance','Handoff','Billing','Templates','API'];
-const z = [
-  [10,9,7,8,8,5,10,9,7],
-  [10,7,10,7,8,7,9,7,8],
-  [8,8,8,10,9,10,8,8,8],
-  [4,10,7,8,9,4,5,9,7],
-  [4,7,7,8,10,9,4,10,6],
-  [3,6,6,6,7,8,3,9,4],
-  [10,10,7,8,8,7,10,7,10],
-  [6,9,9,10,10,10,6,8,10]
-];
+const painSegments = ['агентства','VoIP / MSP','BPO','sales / лиды','CRM / SaaS','регулируемые','SMB / запись'];
+const painTypes = ['Запуск','Маржа','Телефония','CRM','QA','Compliance','Роли'];
+const painZ = [[9,9,6,8,7,7,8],[7,8,9,7,6,7,7],[7,7,8,7,9,8,9],[9,6,6,9,6,7,5],[7,7,6,9,7,8,8],[6,5,6,7,8,10,8],[7,5,7,7,6,7,5]];
 Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:reqs, y:segs, z:z,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:105,r:20,t:20,b:100}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
+  type:'heatmap', x:painTypes, y:painSegments, z:painZ,
+  colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]],
+  colorbar:{tickvals:[2,5,8,10], ticktext:['Низко','Средне','Выше','Высоко'], title:'сила', tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}},
+  hovertemplate:'%{y}<br>%{x}<extra></extra>'
+}], {...layoutBase, margin:{l:125,r:20,t:20,b:90}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
 
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[8,8,7,7,6,8], theta:['Стоимость','Скорость','Качество','CRM','Телефония','Юридический риск'], fill:'toself', name:'основные ICP', line:{color:colors.blue}, hovertemplate:'основные ICP<extra></extra>'},
+  {type:'scatterpolar', r:[7,6,9,7,8,9], theta:['Стоимость','Скорость','Качество','CRM','Телефония','Юридический риск'], fill:'toself', name:'BPO / enterprise', line:{color:colors.green}, hovertemplate:'BPO / enterprise<extra></extra>'},
+  {type:'scatterpolar', r:[6,7,7,8,5,10], theta:['Стоимость','Скорость','Качество','CRM','Телефония','Юридический риск'], fill:'toself', name:'regulated', line:{color:colors.red}, hovertemplate:'regulated<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
 
-Plotly.newPlot('leadFunnel', [{
-  type: 'funnel',
-  y: ['Есть регулярные звонки','Есть база / входящий поток','Понятен итог разговора','Нужна запись / транскрипция / отчет','Нужна CRM-передача результата','Есть consent / правила звонков','Подходит AI Call Center'],
-  x: [100, 86, 78, 68, 61, 52, 43],
-  textinfo: 'value+percent initial',
-  marker: {color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#12b76a']},
-  hovertemplate: '%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:210,r:24,t:20,b:30}}, config);
+Plotly.newPlot('rareQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[68,64,60,56,52,48,42,36,30,24],
+  y:[72,68,65,62,58,54,50,45,38,30],
+  text:['AI receptionist<br>after-hours','appointment<br>booking','Bitrix<br>caller','insurance<br>qualification','education<br>admissions','recruiting<br>screening','survey / NPS','regulated<br>voicebot','debt<br>reminders','analytics<br>only'],
+  textposition:'top center',
+  marker:{size:[28,27,26,25,24,23,22,22,21,20], color:[colors.amber,colors.amber,colors.blue,colors.green,colors.amber,colors.purple,colors.gray,colors.red,colors.red,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'понятность спроса', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','проверка','выше']}, yaxis:{title:'связь с продуктом', range:[0,100], tickvals:[0,50,100], ticktext:['слабая','средняя','сильная']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
 
-Plotly.newPlot('targetFit', [{
+Plotly.newPlot('rareTreemap', [{
+  type:'treemap',
+  labels:['Нишевые направления','Входящие','AI receptionist','after-hours','overflow','Запись','appointment booking','клиники','сервисы','Вертикали','insurance','education','recruiting','Недвижимость','Осторожные','regulated voicebot','debt reminders','Модули','voice analytics','QA only'],
+  parents:['','Нишевые направления','Входящие','Входящие','Входящие','Нишевые направления','Запись','Запись','Запись','Нишевые направления','Вертикали','Вертикали','Вертикали','Вертикали','Нишевые направления','Осторожные','Осторожные','Нишевые направления','Модули','Модули'],
+  values:[0,0,8,7,6,0,8,7,6,0,7,6,5,5,0,5,4,0,5,4],
+  textinfo:'label',
+  marker:{colors:['#fff','#fffaeb',colors.amber,colors.amber,colors.amber,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f4f3ff',colors.purple,colors.purple,colors.purple,colors.purple,'#fff1f1',colors.red,colors.red,'#f7f8fa',colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
+function drawMap(divId, data, scale, title){
+  Plotly.newPlot(divId, [{type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note), zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}}, colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[15,50,85], ticktext:['Низко','Средне','Высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}}, hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'}], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
+const demand = [{iso:'USA',name:'США',v:96,note:'зрелый рынок AI call center, sales automation и enterprise support'}, {iso:'CAN',name:'Канада',v:86,note:'зрелый рынок поддержки, продаж и B2B-сервисов'}, {iso:'GBR',name:'Великобритания',v:90,note:'BPO, CX, sales outsourcing и строгие правила marketing calls'}, {iso:'AUS',name:'Австралия',v:82,note:'зрелые продажи, образование и сервисные вертикали'}, {iso:'IND',name:'Индия',v:88,note:'крупный IT/BPM и contact-center рынок'}, {iso:'PHL',name:'Филиппины',v:90,note:'сильный BPO и англоязычная поддержка'}, {iso:'ZAF',name:'ЮАР',v:82,note:'растущий BPO / GBS-хаб'}, {iso:'MYS',name:'Малайзия',v:72,note:'BPO и сервисные операции'}, {iso:'SGP',name:'Сингапур',v:78,note:'регулируемый хаб для enterprise и партнеров'}, {iso:'JPN',name:'Япония',v:74,note:'зрелый service automation и высокий стандарт качества'}, {iso:'HKG',name:'Гонконг',v:74,note:'регулируемый B2B-хаб'}, {iso:'BRA',name:'Бразилия',v:70,note:'проверяемый рынок с локальными правилами звонков'}, {iso:'ARE',name:'ОАЭ',v:68,note:'enterprise-сценарии и чувствительные правила телемаркетинга'}, {iso:'SAU',name:'Саудовская Аравия',v:66,note:'проверяемый MENA-рынок, требуются правила звонков'}, {iso:'MEX',name:'Мексика',v:62,note:'проверяемые sales и BPO-сценарии'}, {iso:'COL',name:'Колумбия',v:60,note:'проверяемые сервисные и BPO-сценарии'}, {iso:'DEU',name:'Германия',v:76,note:'регулируемый рынок ЕС'}, {iso:'FRA',name:'Франция',v:72,note:'регулируемый рынок ЕС'}, {iso:'NLD',name:'Нидерланды',v:68,note:'европейский B2B и SaaS'}, {iso:'ROU',name:'Румыния',v:64,note:'европейские сервисные операции'}];
+const restrictions = [{iso:'USA',name:'США',v:92,note:'TCPA, consent, DNC, artificial voice'}, {iso:'CAN',name:'Канада',v:84,note:'правила consent и marketing calls'}, {iso:'GBR',name:'Великобритания',v:90,note:'PECR, TPS, CTPS и прямой маркетинг'}, {iso:'DEU',name:'Германия',v:86,note:'GDPR, ePrivacy и правила marketing calls'}, {iso:'FRA',name:'Франция',v:84,note:'GDPR и локальные правила прямого маркетинга'}, {iso:'AUS',name:'Австралия',v:82,note:'Do Not Call и правила телемаркетинга'}, {iso:'IND',name:'Индия',v:80,note:'DND, UCC и риск спам-маркировки'}, {iso:'BRA',name:'Бразилия',v:78,note:'правила телемаркетинга и списки отказа'}, {iso:'ARE',name:'ОАЭ',v:76,note:'строгие правила телемаркетинга'}, {iso:'SAU',name:'Саудовская Аравия',v:76,note:'антиспам и ограничения коммерческих коммуникаций'}, {iso:'SGP',name:'Сингапур',v:74,note:'PDPA и DNC'}, {iso:'HKG',name:'Гонконг',v:72,note:'direct marketing и защита данных'}, {iso:'JPN',name:'Япония',v:72,note:'раскрытие цели звонка и защита данных'}, {iso:'ZAF',name:'ЮАР',v:70,note:'POPIA и direct marketing'}];
+const bpo = [{iso:'PHL',name:'Филиппины',v:96,note:'BPO, contact-center и англоязычная поддержка'}, {iso:'IND',name:'Индия',v:94,note:'IT/BPM, contact centers и большой рынок операций'}, {iso:'ZAF',name:'ЮАР',v:86,note:'GBS / BPO-хаб'}, {iso:'MYS',name:'Малайзия',v:76,note:'BPO и сервисные команды'}, {iso:'GBR',name:'Великобритания',v:72,note:'BPO, CX и outsourcing'}, {iso:'USA',name:'США',v:76,note:'enterprise BPO и support automation'}, {iso:'BRA',name:'Бразилия',v:64,note:'проверяемый рынок локальных сервисных команд'}, {iso:'COL',name:'Колумбия',v:60,note:'проверяемый BPO / сервисный рынок'}, {iso:'MEX',name:'Мексика',v:60,note:'проверяемый nearshore и sales-сценарии'}];
+const b2b = [{iso:'USA',name:'США',v:96,note:'агентства, SaaS, VoIP / MSP, enterprise'}, {iso:'CAN',name:'Канада',v:84,note:'enterprise, retail support и B2B-сервисы'}, {iso:'GBR',name:'Великобритания',v:90,note:'агентства, BPO, SaaS и sales outsourcing'}, {iso:'AUS',name:'Австралия',v:80,note:'образование, сервисные сети и продажи'}, {iso:'SGP',name:'Сингапур',v:84,note:'регулируемые B2B-клиенты и партнеры'}, {iso:'HKG',name:'Гонконг',v:78,note:'финансовые сервисы и enterprise'}, {iso:'JPN',name:'Япония',v:76,note:'enterprise и качество сервиса'}, {iso:'DEU',name:'Германия',v:76,note:'регулируемые европейские клиенты'}, {iso:'FRA',name:'Франция',v:72,note:'enterprise и регулируемые сервисы'}, {iso:'NLD',name:'Нидерланды',v:68,note:'SaaS и европейские операции'}, {iso:'ARE',name:'ОАЭ',v:70,note:'enterprise и MENA-хаб'}, {iso:'SAU',name:'Саудовская Аравия',v:66,note:'enterprise, но нужен юридический фильтр'}];
+drawMap('demandMap', demand, [[0,'#eaf2ff'],[.5,'#9fc3ff'],[1,colors.blue]], 'спрос');
+drawMap('restrictionMap', restrictions, [[0,'#fff7ed'],[.5,'#fdba74'],[1,'#b42318']], 'осторожность');
+drawMap('bpoMap', bpo, [[0,'#ecfdf3'],[.5,'#6dd7a4'],[1,'#08875d']], 'BPO');
+drawMap('b2bMap', b2b, [[0,'#f4f3ff'],[.5,'#b79cff'],[1,colors.purple]], 'B2B');
+
+const competitorCases = [
+  {client:'Thryv', source:'Synthflow', weight:'Средний', closeness:'SMB software', type:'voice AI для SMB', loc:'США', lat:39.5, lon:-96.7},
+  {client:'Community Phone', source:'Synthflow', weight:'Высокий', closeness:'Телефония', type:'ИИ-звонки поверх телефонного сервиса', loc:'США', lat:37.8, lon:-96.2},
+  {client:'Spring Venture Group', source:'Vapi', weight:'Высокий', closeness:'Страхование / outbound', type:'квалификация и structured outcome', loc:'США', lat:41.0, lon:-98.0},
+  {client:'Casebook', source:'Vapi', weight:'Средний', closeness:'SaaS / social services', type:'голосовая автоматизация обращений', loc:'США', lat:38.0, lon:-99.4},
+  {client:'Nexline Communications', source:'Kickcall', weight:'Высокий', closeness:'VoIP / telecom reseller', type:'white-label voice AI', loc:'США', lat:40.7, lon:-74.0},
+  {client:'Ninefold', source:'Talkdesk', weight:'Высокий', closeness:'сервисная сеть', type:'customer support automation', loc:'США', lat:39.9, lon:-95.2},
+  {client:'BankUnited', source:'Talkdesk', weight:'Средний', closeness:'банк', type:'CX automation', loc:'США', lat:37.2, lon:-97.2},
+  {client:'Michaels', source:'Talkdesk', weight:'Средний', closeness:'retail', type:'agent copilot / automation', loc:'США', lat:36.4, lon:-95.5},
+  {client:'DIRECTV', source:'Genesys', weight:'Средний', closeness:'telecom / media', type:'virtual assistant and routing', loc:'США', lat:34.5, lon:-98.6},
+  {client:'Toyota', source:'AWS', weight:'Средний', closeness:'automotive', type:'modern contact center', loc:'США', lat:42.0, lon:-96.0},
+  {client:'Priceline', source:'AWS', weight:'Средний', closeness:'travel', type:'summaries and automation', loc:'США', lat:39.0, lon:-93.8},
+  {client:'Verizon', source:'Reuters', weight:'Средний', closeness:'telecom', type:'AI assistant for service reps', loc:'США', lat:40.2, lon:-97.5},
+  {client:'Papa John’s', source:'Reuters', weight:'Средний', closeness:'QSR / рестораны', type:'AI ordering and support', loc:'США', lat:37.5, lon:-91.8},
+  {client:'Gridspace', source:'Gridspace', weight:'Средний', closeness:'voice agents', type:'voice automation and analytics', loc:'США', lat:36.8, lon:-101.0},
+  {client:'Best Buy Canada', source:'Genesys', weight:'Средний', closeness:'retail / e-commerce', type:'cloud contact center', loc:'Канада', lat:56.1, lon:-106.3},
+  {client:'Virgin Atlantic', source:'Genesys', weight:'Средний', closeness:'travel / airline', type:'AI/cloud CX', loc:'Великобритания', lat:54.5, lon:-2.5},
+  {client:'PolyAI', source:'PolyAI', weight:'Средний', closeness:'voice assistants', type:'inbound call automation', loc:'Великобритания', lat:52.8, lon:-1.5},
+  {client:'HSBC', source:'Genesys', weight:'Высокий', closeness:'банк', type:'AI orchestration', loc:'EMEA / Великобритания', lat:51.5, lon:-0.1},
+  {client:'Cegeka', source:'Talkdesk', weight:'Средний', closeness:'IT services', type:'AI and omnichannel contact center', loc:'Бельгия', lat:50.5, lon:4.5},
+  {client:'Pluxee Romania', source:'Genesys', weight:'Средний', closeness:'benefits / fintech', type:'bot automation', loc:'Румыния', lat:45.9, lon:24.9},
+  {client:'Charles Sturt University', source:'Genesys', weight:'Средний', closeness:'образование', type:'student support automation', loc:'Австралия', lat:-25.2, lon:133.7},
+  {client:'Hexaware', source:'Genesys', weight:'Высокий', closeness:'BPO / IT services', type:'автоматизация звонков и поддержки', loc:'APAC / Индия', lat:21.0, lon:78.0},
+  {client:'RedSalud', source:'Genesys', weight:'Высокий', closeness:'healthcare', type:'автоматизация контакт-центра', loc:'LATAM / Чили', lat:-30.0, lon:-71.0},
+  {client:'Boost.ai customers', source:'Boost.ai', weight:'Средний', closeness:'regulated support', type:'enterprise virtual agents', loc:'Европа / Норвегия', lat:60.4, lon:8.5},
+  {client:'Sony', source:'NICE', weight:'Средний', closeness:'entertainment / electronics', type:'self-service automation', loc:'Япония', lat:36.2, lon:138.3}
+];
+function drawCompetitorCaseMap() {
+  const weightOrder = [
+    {name:'Средний вес', key:'Средний', size:10, color:colors.green},
+    {name:'Высокий вес', key:'Высокий', size:13, color:colors.blue}
+  ];
+  const traces = weightOrder.map(group => {
+    const rows = competitorCases.filter(d => d.weight === group.key);
+    return {
+      type:'scattergeo', mode:'markers', name:group.name,
+      lat:rows.map(d => d.lat), lon:rows.map(d => d.lon), text:rows.map(d => d.client),
+      customdata:rows.map(d => [d.loc, d.closeness, d.type, d.source]),
+      marker:{size:group.size, color:group.color, opacity:0.78, line:{color:'#ffffff', width:1.4}},
+      hovertemplate:'<b>%{text}</b><br>География: %{customdata[0]}<br>%{customdata[1]}<br>%{customdata[2]}<br><span style="color:#667085">%{customdata[3]}</span><extra></extra>'
+    };
+  });
+  Plotly.newPlot('competitorCaseMap', traces, {...layoutBase, geo: geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h', x:0.02, y:0.02, bgcolor:'rgba(255,255,255,0.72)', bordercolor:'#e8ebef', borderwidth:1, font:{size:11}}}, config);
+}
+drawCompetitorCaseMap();
+
+Plotly.newPlot('marketTreemap', [{
+  type:'treemap',
+  labels:['Рынки','Прямые','управляемые ИИ-звонковые кампании','брендированная партнерская платформа','быстрый звонок по заявке','Близкие','ИИ-надстройки для телефонии','автоматизация сервисных операций','ИИ-секретарь и запись','Стратегические','встроенный голосовой слой','корпоративный клиентский сервис','regulated-ready voice AI','Смежные','полная телефония','чат-боты','аналитика звонков','полный CCaaS'],
+  parents:['','Рынки','Прямые','Прямые','Прямые','Рынки','Близкие','Близкие','Близкие','Рынки','Стратегические','Стратегические','Стратегические','Рынки','Смежные','Смежные','Смежные','Смежные'],
+  values:[0,0,10,9,9,0,8,8,7,0,7,6,7,0,3,3,4,3],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.red,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]},
+  hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['ИИ-звонковые кампании','White-label voice AI','Телефония + ИИ','BPO automation','Быстрый контакт с лидом','CRM / SaaS','Регулируемые коммуникации','AI calling platform','Партнерская платформа','Voice AI for VoIP','BPO automation layer','AI lead caller','Embedded voice layer','Regulated-ready AI Call Center'], color:[colors.blue,colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.red,colors.blue,colors.blue,colors.green,colors.green,colors.amber,colors.purple,colors.red]},
+  link:{source:[0,1,2,3,4,5,6,1,3,6], target:[7,8,9,10,11,12,13,12,13,10], value:[8,8,7,7,8,6,6,4,3,3], color:['rgba(31,111,235,.16)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.18)','rgba(122,90,248,.16)','rgba(240,68,56,.16)','rgba(122,90,248,.16)','rgba(240,68,56,.16)','rgba(18,183,106,.16)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[92,88,82,78,76,70,66,60,46,38,32],
+  y:[90,86,82,78,76,72,68,66,48,40,34],
+  text:['ИИ-звонковые<br>кампании','white-label<br>voice AI','быстрый<br>звонок','VoIP + AI','BPO<br>automation','CRM / SaaS','regulated<br>voice','AI<br>receptionist','voice<br>analytics','chatbot','full<br>CCaaS'],
+  textposition:'top center',
+  marker:{size:[32,31,30,28,28,26,26,24,22,21,20], color:[colors.blue,colors.blue,colors.amber,colors.green,colors.green,colors.purple,colors.red,colors.amber,colors.gray,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:{title:'близость к продукту', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, yaxis:{title:'коммерческая значимость', range:[0,100], tickvals:[0,50,100], ticktext:['низкая','средняя','высокая']}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{
   type:'bar', orientation:'h',
-  y:['AI calling campaigns','Agency white-label','VoIP AI add-on','SDR caller','AI receptionist','BPO automation','Enterprise CX','Conversation intelligence only','Телефония only','Chatbot only','CRM only','Human call center'],
-  x:[96,94,91,88,72,78,46,34,26,22,20,18],
-  marker:{color:['#1f6feb','#1f6feb','#1f6feb','#12b76a','#f79009','#12b76a','#98a2b3','#f04438','#f04438','#f04438','#f04438','#f04438']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:190,r:20,t:12,b:34}, xaxis:{range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
+  y:['Быстрый запуск','white-label и маржа','CRM-результат','стоимость операторов','качество и QA','телефония и номера','юридическая допустимость','записи и транскрипты','вертикальные сценарии'],
+  x:[90,88,86,84,80,76,82,78,72],
+  marker:{color:[colors.blue,colors.blue,colors.amber,colors.green,colors.green,colors.purple,colors.red,colors.gray,colors.amber]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:220,r:25,t:20,b:35}, xaxis:noNumbersAxis('Драйвер'), yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
