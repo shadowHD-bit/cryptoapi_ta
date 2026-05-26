@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Дэшборд анализа ЦА - Суперапп</title>
+  <title>Анализ ЦА супераппа</title>
   <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
 
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe интерфейс", Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.5;
@@ -104,13 +104,15 @@
     .pill.accent { background: var(--accent-soft); color: #1d4ed8; border-color: #d8e8ff; }
     .pill.green { background: #ecfdf3; color: #027a48; border-color: #d1fadf; }
     .pill.amber { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .pill.red { background: #fff1f1; color: #b42318; border-color: #ffd4d1; }
+    .pill.purple { background: #f4f3ff; color: #5b21b6; border-color: #e0d7ff; }
 
     .nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      max-width: 460px;
+      max-width: 560px;
     }
 
     .nav a {
@@ -170,9 +172,9 @@
     }
 
     .metric-value {
-      font-size: 32px;
+      font-size: 24px;
       font-weight: 750;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.03em;
       margin-bottom: 6px;
     }
 
@@ -210,6 +212,7 @@
 
     .plot.tall { height: 470px; }
     .plot.short { height: 300px; }
+    .plot.map { height: 440px; }
 
     .note {
       border: 1px solid #d8e8ff;
@@ -218,6 +221,115 @@
       border-radius: 18px;
       padding: 16px 18px;
       font-size: 14px;
+    }
+
+    .warn {
+      border: 1px solid #fedf89;
+      background: #fffaeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    .standalone-warn {
+      margin: 0 0 22px;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+
+    .simple-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .simple-card-title {
+      font-weight: 750;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .simple-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .segment-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: #fff;
+    }
+
+    .segment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .segment-name {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .segment-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge.primary { background: #ecfdf3; color: #027a48; }
+    .badge.medium { background: #eff4ff; color: #3538cd; }
+    .badge.check { background: #fffaeb; color: #b54708; }
+    .badge.api { background: #fef3f2; color: #b42318; }
+    .badge.purple { background: #f4f3ff; color: #5b21b6; }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 8px 12px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .kv .k { color: var(--muted); }
+    .kv .v { color: #344054; }
+
+    .mini-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-list span {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: #344054;
+      font-size: 12px;
+    }
+
+    .compact-copy {
+      color: #344054;
+      font-size: 13px;
+      margin-bottom: 0;
     }
 
     .footer {
@@ -231,7 +343,7 @@
       .topbar { flex-direction: column; }
       .nav { justify-content: flex-start; max-width: none; }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .plot, .plot.tall { height: 360px; }
+      .plot, .plot.tall, .plot.map { height: 360px; }
       .section-header { flex-direction: column; }
     }
   </style>
@@ -241,69 +353,80 @@
     <header class="topbar">
       <div>
         <h1>Анализ ЦА супераппа</h1>
-        <p class="subtitle"></p>
+        <p class="subtitle">Визуализация итогов исследования B2B-аудитории white-label супераппа: кошелек, коммуникации, P2P, награды, Web3-доступ, платежи и регулярные пользовательские действия</p>
         <div class="tagline">
-          <span class="pill accent">Фокус - app-first</span>
-          <span class="pill">Кошелек + социальный слой</span>
-          <span class="pill">B2B</span>
-          <span class="pill">White-label</span>
-          <span class="pill green">4 основных ICP</span>
-          <span class="pill amber">Pay как усилитель</span>
+          <span class="pill accent">B2B</span>
+          <span class="pill">White-label суперапп</span>
+          <span class="pill">Кошелек + social</span>
+          <span class="pill green">Сегменты</span>
+          <span class="pill purple">География</span>
+          <span class="pill amber">Рынки</span>
+          <span class="pill red">Ограничения</span>
         </div>
       </div>
       <nav class="nav">
-        <a href="#summary">Обзор</a>
+        <a href="#scope">Продукт</a>
+        <a href="#value">Ценность</a>
         <a href="#segments">Сегменты</a>
-        <a href="#core">Ядро app</a>
-        <a href="#not-core">Не фокус</a>
+        <a href="#hypothesis">Гипотезы</a>
+        <a href="#app-module">App vs модули</a>
         <a href="#pains">Боли</a>
-        <a href="#formats">Упаковки</a>
-        <a href="#niches">Ниши</a>
+        <a href="#rare">Редкие</a>
+        <a href="#geo">География</a>
+        <a href="#markets">Рынки</a>
       </nav>
     </header>
 
-    <section class="section" id="summary">
+    <div class="warn standalone-warn">Диаграммы показывают качественные уровни и связи из исследования. Они не являются точной статистикой, финансовой моделью или количественной оценкой рынка</div>
+
+    <section class="section" id="scope">
       <div class="section-header">
         <div>
-          <h2>Краткий результат</h2>
-          <p>Основной фокус - app, где кошелек связан с социальными функциями, P2P и удержанием</p>
+          <h2>Продукт и границы исследования</h2>
+          <p>Текущий продукт - B2B-решение для запуска собственного app, где кошелек связан с общением, P2P, наградами, финансовыми действиями и регулярным возвращением пользователя</p>
         </div>
       </div>
 
-      <div class="grid grid-4">
-        <div class="metric-card">
-          <div class="metric-title">Основной коммерческий фокус</div>
-          <div class="metric-value">4</div>
-          <p class="metric-caption">кошельки, комьюнити, криптосервисы, стейблкоин P2P</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Средний / смежный фокус</div>
-          <div class="metric-value">3</div>
-          <p class="metric-caption">social crypto, Web3, P2P-сообщества</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Проверяемые сегменты</div>
-          <div class="metric-value">4</div>
-          <p class="metric-caption">бренды, loyalty, игры, creator, TON-ниши</p>
-        </div>
-        <div class="metric-card">
-          <div class="metric-title">Не прямой фокус</div>
-          <div class="metric-value">6</div>
-          <p class="metric-caption">только Pay, кошелек, чат, инвестиции, AML, API</p>
-        </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="simple-card"><div class="simple-card-title">Что является продуктом</div><p>Единая пользовательская среда: мобильное приложение, кошелек, чаты, группы, P2P, награды, Web3-доступ, Pay и история действий</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что усиливает продукт</div><p>Инвестиции, Pay-модуль, инвойсы, карты, AML, VIP, расширение, Web, mini app и self-hosted поставка</p></div>
+        <div class="simple-card"><div class="simple-card-title">Что вне базового фокуса</div><p>Только кошелек, только чат, только Pay, только инвестиции, только AML, только Web3-вход или отдельная инфраструктура без app-среды</p></div>
       </div>
 
-      <div class="grid grid-2" style="margin-top:16px">
+      <div class="grid grid-2">
         <div class="chart-card">
-          <h3 class="chart-title">Распределение спроса</h3>
-          <p class="chart-desc">Что относится к супераппу, а что уходит в отдельные продукты</p>
-          <div id="demandSplit" class="plot short"></div>
+          <h3 class="chart-title">Состав текущего продукта</h3>
+          <p class="chart-desc">Ядро app, социальный слой, финансовые действия и расширения</p>
+          <div id="productComposition" class="plot tall"></div>
         </div>
         <div class="chart-card">
-          <h3 class="chart-title">Приоритет сегментов</h3>
-          <p class="chart-desc">Связь с app-first логикой и коммерческий потенциал</p>
-          <div id="priorityBubble" class="plot short"></div>
+          <h3 class="chart-title">Границы исследования</h3>
+          <p class="chart-desc">Что остается супераппом, а что превращается в отдельный модуль</p>
+          <div id="researchBoundary" class="plot tall"></div>
         </div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+          <h3 class="chart-title">Роль продуктовых слоев</h3>
+          <p class="chart-desc">Базовая ценность формируется на пересечении активов, общения и действий с деньгами</p>
+          <div id="productLayers" class="plot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="value">
+      <div class="section-header">
+        <div>
+          <h2>Результаты ценности для клиента</h2>
+          <p>Ключевая ценность - не набор функций, а собственное приложение, где аудитория клиента чаще возвращается, общается, переводит средства, получает награды и совершает финансовые действия</p>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:16px">
+        <div class="metric-card"><div class="metric-title">Базовая ценность</div><div class="metric-value">Единая среда</div><p class="metric-caption">кошелек, профиль, история, переводы, уведомления</p></div>
+        <div class="metric-card"><div class="metric-title">B2B-ценность</div><div class="metric-value">Аудитория внутри app</div><p class="metric-caption">удержание, бренд, контроль опыта, собственная экосистема</p></div>
+        <div class="metric-card"><div class="metric-title">Ростовая ценность</div><div class="metric-value">Действия и монетизация</div><p class="metric-caption">P2P, Pay, награды, инвестиции, VIP, партнерские сценарии</p></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Карта ценности</h3><p class="chart-desc">Что формирует ценность для B2B-клиента</p><div id="valueTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Ценность по типу клиента</h3><p class="chart-desc">Разные клиенты покупают разные причины для регулярного использования app</p><div id="valueRadar" class="plot tall"></div></div>
       </div>
     </section>
 
@@ -311,135 +434,78 @@
       <div class="section-header">
         <div>
           <h2>Итоговая модель сегментов</h2>
-          <p>Сегменты сгруппированы по роли app в продукте клиента</p>
+          <p>Сегменты сгруппированы по роли супераппа в продукте клиента: полный app, social wallet, community app, P2P balance app или проверяемая легкая поставка</p>
         </div>
       </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Иерархия сегментов</h3>
-          <p class="chart-desc">Основной, средний, проверяемый и стратегический фокус</p>
-          <div id="segmentTreemap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Сила сегментов</h3>
-          <p class="chart-desc">Условная оценка по совпадению с продуктом</p>
-          <div id="segmentBars" class="plot tall"></div>
-        </div>
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="chart-card"><h3 class="chart-title">Итоговая структура сегментов</h3><p class="chart-desc">Основные, средние, проверяемые и смежные направления</p><div id="segmentSunburst" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Роль app в сегментах</h3><p class="chart-desc">Суперапп как среда, слой удержания, комьюнити или P2P-баланс</p><div id="segmentRoles" class="plot tall"></div></div>
       </div>
-    </section>
-
-    <section class="section" id="core">
-      <div class="section-header">
-        <div>
-          <h2>Ядро app</h2>
-          <p>Главная связка - кошелек, социальные функции, P2P, награды и удержание</p>
-        </div>
-      </div>
-
-      <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Роль продуктовых слоев</h3>
-          <p class="chart-desc">Что является ядром, а что усиливает продукт</p>
-          <div id="layerDonut" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Связка функций и сегментов</h3>
-          <p class="chart-desc">Насколько функции важны для разных групп клиентов</p>
-          <div id="featureHeatmap" class="plot"></div>
-        </div>
+      <div class="grid grid-3">
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Кошельки и криптосервисы</div><div class="segment-meta">Удержание вокруг кошелька</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Обычный кошелек расширяется в app с чатами, P2P, наградами и финансовыми действиями</p><div class="mini-list"><span>Кошелек</span><span>Чаты</span><span>P2P</span><span>Награды</span><span>Web3</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Крипто-комьюнити и token-среды</div><div class="segment-meta">Собственная среда сообщества</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Сообщество получает кошелек, группы, токен, активности и награды внутри одного app</p><div class="mini-list"><span>Группы</span><span>Token</span><span>Награды</span><span>Sharing</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Региональные криптосервисы</div><div class="segment-meta">App-экосистема для аудитории</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Биржа, обменник или криптосервис расширяет продукт в сторону app с частыми сценариями</p><div class="mini-list"><span>Обмен</span><span>Pay</span><span>Баланс</span><span>VIP</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Финтехи и P2P-кошельки</div><div class="segment-meta">Цифровой баланс и переводы</div></div><span class="badge primary">Основной</span></div><p class="compact-copy">Пользователь держит баланс, переводит, запрашивает средства, оплачивает и видит историю</p><div class="mini-list"><span>PayMe</span><span>QR</span><span>USDT / USDC</span><span>AML</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Web3-платформы</div><div class="segment-meta">Вход в приложения и экосистему</div></div><span class="badge medium">Средний</span></div><p class="compact-copy">Суперапп может быть точкой входа в dApp, mini apps, сообщества и Web3-действия</p><div class="mini-list"><span>WalletConnect</span><span>Web</span><span>Смарт-кошелек</span><span>Mini app</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Social / P2P сообщества</div><div class="segment-meta">Чат + деньги + доверие</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Группы и сделки получают переводы в чате, escrow, споры, жалобы и историю</p><div class="mini-list"><span>Escrow</span><span>Споры</span><span>Группы</span><span>Лимиты</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Creator и закрытые клубы</div><div class="segment-meta">Монетизация аудитории</div></div><span class="badge check">Проверка</span></div><p class="compact-copy">Клуб или автор получает чаты, доступы, оплаты, награды и внутренний баланс</p><div class="mini-list"><span>Pay</span><span>Подписки</span><span>Группы</span><span>Награды</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Бренды, игры и loyalty</div><div class="segment-meta">Награды и цифровые активы</div></div><span class="badge medium">Смежный</span></div><p class="compact-copy">Нужны баллы, статусы, NFT, фанатские активности и повторное взаимодействие</p><div class="mini-list"><span>Loyalty</span><span>NFT</span><span>Фанаты</span><span>Push</span></div></div>
+        <div class="segment-card"><div class="segment-top"><div><div class="segment-name">Социальные приложения</div><div class="segment-meta">Финансовый слой в мессенджере</div></div><span class="badge purple">Стратегический</span></div><p class="compact-copy">Большой потенциал, но сложная продажа и высокий шанс собственной разработки</p><div class="mini-list"><span>Кошелек</span><span>P2P</span><span>Масштаб</span><span>Privacy</span></div></div>
       </div>
     </section>
 
-    <section class="section" id="not-core">
-      <div class="section-header">
-        <div>
-          <h2>Что не является прямой ЦА</h2>
-          <p>Если нужен один модуль, это не прямой фокус супераппа</p>
-        </div>
-      </div>
-
+    <section class="section" id="hypothesis">
+      <div class="section-header"><div><h2>Результаты гипотезной сегментации</h2><p>Гипотезы подтвердили: сегмент релевантен только если ему нужна единая среда, а не один отдельный модуль</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Матрица app vs отдельный модуль</h3>
-          <p class="chart-desc">Чем выше и правее - тем ближе к супераппу</p>
-          <div id="fitMatrix" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Запросы вне прямого фокуса</h3>
-          <p class="chart-desc">Куда относить отдельные продуктовые запросы</p>
-          <div id="notCoreBars" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Связь функций и сегментов</h3><p class="chart-desc">Sankey показывает, какие блоки продукта усиливают разные сегменты</p><div id="hypothesisSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Функциональные слои</h3><p class="chart-desc">Базовая ценность - связка кошелька, общения и финансовых действий</p><div id="functionLayers" class="plot tall"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="app-module">
+      <div class="section-header"><div><h2>Что остается супераппом, а что является отдельным модулем</h2><p>Критерий - нужна ли клиенту собственная пользовательская среда, где финансовые и социальные действия связаны между собой</p></div></div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Суперапп и смежные запросы</h3><p class="chart-desc">Если нет аудитории, регулярных действий и связи social + finance, это скорее отдельный модуль</p><div id="appModuleMatrix" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Критерии попадания в суперапп</h3><p class="chart-desc">Что должно быть у клиента, чтобы продукт не был избыточным</p><div id="appFitBars" class="plot tall"></div></div>
       </div>
     </section>
 
     <section class="section" id="pains">
-      <div class="section-header">
-        <div>
-          <h2>Карта B2B-болей</h2>
-          <p>Ключевые боли, которые должен закрывать продукт</p>
-        </div>
-      </div>
-
+      <div class="section-header"><div><h2>Боли клиентов</h2><p>Главные боли связаны с удержанием, разрывом между кошельком и коммуникацией, монетизацией аудитории и рисками финансовых действий</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Боли по сегментам</h3>
-          <p class="chart-desc">Условная выраженность болей по ключевым группам</p>
-          <div id="painHeatmap" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Главные причины покупки</h3>
-          <p class="chart-desc">Индекс значимости для app-first продукта</p>
-          <div id="painReasons" class="plot tall"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Карта болей по сегментам</h3><p class="chart-desc">Качественная карта без точных расчетов</p><div id="painHeatmap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Причины сложности внедрения</h3><p class="chart-desc">Почему продажа полного app отличается от продажи отдельного модуля</p><div id="painRadar" class="plot tall"></div></div>
       </div>
     </section>
 
-    <section class="section" id="formats">
-      <div class="section-header">
-        <div>
-          <h2>Продуктовые упаковки</h2>
-          <p>Разные сегменты требуют разных форматов поставки</p>
-        </div>
-      </div>
-
+    <section class="section" id="rare">
+      <div class="section-header"><div><h2>Нишевые и редкие сегменты</h2><p>Эти направления подходят для пилотов, легких пакетов и проверки спроса, но не должны менять основной фокус</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Связь сегментов и упаковок</h3>
-          <p class="chart-desc">Какой формат подходит каждой группе</p>
-          <div id="formatSankey" class="plot tall"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Роль усилителей</h3>
-          <p class="chart-desc">Pay, инвестиции, Web, AML и расширение как дополнительные слои</p>
-          <div id="boosterBars" class="plot tall"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">Редкие направления</h3><p class="chart-desc">Ближе к правому верхнему углу - выше связь с текущим продуктом</p><div id="rareQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Наблюдаемые ниши</h3><p class="chart-desc">Ниши полезны для пилотов и отдельных пакетов</p><div id="rareTreemap" class="plot tall"></div></div>
       </div>
     </section>
 
-    <section class="section" id="niches">
-      <div class="section-header">
-        <div>
-          <h2>Нишевые сегменты</h2>
-          <p>Направления для пилотов и проверки</p>
-        </div>
-      </div>
-
+    <section class="section" id="geo">
+      <div class="section-header"><div><h2>География</h2><p>География разделена на спрос по отдельному географическому исследованию и карту стран, где найдены конкуренты, аналоги или кейсы из конкурентного анализа</p></div></div>
       <div class="grid grid-2">
-        <div class="chart-card">
-          <h3 class="chart-title">Ниши по зрелости и fit</h3>
-          <p class="chart-desc">Чем выше и правее - тем лучше для пилота</p>
-          <div id="nicheQuadrant" class="plot"></div>
-        </div>
-        <div class="chart-card">
-          <h3 class="chart-title">Карта ниш</h3>
-          <p class="chart-desc">Условный вес нишевых направлений</p>
-          <div id="nicheTreemap" class="plot"></div>
-        </div>
+        <div class="chart-card"><h3 class="chart-title">География спроса на суперапп</h3><p class="chart-desc">App-first, mobile wallet, P2P, social commerce и embedded finance</p><div id="demandMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Платежно-P2P и wallet-first рынки</h3><p class="chart-desc">Где платежи, QR, P2P и мобильный кошелек формируют привычку к app</p><div id="p2pWalletMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Enterprise / ecosystem хабы</h3><p class="chart-desc">Где вероятнее крупные B2B-клиенты и стратегические проекты</p><div id="hubMap" class="plot map"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Сложность прямого выхода</h3><p class="chart-desc">Рынки, где спрос может быть сильным, но продажа требует осторожности</p><div id="restrictionMap" class="plot map"></div></div>
+        <div class="chart-card" style="grid-column: 1 / -1;"><h3 class="chart-title">География конкурентов и рыночных аналогов</h3><p class="chart-desc">Точки показывают страны, связанные с конкурентами, клиентскими кейсами и app-аналогами из анализа конкурентов</p><div id="competitorCaseMap" class="plot map"></div></div>
       </div>
     </section>
 
-    <div class="footer">Дэшборд по итоговой модели ЦА супераппа</div>
+    <section class="section" id="markets">
+      <div class="section-header"><div><h2>Рыночные направления</h2><p>Рынки не повторяют ICP. Они показывают, почему возникает спрос: повседневный app, social wallet, комьюнити-экономика, P2P-баланс, mini apps и регулируемая финансовая среда</p></div></div>
+      <div class="grid grid-2">
+        <div class="chart-card"><h3 class="chart-title">Карта рыночных направлений</h3><p class="chart-desc">Прямые, близкие, проверяемые и смежные рынки</p><div id="marketTreemap" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Рынок → спрос → упаковка</h3><p class="chart-desc">Как рыночный спрос превращается в формат поставки</p><div id="marketSankey" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Близость рынка к продукту</h3><p class="chart-desc">Ось без точных значений, только качественная карта</p><div id="marketQuadrant" class="plot tall"></div></div>
+        <div class="chart-card"><h3 class="chart-title">Что усиливает спрос</h3><p class="chart-desc">Повторяющиеся драйверы из исследования</p><div id="marketDrivers" class="plot tall"></div></div>
+      </div>
+    </section>
   </main>
 
 <script>
@@ -453,171 +519,238 @@ const layoutBase = {
   xaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'},
   yaxis: {gridcolor: '#eef1f5', zerolinecolor: '#eef1f5'}
 };
+const colors = {blue:'#1f6feb', green:'#12b76a', amber:'#f79009', red:'#f04438', purple:'#7a5af8', gray:'#98a2b3'};
 
-Plotly.newPlot('demandSplit', [{
-  type: 'pie',
-  hole: 0.62,
-  labels: ['Суперапп', 'Кошелек', 'Pay / процессинг', 'Инвестиции / AML / API'],
-  values: [48, 18, 18, 16],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}<br>%{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb', '#12b76a', '#f79009', '#98a2b3'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
+const _plotlyNewPlot = Plotly.newPlot.bind(Plotly);
+Plotly.newPlot = function(divId, data, layout, config) {
+  const el = typeof divId === 'string' ? document.getElementById(divId) : divId;
+  if (!el) { console.warn('Не найден контейнер диаграммы:', divId); return Promise.resolve(); }
+  return _plotlyNewPlot(divId, data, layout, config);
+};
 
-Plotly.newPlot('priorityBubble', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [94, 88, 84, 80, 70, 62, 54, 48, 38],
-  y: [96, 92, 87, 84, 74, 66, 58, 50, 88],
-  text: ['Кошельки<br>как app', 'Token<br>экосистемы', 'Региональные<br>криптосервисы', 'Стейблкоин<br>P2P', 'Social<br>crypto', 'P2P<br>сообщества', 'Бренды<br>loyalty', 'Creator<br>клубы', 'Мессенджеры'],
-  textposition: 'top center',
-  marker: {size: [34, 32, 30, 29, 24, 22, 20, 18, 22], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#f79009','#98a2b3'], opacity: 0.86, line: {color: 'white', width: 2}},
-  hovertemplate: 'Коммерческий потенциал: %{x}<br>Связь с app: %{y}<extra></extra>'
-}], {...layoutBase,
-  xaxis: {title: 'Коммерческий потенциал', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Связь с app-first логикой', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'line', x0:50, x1:50, y0:0, y1:100, line:{color:'#e8ebef', dash:'dot'}},
-    {type:'line', x0:0, x1:100, y0:50, y1:50, line:{color:'#e8ebef', dash:'dot'}}
-  ]
-}, config);
+function qualityAxis(title) { return {title:title, tickvals:[0,50,100], ticktext:['Низко','Средне','Высоко'], gridcolor:'#eef1f5', zerolinecolor:'#eef1f5'}; }
+function noNumX(title) { return {title:title, showticklabels:false, showgrid:false, zeroline:false}; }
+function mapColors(color) { return [[0,'#f7f8fa'],[.5,color === colors.blue ? '#9fc3ff' : color === colors.green ? '#8ee3bd' : color === colors.purple ? '#c5b5ff' : color === colors.red ? '#fecdca' : '#fedf89'],[1,color]]; }
+function drawMap(divId, data, scale, title) {
+  Plotly.newPlot(divId, [{
+    type:'choropleth', locationmode:'ISO-3', locations:data.map(d=>d.iso), z:data.map(d=>d.v), text:data.map(d=>d.name), customdata:data.map(d=>d.note),
+    zmin:0, zmax:100, colorscale:scale, marker:{line:{color:'#fff',width:.7}},
+    colorbar:{title:{text:title,side:'top'}, thickness:12, len:.7, outlinewidth:0, tickvals:[20,55,90], ticktext:['Низко','Средне','Высоко'], tickfont:{size:11,color:'#667085'}, titlefont:{size:11,color:'#667085'}},
+    hovertemplate:'<b>%{text}</b><br>%{customdata}<extra></extra>'
+  }], {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}}, config);
+}
+const geoBase = {projection:{type:'natural earth'}, showframe:false, showcoastlines:true, coastlinecolor:'#d9e0ea', showcountries:true, countrycolor:'#ffffff', showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#fbfcff', bgcolor:'#ffffff'};
 
-Plotly.newPlot('segmentTreemap', [{
+Plotly.newPlot('productComposition', [{
   type:'treemap',
-  labels:['Все сегменты','Основной ICP','Кошельки как app','Крипто-комьюнити и token','Региональные криптосервисы','Стейблкоин P2P','Средний ICP','Social crypto','Web3-сообщества','P2P-сообщества','Проверяемые','Бренды / loyalty','Игры / фанаты','Creator-клубы','Telegram / TON','Стратегические','Мессенджеры','Крупные финтехи'],
-  parents:['','Все сегменты','Основной ICP','Основной ICP','Основной ICP','Основной ICP','Все сегменты','Средний ICP','Средний ICP','Средний ICP','Все сегменты','Проверяемые','Проверяемые','Проверяемые','Проверяемые','Все сегменты','Стратегические','Стратегические'],
-  values:[0,0,28,26,23,21,0,15,13,11,0,10,9,8,7,0,9,8],
-  marker:{colors:['#ffffff','#eef5ff','#1f6feb','#1f6feb','#12b76a','#12b76a','#f4f3ff','#7a5af8','#7a5af8','#f79009','#fffaeb','#f79009','#f79009','#f79009','#f79009','#f7f8fa','#98a2b3','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Условный вес: %{value}<extra></extra>'
+  labels:['Суперапп','Ядро app','Мобильное приложение','Профиль и настройки','Push-уведомления','Кошелек','Балансы и активы','История операций','Отправка и получение','Социальный слой','Личные чаты','Группы','Звонки','Деньги в общении','P2P-переводы','PayMe','Escrow','Вовлечение','Награды','VIP','Sharing','Финансовый рост','Обмены','Инвестиции','Портфолио','Платежный слой','Pay','Инвойсы','QR','Инфраструктура','Web','Расширение','WalletConnect','Безопасность','Seed / PIN','AML','Скоринг'],
+  parents:['','Суперапп','Ядро app','Ядро app','Ядро app','Суперапп','Кошелек','Кошелек','Кошелек','Суперапп','Социальный слой','Социальный слой','Социальный слой','Суперапп','Деньги в общении','Деньги в общении','Деньги в общении','Суперапп','Вовлечение','Вовлечение','Вовлечение','Суперапп','Финансовый рост','Финансовый рост','Финансовый рост','Суперапп','Платежный слой','Платежный слой','Платежный слой','Суперапп','Инфраструктура','Инфраструктура','Инфраструктура','Суперапп','Безопасность','Безопасность','Безопасность'],
+  values:[0,0,9,7,7,0,9,8,8,0,8,8,6,0,8,7,6,0,7,5,6,0,6,5,6,0,6,5,5,0,5,5,6,0,8,7,6],
+  textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f7f8fa',colors.gray,colors.gray,colors.gray,'#fff1f1',colors.red,colors.red,colors.red]},
+  hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('segmentBars', [{
-  type:'bar', orientation:'h',
-  y:['Кошельки как ежедневный app','Крипто-комьюнити и token','Региональные криптосервисы','Стейблкоин-кошельки с P2P','Social crypto / Web3','P2P-сообщества','Бренды / loyalty','Creator / клубы','Мессенджеры'],
-  x:[96,92,87,84,74,66,58,50,46],
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009','#f79009','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:245,r:24,t:20,b:36}, xaxis:{title:'Fit с продуктом', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('layerDonut', [{
-  type: 'pie',
-  hole: 0.58,
-  labels: ['Кошелек', 'Социальный слой', 'P2P / деньги в чате', 'Награды / удержание', 'Pay', 'Инвестиции', 'Web / расширение', 'AML'],
-  values: [22, 19, 16, 13, 10, 8, 7, 5],
-  textinfo: 'label+percent',
-  hovertemplate: '%{label}: %{value}%<extra></extra>',
-  marker: {colors: ['#1f6feb','#7a5af8','#12b76a','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], line: {color: 'white', width: 3}}
-}], {...layoutBase, margin: {l: 10, r: 10, t: 18, b: 18}, showlegend: false}, config);
-
-const segs = ['Кошельки','Token','Криптосервисы','Стейблкоин P2P','Social Web3','P2P группы','Loyalty','Creator'];
-const feats = ['Кошелек','Чаты','P2P','Награды','Pay','Инвестиции','Web3','AML'];
-const featureZ = [
-  [10,8,8,7,6,6,8,7],
-  [9,10,8,10,5,6,9,5],
-  [9,7,8,6,8,7,7,8],
-  [9,6,10,5,9,5,4,9],
-  [8,10,7,8,4,4,10,4],
-  [7,9,10,5,7,3,3,8],
-  [6,8,5,10,7,3,5,4],
-  [5,9,5,8,8,3,3,3]
-];
-Plotly.newPlot('featureHeatmap', [{
-  type:'heatmap', x:feats, y:segs, z:featureZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Важность'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:120,r:20,t:20,b:80}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('fitMatrix', [{
-  type: 'scatter', mode: 'markers+text',
-  x: [90, 84, 80, 74, 60, 52, 36, 30, 24, 18, 14],
-  y: [92, 88, 84, 80, 62, 56, 40, 34, 28, 22, 18],
-  text: ['Кошелек<br>+ social', 'Token<br>community', 'Криптосервис<br>app', 'Стейблкоин<br>P2P', 'Social<br>Web3', 'P2P<br>escrow', 'Только<br>Pay', 'Только<br>кошелек', 'Только<br>чат', 'Только<br>инвестиции', 'Только<br>AML/API'],
-  textposition: 'middle center',
-  marker: {size: [45,42,40,38,34,32,30,30,28,28,28], color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], opacity: 0.18, line: {color: ['#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#98a2b3','#98a2b3','#98a2b3','#98a2b3','#98a2b3'], width: 2}}
-}], {...layoutBase,
-  xaxis: {title: 'Единая пользовательская среда', range: [0, 100], gridcolor: '#eef1f5'},
-  yaxis: {title: 'Связь общения и денег', range: [0, 100], gridcolor: '#eef1f5'},
-  shapes: [
-    {type:'rect', x0:50, x1:100, y0:50, y1:100, fillcolor:'#eef5ff', opacity:0.45, line:{width:0}},
-    {type:'rect', x0:0, x1:50, y0:0, y1:50, fillcolor:'#f7f8fa', opacity:0.7, line:{width:0}}
-  ],
-  annotations: [
-    {x:75, y:98, text:'Суперапп', showarrow:false, font:{color:'#1f6feb', size:12}},
-    {x:25, y:8, text:'Отдельный продукт / модуль', showarrow:false, font:{color:'#667085', size:12}}
-  ]
-}, config);
-
-Plotly.newPlot('notCoreBars', [{
-  type:'bar', orientation:'h',
-  y:['Только Pay','Только кошелек','Только чат','Только инвестиции','Только AML','Только API'],
-  x:[82,78,70,62,58,55],
-  marker:{color:['#f79009','#12b76a','#7a5af8','#98a2b3','#98a2b3','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:150,r:24,t:20,b:36}, xaxis:{title:'Сила отдельного спроса', gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-const painSegments = ['Кошельки','Token','Криптосервисы','Стейблкоин P2P','Social Web3','P2P группы','Loyalty','Creator'];
-const pains = ['Частота входа','Удержание','Аудитория вне app','Связь чата и денег','Монетизация','Риски / AML','Юридическая модель','Поддержка'];
-const painZ = [
-  [10,9,7,8,8,7,6,7],
-  [9,10,10,8,7,5,7,7],
-  [8,9,7,7,9,8,8,8],
-  [8,8,6,8,8,10,10,8],
-  [7,9,9,8,6,4,5,6],
-  [7,8,8,10,6,10,9,9],
-  [8,8,6,5,7,4,5,6],
-  [7,8,7,5,8,3,5,5]
-];
-Plotly.newPlot('painHeatmap', [{
-  type:'heatmap', x:pains, y:painSegments, z:painZ,
-  colorscale:[[0,'#f7f8fa'],[0.5,'#d8e8ff'],[1,'#1f6feb']],
-  showscale:true, colorbar:{title:'Сила'},
-  hovertemplate:'%{y}<br>%{x}: %{z}/10<extra></extra>'
-}], {...layoutBase, margin:{l:120,r:20,t:20,b:115}, xaxis:{tickangle:-35}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('painReasons', [{
-  type:'bar', orientation:'h',
-  y:['Низкая частота входа','Аудитория вне продукта','Нет связи общения и денег','Сложная монетизация','Регуляторные риски','Нет P2P-доверия','Сложный вход в Web3','Нет единой истории'],
-  x:[96,92,88,82,78,72,68,62],
-  text:[96,92,88,82,78,72,68,62],
-  textposition:'outside',
-  marker:{color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#f79009','#f79009','#7a5af8','#98a2b3']},
-  hovertemplate:'%{y}: %{x}<extra></extra>'
-}], {...layoutBase, margin:{l:215,r:30,t:20,b:36}, xaxis:{title:'Индекс значимости', range:[0,100], gridcolor:'#eef1f5'}, yaxis:{autorange:'reversed'}}, config);
-
-Plotly.newPlot('formatSankey', [{
+Plotly.newPlot('researchBoundary', [{
   type:'sankey', arrangement:'snap',
-  node:{pad:18, thickness:16, line:{color:'#e8ebef',width:1}, label:['Кошельки','Token-экосистемы','Криптосервисы','Стейблкоин P2P','Social Web3','P2P группы','Loyalty / бренды','App как кошелек','Community app','Crypto service app','P2P money app','Social wallet','P2P escrow app','Rewards app'], color:['#eef5ff','#eef5ff','#ecfdf3','#ecfdf3','#f4f3ff','#fffaeb','#fffaeb','#1f6feb','#1f6feb','#12b76a','#12b76a','#7a5af8','#f79009','#f79009']},
-  link:{source:[0,1,2,3,4,5,6], target:[7,8,9,10,11,12,13], value:[9,8,7,7,5,5,4], color:['rgba(31,111,235,.18)','rgba(31,111,235,.18)','rgba(18,183,106,.18)','rgba(18,183,106,.18)','rgba(122,90,248,.18)','rgba(247,144,9,.18)','rgba(247,144,9,.18)']}
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['B2B-заказчик','Нужна app-среда','Есть аудитория','Есть social + finance','Нужен один модуль','Прямой анализ','Проверяемый анализ','Смежный запрос'], color:[colors.gray,colors.blue,colors.green,colors.purple,colors.gray,colors.blue,colors.amber,colors.gray]},
+  link:{source:[0,0,1,1,2,3,4], target:[1,4,2,3,5,5,7], value:[9,5,8,8,8,8,5], color:['rgba(31,111,235,.16)','rgba(152,162,179,.20)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(31,111,235,.16)','rgba(31,111,235,.16)','rgba(152,162,179,.20)']},
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
 
-Plotly.newPlot('boosterBars', [{
-  type:'bar',
-  x:['Pay','Инвойсы','Карта','Инвестиции','Web','Расширение','AML','VIP','Escrow','Marketplace'],
-  y:[7,6,6,7,6,6,8,5,8,4],
-  marker:{color:['#f79009','#f79009','#f79009','#7a5af8','#98a2b3','#98a2b3','#1f6feb','#98a2b3','#12b76a','#98a2b3']},
-  hovertemplate:'%{x}: %{y}/10<extra></extra>'
-}], {...layoutBase, margin:{l:42,r:20,t:20,b:105}, yaxis:{title:'Роль усилителя', range:[0,10]}, xaxis:{tickangle:-35}}, config);
+Plotly.newPlot('productLayers', [{
+  type:'bar', orientation:'h',
+  y:['Кошелек и активы','Социальный слой','P2P и деньги в чате','Награды и вовлечение','Pay и QR','Инвестиции и портфолио','Web3-доступ','AML и безопасность','B2B-поставка'],
+  x:[96,92,90,78,70,62,68,76,74],
+  marker:{color:[colors.blue,colors.purple,colors.purple,colors.amber,colors.green,colors.green,colors.purple,colors.red,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:190,r:24,t:20,b:36}, xaxis:noNumX('Роль в продукте'), yaxis:{autorange:'reversed'}}, config);
 
-Plotly.newPlot('nicheQuadrant', [{
-  type:'scatter', mode:'markers+text',
-  x:[72,68,63,58,54,50,45,40,36,32],
-  y:[78,82,76,72,62,58,55,50,46,42],
-  text:['Telegram<br>TON','Token<br>сообщества','P2P<br>группы','Долларовые<br>кошельки','Loyalty<br>бренды','Фанаты<br>игры','Creator<br>клубы','DAO','NFT<br>коллекции','Инвест<br>клубы'],
-  textposition:'top center',
-  marker:{size:[30,30,28,28,24,23,22,20,20,20], color:['#1f6feb','#1f6feb','#12b76a','#12b76a','#f79009','#f79009','#f79009','#7a5af8','#7a5af8','#98a2b3'], opacity:.86, line:{color:'white',width:2}},
-  hovertemplate:'Понятность спроса: %{x}<br>Связь с app: %{y}<extra></extra>'
-}], {...layoutBase, xaxis:{title:'Понятность спроса', range:[0,100]}, yaxis:{title:'Связь с супераппом', range:[0,100]}, shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
-
-Plotly.newPlot('nicheTreemap', [{
+Plotly.newPlot('valueTreemap', [{
   type:'treemap',
-  labels:['Ниши','Telegram / TON','Token-сообщества','P2P-группы','Региональные долларовые кошельки','Бренды / loyalty','Игровые сообщества','Creator / клубы','DAO','NFT-комьюнити','Микро-инвест клубы'],
-  parents:['','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши','Ниши'],
-  values:[0,20,18,16,15,12,10,9,6,6,4],
-  marker:{colors:['#ffffff','#1f6feb','#1f6feb','#12b76a','#12b76a','#f79009','#f79009','#f79009','#7a5af8','#7a5af8','#98a2b3']},
-  textinfo:'label+value',
-  hovertemplate:'%{label}<br>Вес проверки: %{value}<extra></extra>'
+  labels:['Ценность','Удержание','Частый вход','Push','Награды','Социальная среда','Чаты','Группы','Звонки','Финансовые действия','P2P','PayMe','Escrow','Монетизация','Pay','Обмены','Инвестиции','Контроль','Бренд','Self-hosted','Исходники','Риски','AML','Скоринг','Жалобы'],
+  parents:['','Ценность','Удержание','Удержание','Удержание','Ценность','Социальная среда','Социальная среда','Социальная среда','Ценность','Финансовые действия','Финансовые действия','Финансовые действия','Ценность','Монетизация','Монетизация','Монетизация','Ценность','Контроль','Контроль','Контроль','Ценность','Риски','Риски','Риски'],
+  values:[0,0,9,6,7,0,8,8,6,0,8,7,6,0,6,6,5,0,8,7,6,0,7,6,6], textinfo:'label',
+  marker:{colors:['#fff','#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#ecfdf3',colors.green,colors.green,colors.green,'#eef5ff',colors.blue,colors.blue,colors.blue,'#f7f8fa',colors.gray,colors.gray,colors.gray,'#fff1f1',colors.red,colors.red,colors.red]}, hovertemplate:'%{label}<extra></extra>'
 }], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('valueRadar', [
+  {type:'scatterpolar', r:[9,9,8,7,6,8], theta:['Удержание','Социальный слой','P2P','Монетизация','Риски','Бренд'], fill:'toself', name:'кошельки / криптосервисы', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,9,7,7,6,9], theta:['Удержание','Социальный слой','P2P','Монетизация','Риски','Бренд'], fill:'toself', name:'комьюнити', line:{color:colors.purple}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[7,6,9,7,9,6], theta:['Удержание','Социальный слой','P2P','Монетизация','Риски','Бренд'], fill:'toself', name:'финтех / P2P', line:{color:colors.green}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:40,r:40,t:20,b:20}, showlegend:true}, config);
+
+Plotly.newPlot('segmentSunburst', [{
+  type:'sunburst',
+  labels:['Сегменты','Основной фокус','Кошельки и криптосервисы','Крипто-комьюнити','Региональные криптосервисы','Финтехи и P2P-кошельки','Средний фокус','Web3-платформы','Social wallet / Web3-сообщества','Платежные сценарии вокруг app','Проверяемые','P2P-сообщества','Creator / клубы','Игры / fan / loyalty','Стратегический','Социальные приложения','Регулируемые финэкосистемы','Смежный спрос','Только кошелек','Только Pay','Только чат','Только AML'],
+  parents:['','Сегменты','Основной фокус','Основной фокус','Основной фокус','Основной фокус','Сегменты','Средний фокус','Средний фокус','Средний фокус','Сегменты','Проверяемые','Проверяемые','Проверяемые','Сегменты','Стратегический','Стратегический','Сегменты','Смежный спрос','Смежный спрос','Смежный спрос','Смежный спрос'],
+  values:[0,0,10,9,8,8,0,6,6,5,0,5,4,4,0,4,5,0,2,2,2,2], textinfo:'label',
+  marker:{colors:['#fff','#ecfdf3',colors.green,colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#eef5ff',colors.blue,colors.blue,'#f7f8fa',colors.gray,colors.gray,colors.gray,colors.gray]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('segmentRoles', [{
+  type:'bar', orientation:'h',
+  y:['полный WL-суперапп','social wallet layer','community app','app ecosystem package','P2P balance app','mini app / Web3-вход','rewards + wallet','creator / fan app','regulated-ready app','отдельный модуль'],
+  x:[94,88,84,80,78,60,56,50,70,34],
+  marker:{color:[colors.blue,colors.green,colors.purple,colors.green,colors.green,colors.amber,colors.amber,colors.amber,colors.purple,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:220,r:30,t:20,b:36}, xaxis:noNumX('Роль app'), yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('hypothesisSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1},
+    label:['Кошелек','Чаты и группы','P2P / PayMe','Награды','Web3-доступ','Pay / QR','Инвестиции','AML / безопасность','Кошельки','Комьюнити','Региональные криптосервисы','Финтехи P2P','Web3-платформы','P2P-группы','Creator / фанаты'],
+    color:[colors.blue,colors.purple,colors.green,colors.amber,colors.purple,colors.green,colors.green,colors.red,colors.blue,colors.purple,colors.green,colors.green,colors.purple,colors.amber,colors.amber]},
+  link:{source:[0,1,2,3,4,7,0,1,2,3,4,0,2,5,6,7,0,2,5,7,0,4,1,2,7,1,2,5,7,1,3,5], target:[8,8,8,8,8,8,9,9,9,9,9,10,10,10,10,10,11,11,11,11,12,12,13,13,13,14,14,14,14,14,14,14], value:[8,7,7,7,6,6,7,8,7,8,6,7,6,6,5,6,8,9,6,8,7,8,7,8,7,8,5,5,4,7,7,6], color:Array(32).fill('rgba(31,111,235,.13)')},
+  hovertemplate:'%{source.label} → %{target.label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('functionLayers', [{
+  type:'treemap',
+  labels:['Функции','База app','iOS / Android','Профиль','Уведомления','Кошелек','Балансы','История','Переводы','Social','Чаты','Группы','Звонки','Money in chat','PayMe','Escrow','Транзакции в чате','Growth','Награды','VIP','Referral','Finance','Pay','Инвестиции','Портфолио','Infra','Web','Расширение','WalletConnect','Risk','AML','Блокировки','Отчеты'],
+  parents:['','Функции','База app','База app','База app','Функции','Кошелек','Кошелек','Кошелек','Функции','Social','Social','Social','Функции','Money in chat','Money in chat','Money in chat','Функции','Growth','Growth','Growth','Функции','Finance','Finance','Finance','Функции','Infra','Infra','Infra','Функции','Risk','Risk','Risk'],
+  values:[0,0,9,7,7,0,9,8,8,0,8,8,6,0,7,6,7,0,7,5,5,0,6,5,5,0,5,5,6,0,7,6,5], textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#f4f3ff',colors.purple,colors.purple,colors.purple,'#fffaeb',colors.amber,colors.amber,colors.amber,'#ecfdf3',colors.green,colors.green,colors.green,'#f7f8fa',colors.gray,colors.gray,colors.gray,'#fff1f1',colors.red,colors.red,colors.red]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('appModuleMatrix', [{
+  type:'scatter', mode:'markers+text',
+  x:[90,84,80,76,70,62,46,38,30,24,18,14],
+  y:[92,86,82,78,72,64,48,38,32,26,20,16],
+  text:['полный<br>суперапп','social<br>wallet','community<br>app','P2P<br>balance','regional<br>app','regulated<br>app','mini app','только<br>кошелек','только<br>Pay','только<br>чат','только<br>AML','только<br>Web3'],
+  textposition:'middle center',
+  marker:{size:[50,46,44,42,40,38,32,30,30,28,28,28], color:[colors.blue,colors.green,colors.purple,colors.green,colors.green,colors.purple,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], opacity:.16, line:{color:[colors.blue,colors.green,colors.purple,colors.green,colors.green,colors.purple,colors.amber,colors.gray,colors.gray,colors.gray,colors.gray,colors.gray], width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualityAxis('единая пользовательская среда'), yaxis:qualityAxis('связь social + finance'), shapes:[{type:'rect',x0:50,x1:100,y0:50,y1:100,fillcolor:'#eef5ff',opacity:.45,line:{width:0}},{type:'rect',x0:0,x1:50,y0:0,y1:50,fillcolor:'#f7f8fa',opacity:.7,line:{width:0}}]}, config);
+
+Plotly.newPlot('appFitBars', [
+  {type:'bar', name:'Суперапп', x:['Аудитория','Частый вход','Кошелек','Чаты','P2P','Награды','Бренд'], y:[9,9,9,8,8,7,8], marker:{color:colors.blue}, hovertemplate:'%{x}<extra></extra>'},
+  {type:'bar', name:'Отдельный модуль', x:['Только Pay','Только AML','Только чат','Только Web3','Только инвестиции','Только checkout','Только кошелек'], y:[5,4,4,5,4,5,6], marker:{color:colors.gray}, hovertemplate:'%{x}<extra></extra>'}
+], {...layoutBase, barmode:'group', margin:{l:42,r:20,t:20,b:110}, yaxis:{range:[0,10], tickvals:[0,5,10], ticktext:['Низко','Средне','Высоко']}, xaxis:{tickangle:-35}}, config);
+
+const painSegments = ['кошельки','комьюнити','криптосервисы','финтехи P2P','Web3','P2P-группы','creator / fan'];
+const painTypes = ['Удержание','Аудитория вне app','Связь чат + деньги','Монетизация','AML / риск','Регулирование','Избыточность'];
+const painZ = [[9,8,8,7,6,5,4],[8,9,8,8,5,5,5],[8,7,7,8,7,7,5],[7,6,8,7,9,9,4],[6,7,6,6,6,6,6],[6,8,9,5,9,7,6],[7,8,5,8,4,4,8]];
+Plotly.newPlot('painHeatmap', [{
+  type:'heatmap', x:painTypes, y:painSegments, z:painZ, colorscale:[[0,'#f7f8fa'],[.5,'#d8e8ff'],[1,colors.blue]],
+  colorbar:{tickvals:[2,5,8], ticktext:['Низко','Средне','Высоко'], title:'сила'}, hovertemplate:'%{y}<br>%{x}<extra></extra>'
+}], {...layoutBase, margin:{l:125,r:20,t:20,b:110}, xaxis:{tickangle:-30}, yaxis:{autorange:'reversed'}}, config);
+
+Plotly.newPlot('painRadar', [
+  {type:'scatterpolar', r:[9,8,8,7,6,8], theta:['Аудитория','Интеграция','Модерация','Монетизация','Регулирование','Поддержка'], fill:'toself', name:'основные ICP', line:{color:colors.blue}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[7,6,9,5,8,7], theta:['Аудитория','Интеграция','Модерация','Монетизация','Регулирование','Поддержка'], fill:'toself', name:'P2P / escrow', line:{color:colors.amber}, hovertemplate:'%{theta}<extra></extra>'},
+  {type:'scatterpolar', r:[8,9,7,7,10,9], theta:['Аудитория','Интеграция','Модерация','Монетизация','Регулирование','Поддержка'], fill:'toself', name:'regulated-ready', line:{color:colors.purple}, hovertemplate:'%{theta}<extra></extra>'}
+], {...layoutBase, polar:{radialaxis:{visible:false,range:[0,10]}, angularaxis:{tickfont:{size:12,color:'#667085'}}}, margin:{l:45,r:45,t:20,b:20}}, config);
+
+Plotly.newPlot('rareQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[64,58,54,50,46,40,36,32,28], y:[70,68,62,58,56,50,46,42,38],
+  text:['Telegram / TON<br>комьюнити','token<br>сообщества','fan<br>сообщества','loyalty<br>бренды','игры / esport','creator<br>клубы','P2P<br>группы','региональные<br>стейблкоин-app','AI / agent<br>wallet'], textposition:'top center',
+  marker:{size:[30,28,26,25,24,23,23,22,21], color:[colors.amber,colors.purple,colors.purple,colors.amber,colors.amber,colors.purple,colors.green,colors.green,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualityAxis('понятность спроса'), yaxis:qualityAxis('связь с супераппом'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('rareTreemap', [{
+  type:'treemap',
+  labels:['Ниши','Комьюнити','Telegram / TON','Token-сообщества','P2P-группы','Creator','закрытые клубы','авторы','fan community','Loyalty','бренды','игры','спорт','Региональные','стейблкоин-app','mobile money app','mini app'],
+  parents:['','Ниши','Комьюнити','Комьюнити','Комьюнити','Ниши','Creator','Creator','Creator','Ниши','Loyalty','Loyalty','Loyalty','Ниши','Региональные','Региональные','Региональные'],
+  values:[0,0,8,7,6,0,5,5,6,0,6,5,5,0,5,5,4], textinfo:'label',
+  marker:{colors:['#fff','#f4f3ff',colors.purple,colors.purple,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#eef5ff',colors.blue,colors.blue,colors.blue,'#ecfdf3',colors.green,colors.green,colors.green]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+const demand = [
+  {iso:'CHN',name:'Китай',v:96,note:'референс social + commerce + payments'}, {iso:'IND',name:'Индия',v:94,note:'UPI, P2P, QR и регулярные платежи'}, {iso:'IDN',name:'Индонезия',v:90,note:'SEA, mobile wallet, commerce'}, {iso:'MYS',name:'Малайзия',v:86,note:'ASEAN и быстрые платежи'}, {iso:'SGP',name:'Сингапур',v:82,note:'финтех-хаб и app-first рынок'}, {iso:'VNM',name:'Вьетнам',v:80,note:'мобильные платежи и цифровая экономика'}, {iso:'THA',name:'Таиланд',v:78,note:'QR и мобильные платежи'}, {iso:'BRA',name:'Бразилия',v:86,note:'Pix и привычка к мгновенным платежам'}, {iso:'NGA',name:'Нигерия',v:82,note:'wallet-first и mobile money логика'}, {iso:'KEN',name:'Кения',v:80,note:'mobile money и P2P'}, {iso:'GHA',name:'Гана',v:72,note:'mobile money база'}, {iso:'ARE',name:'ОАЭ',v:74,note:'ecosystem и enterprise-сценарии'}, {iso:'SAU',name:'Саудовская Аравия',v:72,note:'цифровые экосистемы GCC'}, {iso:'USA',name:'США',v:68,note:'social commerce и высокий чек'}, {iso:'GBR',name:'Великобритания',v:62,note:'финтех и зрелая конкуренция'}, {iso:'NLD',name:'Нидерланды',v:66,note:'быстрые платежи и платежная зрелость'}, {iso:'CAN',name:'Канада',v:58,note:'зрелый рынок с конкуренцией'}
+];
+const p2pWallet = [
+  {iso:'IND',name:'Индия',v:96,note:'P2P, QR, запросы средств, регулярные платежи'}, {iso:'BRA',name:'Бразилия',v:94,note:'Pix, merchant-сценарии и P2P'}, {iso:'IDN',name:'Индонезия',v:84,note:'кошельки и mobile commerce'}, {iso:'MYS',name:'Малайзия',v:80,note:'быстрые платежи и wallets'}, {iso:'NLD',name:'Нидерланды',v:74,note:'быстрые платежи'}, {iso:'KEN',name:'Кения',v:88,note:'mobile money база'}, {iso:'NGA',name:'Нигерия',v:86,note:'wallet-first и переводы'}, {iso:'GHA',name:'Гана',v:76,note:'mobile money'}, {iso:'PHL',name:'Филиппины',v:72,note:'переводы и mobile wallet'}, {iso:'VNM',name:'Вьетнам',v:70,note:'мобильные платежи'}
+];
+const hubs = [
+  {iso:'ARE',name:'ОАЭ',v:94,note:'enterprise / ecosystem направление'}, {iso:'SAU',name:'Саудовская Аравия',v:88,note:'крупные цифровые экосистемы'}, {iso:'SGP',name:'Сингапур',v:92,note:'региональный финтех-хаб'}, {iso:'HKG',name:'Гонконг',v:86,note:'азиатский финансовый хаб'}, {iso:'USA',name:'США',v:84,note:'крупные платформы и high-check клиенты'}, {iso:'GBR',name:'Великобритания',v:78,note:'финтех и платежные компании'}, {iso:'DEU',name:'Германия',v:72,note:'enterprise и regulated-сценарии'}, {iso:'FRA',name:'Франция',v:68,note:'regulated digital finance'}, {iso:'CAN',name:'Канада',v:64,note:'зрелый рынок'}, {iso:'AUS',name:'Австралия',v:62,note:'финтех и consumer app'}
+];
+const restrictions = [
+  {iso:'CHN',name:'Китай',v:96,note:'сильный референс, но сложный прямой рынок'}, {iso:'USA',name:'США',v:82,note:'высокая конкуренция и требования'}, {iso:'GBR',name:'Великобритания',v:74,note:'зрелый рынок и комплаенс'}, {iso:'DEU',name:'Германия',v:72,note:'регулирование и конкуренция'}, {iso:'FRA',name:'Франция',v:70,note:'регулирование и конкуренция'}, {iso:'JPN',name:'Япония',v:78,note:'требовательный рынок'}, {iso:'KOR',name:'Южная Корея',v:76,note:'требования к финансовым продуктам'}, {iso:'ARE',name:'ОАЭ',v:66,note:'enterprise-вход и лицензии'}, {iso:'SGP',name:'Сингапур',v:68,note:'понятные, но строгие правила'}, {iso:'IND',name:'Индия',v:64,note:'масштаб и локальная специфика'}, {iso:'NGA',name:'Нигерия',v:62,note:'партнерский подход предпочтительнее'}, {iso:'BRA',name:'Бразилия',v:56,note:'средняя сложность'}
+];
+
+drawMap('demandMap', demand, mapColors(colors.blue), 'спрос');
+drawMap('p2pWalletMap', p2pWallet, mapColors(colors.green), 'P2P');
+drawMap('hubMap', hubs, mapColors(colors.purple), 'B2B');
+drawMap('restrictionMap', restrictions, mapColors(colors.red), 'барьеры');
+
+const competitorCases = [
+  {name:'Privy / friend.tech', loc:'США', lat:39.5, lon:-96.7, group:'Кейсы кошелька в social app', weight:'Высокий'},
+  {name:'Blackbird', loc:'США', lat:40.7, lon:-74.0, group:'loyalty + wallet + payments', weight:'Высокий'},
+  {name:'OpenSea / Zora', loc:'США', lat:37.8, lon:-122.4, group:'creator / NFT + embedded wallet', weight:'Высокий'},
+  {name:'Base App / Coinbase Wallet', loc:'США', lat:38.7, lon:-100.0, group:'social wallet / everything app', weight:'Высокий'},
+  {name:'XMTP / wallet messaging', loc:'США', lat:41.0, lon:-97.0, group:'чат вокруг кошелька', weight:'Высокий'},
+  {name:'Magic / Mattel', loc:'США', lat:34.0, lon:-118.2, group:'brand + wallet', weight:'Средний'},
+  {name:'Ronin Wallet', loc:'Вьетнам', lat:16.0, lon:106.0, group:'gaming wallet', weight:'Средний'},
+  {name:'Keplr', loc:'США', lat:39.0, lon:-95.0, group:'криптокошелек', weight:'Средний'},
+  {name:'Revolut', loc:'Великобритания', lat:54.5, lon:-2.5, group:'финансовый суперапп', weight:'Высокий'},
+  {name:'Wirex', loc:'Великобритания', lat:52.5, lon:-1.7, group:'cards + crypto payments', weight:'Средний'},
+  {name:'Status', loc:'Швейцария', lat:46.8, lon:8.2, group:'кошелек + мессенджер', weight:'Высокий'},
+  {name:'xPortal / MultiversX', loc:'Румыния', lat:45.9, lon:24.9, group:'криптофинансовый app', weight:'Высокий'},
+  {name:'Telegram Wallet / TON', loc:'ОАЭ', lat:24.4, lon:54.4, group:'мессенджер + кошелек + mini apps', weight:'Высокий'},
+  {name:'Bybit App / Pay', loc:'ОАЭ', lat:25.2, lon:55.3, group:'биржа + payment app', weight:'Средний'},
+  {name:'LINE Mini Dapps', loc:'Япония', lat:36.2, lon:138.2, group:'мессенджер + mini apps', weight:'Высокий'},
+  {name:'Kaia / LINE Dapp Portal', loc:'Южная Корея', lat:36.4, lon:127.8, group:'social platform + Web3', weight:'Высокий'},
+  {name:'Crypto.com App / Pay', loc:'Сингапур', lat:1.35, lon:103.8, group:'crypto finance app', weight:'Средний'},
+  {name:'Bitget Wallet', loc:'Сингапур', lat:1.5, lon:104.1, group:'Web3 wallet', weight:'Средний'},
+  {name:'Binance ecosystem', loc:'Глобально / ОАЭ', lat:25.0, lon:55.0, group:'биржа + экосистема', weight:'Средний'},
+  {name:'OKX Wallet', loc:'Сингапур / Гонконг', lat:22.3, lon:114.2, group:'биржа + Web3 wallet', weight:'Средний'},
+  {name:'WeChat / Alipay reference', loc:'Китай', lat:35.9, lon:104.2, group:'social + commerce + payments', weight:'Высокий'},
+  {name:'World App', loc:'Глобально / США', lat:40.0, lon:-100.5, group:'identity + wallet + mini apps', weight:'Высокий'},
+  {name:'Krak / Kraken', loc:'США', lat:41.4, lon:-99.5, group:'P2P payments app', weight:'Средний'},
+  {name:'Phantom', loc:'США', lat:37.4, lon:-122.1, group:'wallet + money app', weight:'Средний'},
+  {name:'Trust Wallet', loc:'Глобально', lat:52.0, lon:13.0, group:'wallet + extension', weight:'Средний'},
+  {name:'MetaMask Rewards', loc:'США', lat:39.6, lon:-98.0, group:'wallet + rewards', weight:'Средний'}
+];
+function drawCompetitorCaseMap() {
+  const weightOrder = [
+    {name:'Средний вес', key:'Средний', size:10, color:colors.green},
+    {name:'Высокий вес', key:'Высокий', size:13, color:colors.blue}
+  ];
+  const traces = weightOrder.map(group => {
+    const rows = competitorCases.filter(d => d.weight === group.key);
+    return {
+      type:'scattergeo', mode:'markers', name:group.name,
+      lat:rows.map(d => d.lat), lon:rows.map(d => d.lon), text:rows.map(d => d.name), customdata:rows.map(d => [d.loc, d.group]),
+      marker:{size:group.size, color:group.color, opacity:0.78, line:{color:'#ffffff', width:1.4}},
+      hovertemplate:'<b>%{text}</b><br>География: %{customdata[0]}<br>%{customdata[1]}<extra></extra>'
+    };
+  });
+  Plotly.newPlot('competitorCaseMap', traces, {...layoutBase, geo:geoBase, margin:{l:0,r:0,t:0,b:0}, legend:{orientation:'h', x:0.02, y:0.02, bgcolor:'rgba(255,255,255,0.72)', bordercolor:'#e8ebef', borderwidth:1, font:{size:11}}}, config);
+}
+drawCompetitorCaseMap();
+
+Plotly.newPlot('marketTreemap', [{
+  type:'treemap',
+  labels:['Рынки','Прямые','повседневные финансово-социальные app','кошельковый слой с удержанием','комьюнити-экономики','Близкие','региональные consumer finance app','P2P и цифровой баланс','social wallet messaging','Проверяемые','mini apps и Web3-вход','rewards + wallet','social commerce / creator','Нишевые','P2P escrow','игры / fan / loyalty','Смежные','только Pay','только инвестиции','только AML'],
+  parents:['','Рынки','Прямые','Прямые','Прямые','Рынки','Близкие','Близкие','Близкие','Рынки','Проверяемые','Проверяемые','Проверяемые','Рынки','Нишевые','Нишевые','Рынки','Смежные','Смежные','Смежные'],
+  values:[0,0,10,9,8,0,8,8,7,0,6,5,5,0,4,4,0,2,2,2], textinfo:'label',
+  marker:{colors:['#fff','#eef5ff',colors.blue,colors.blue,colors.purple,'#ecfdf3',colors.green,colors.green,colors.green,'#fffaeb',colors.amber,colors.amber,colors.amber,'#f4f3ff',colors.purple,colors.purple,'#f7f8fa',colors.gray,colors.gray,colors.gray]}, hovertemplate:'%{label}<extra></extra>'
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketSankey', [{
+  type:'sankey', arrangement:'snap',
+  node:{pad:16, thickness:15, line:{color:'#e8ebef',width:1}, label:['финансово-социальный app','social wallet','комьюнити-экономика','P2P баланс','mini apps','rewards / loyalty','regulated finance','удержание','монетизация','регулярные переводы','комьюнити-активность','полный WL-суперапп','social wallet layer','community app','P2P balance app','mini app package','regulated-ready app'], color:[colors.blue,colors.green,colors.purple,colors.green,colors.amber,colors.amber,colors.purple,colors.blue,colors.green,colors.green,colors.purple,colors.blue,colors.green,colors.purple,colors.green,colors.amber,colors.purple]},
+  link:{source:[0,1,2,3,4,5,6,7,8,9,10], target:[7,7,10,9,10,8,8,11,12,14,13], value:[8,8,7,8,5,5,6,8,6,7,7], color:['rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)','rgba(18,183,106,.16)','rgba(247,144,9,.16)','rgba(247,144,9,.16)','rgba(122,90,248,.16)','rgba(31,111,235,.16)','rgba(18,183,106,.16)','rgba(18,183,106,.16)','rgba(122,90,248,.16)']}
+}], {...layoutBase, margin:{l:10,r:10,t:10,b:10}}, config);
+
+Plotly.newPlot('marketQuadrant', [{
+  type:'scatter', mode:'markers+text',
+  x:[92,86,82,78,74,66,60,54,46,38,28], y:[90,86,82,80,76,68,62,58,50,44,30],
+  text:['финансово-<br>социальные app','social<br>wallet','community<br>economy','P2P<br>balance','regional<br>finance app','mini apps<br>Web3','rewards<br>wallet','creator<br>commerce','P2P<br>escrow','investment<br>layer','отдельные<br>модули'], textposition:'top center',
+  marker:{size:[32,30,30,28,28,25,24,23,22,21,20], color:[colors.blue,colors.green,colors.purple,colors.green,colors.green,colors.amber,colors.amber,colors.amber,colors.purple,colors.gray,colors.gray], opacity:.86, line:{color:'white',width:2}},
+  hovertemplate:'%{text}<extra></extra>'
+}], {...layoutBase, xaxis:qualityAxis('близость к продукту'), yaxis:qualityAxis('коммерческая значимость'), shapes:[{type:'line',x0:50,x1:50,y0:0,y1:100,line:{color:'#e8ebef',dash:'dot'}},{type:'line',x0:0,x1:100,y0:50,y1:50,line:{color:'#e8ebef',dash:'dot'}}]}, config);
+
+Plotly.newPlot('marketDrivers', [{
+  type:'bar', orientation:'h',
+  y:['частота входа','собственная аудитория','кошелек как база','P2P и QR','чаты и группы','награды','social commerce','Web3-вход','AML и безопасность','B2B-поставка'],
+  x:[92,90,88,84,82,76,70,66,72,74],
+  marker:{color:[colors.blue,colors.blue,colors.green,colors.green,colors.purple,colors.amber,colors.amber,colors.purple,colors.red,colors.gray]},
+  hovertemplate:'%{y}<extra></extra>'
+}], {...layoutBase, margin:{l:180,r:25,t:20,b:35}, xaxis:noNumX('драйвер'), yaxis:{autorange:'reversed'}}, config);
 </script>
 </body>
 </html>
